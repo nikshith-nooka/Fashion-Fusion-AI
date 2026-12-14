@@ -72,7 +72,7 @@ export const AccountCard: React.FC = () => {
 
   return (
     <Card className="p-5 sm:p-6" aria-labelledby="account-h">
-      <h2 id="account-h" className="text-lg font-semibold">Account and sync</h2>
+      <h2 id="account-h" className="display text-2xl">Account and sync</h2>
       <dl className="mt-4 space-y-2 text-sm">
         <div className="flex justify-between gap-3"><dt className="text-ink-3">Account</dt><dd className="font-medium text-right">{KIND_LABEL[kind]}</dd></div>
         {kind === 'server' && <>
