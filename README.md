@@ -250,7 +250,7 @@ An optional API in `server/` (its own `package.json` and lockfile, so the app's 
 | nodemailer | SMTP from env; Mailpit in development |
 | `@google/genai` | The official Gemini SDK, server side only |
 
-Left out on purpose: production Dockerfiles, Nginx and deployment (V2.6); an ODM; refresh tokens or JWTs (an opaque cookie session is simpler and revocable).
+Left out on purpose: an ODM; refresh tokens or JWTs (an opaque cookie session is simpler and revocable).
 
 ### API
 
@@ -342,6 +342,19 @@ Recently viewed looks, wardrobe model predictions and corrections, offline copie
 ### Server tests
 
 `npm --prefix server test` (52 tests, Vitest): signup, login, rotation, logout and sign out everywhere, login rate limit, CSRF and CORS, security headers, reset tokens (hashed, single use, expiring, sessions revoked), verification, "email not configured"; authorization across accounts, validation errors, pagination; uploads (EXIF stripped, re-encoded, random names, non-images and oversize refused); sync (batch order, idempotency, last write wins, force, feedback clear, invalid changes, pull cursor and paging); complete account deletion; cloud AI (grounded answer, no key, switched off, timeout with abort, malformed and ungrounded output, rate limit); health with Redis down; migrations, indexes and validators; the OpenAPI document; the email queue through BullMQ. MongoDB comes from `mongodb-memory-server` (or `TEST_MONGO_URL`); Redis is a real one, database 15 of the dev compose Redis by default (`TEST_REDIS_URL`). CI runs MongoDB and Redis as service containers.
+
+## Deploy
+
+Production runs as two images: **web** (unprivileged Nginx serving the build and proxying `/api`) and **api** (the Fastify server as a non-root user). Full guide: [docs/deploy.md](docs/deploy.md).
+
+```bash
+cp .env.example .env          # set MONGO_ROOT_PASSWORD and REDIS_PASSWORD
+docker compose up -d --build  # Nginx, API, MongoDB, Redis on http://localhost:8080
+```
+
+- **Nginx** (`deploy/nginx.conf.template`): hashed assets cached for a year and everything else revalidated, so `sw.js` and `index.html` are never stale; SPA fallback for routes only, so missing files are real 404s; precompressed gzip; a CSP that allows only this origin plus WebAssembly for the on-device models; 8 MB bodies.
+- **CI** (`.github/workflows/images.yml`): both images are built and scanned with Trivy (fails on fixable HIGH or CRITICAL) on every PR and push. On main they are pushed to GHCR as `:<sha>` and `:latest` from a job that alone has `packages: write`. Dependabot updates npm, Actions and base images weekly.
+- **Fly.io** (`deploy/fly.*.toml`, `.github/workflows/deploy.yml`): a public web app and a private API app, MongoDB Atlas, Upstash Redis, photos on a Fly volume. The deploy workflow does nothing until the `FLY_API_TOKEN` secret is set. The setup steps, backups, monitoring and rollback (redeploy an earlier sha) are in the guide.
 
 ## Results
 
