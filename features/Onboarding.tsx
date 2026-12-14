@@ -4,12 +4,15 @@ import { useNavigate } from 'react-router-dom';
 import { useProfile } from '../contexts/ProfileContext';
 import { useToast } from '../components/Toast';
 import { Wordmark } from '../components/Sidebar';
-import { Button, Chip, Field, fieldClass } from '../components/ui';
+import { Button, Chip, EditorialImage, Field, fieldClass, SHOTS } from '../components/ui';
 import { CheckIcon } from '../components/Icons';
-import { CATALOG, pieceFromCatalog } from '../services/styleEngine';
+import { CATALOG, pieceFromCatalog, rankOutfits, type RankedOutfit } from '../services/styleEngine';
+import { hexOf } from '../services/colour';
+import { LookCollage, Swatches } from '../components/OutfitCard';
+import { dur, ease, springs } from '../components/motion';
 import {
   AGE_RANGES, BOTTOM_SIZES, brandsInCatalog, BUDGETS, CLIMATE_CHOICES, COLOUR_CHOICES, FITS, OCCASION_CHOICES, REGIONS, SHOE_SIZES,
-  STYLE_CHOICES, styleImage, TOP_SIZES,
+  STYLE_CHOICES, styleImage, tasteFromPreferences, TOP_SIZES,
 } from '../services/personalise';
 import type { FashionCategory, Preferences } from '../types';
 
@@ -33,13 +36,13 @@ const CategoryEditor: React.FC<EditorProps> = ({ value, onChange }) => (
         const on = value.category === c.id;
         return (
           <button key={c.id} type="button" role="radio" aria-checked={on} onClick={() => onChange({ ...value, category: on ? '' : c.id })}
-            className={`group relative text-left rounded-card border-2 overflow-hidden transition-colors ${on ? 'border-accent' : 'border-line hover:border-ink-3'}`}>
+            className={`group relative text-left rounded-card border overflow-hidden transition-[border-color,transform] active:scale-[0.98] ${on ? 'border-ink ring-1 ring-ink' : 'border-line can-hover:hover:border-ink-3'}`}>
             <div className="bg-tile aspect-[3/4] flex">
               {c.images.map(src => <img key={src} src={src} alt="" width={240} height={320} className="flex-1 min-w-0 object-contain product" />)}
             </div>
-            <span className="flex items-center justify-between px-3 py-2.5 bg-surface text-sm font-semibold">
+            <span className="flex items-center justify-between px-3 py-3 bg-surface display text-lg">
               {c.label}
-              <span className={`w-5 h-5 rounded-full flex items-center justify-center ${on ? 'bg-accent text-on-accent' : 'border border-line'}`}>{on && <CheckIcon className="w-3.5 h-3.5" />}</span>
+              <span className={`w-5 h-5 rounded-full flex items-center justify-center ${on ? 'bg-ink text-bg' : 'border border-line'}`}>{on && <CheckIcon className="w-3.5 h-3.5" />}</span>
             </span>
           </button>
         );
@@ -69,18 +72,26 @@ const AboutEditor: React.FC<EditorProps> = ({ value, onChange }) => (
 );
 
 const StylesEditor: React.FC<EditorProps> = ({ value, onChange }) => (
-  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+  <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-6">
     {STYLE_CHOICES.map(s => {
       const on = value.styles.includes(s.id);
       return (
         <button key={s.id} type="button" aria-pressed={on} onClick={() => onChange({ ...value, styles: toggle(value.styles, s.id) })}
-          className={`relative flex flex-col text-left rounded-card border-2 overflow-hidden transition-colors ${on ? 'border-accent' : 'border-line hover:border-ink-3'}`}>
-          <div className="bg-tile aspect-[4/5] w-full"><img src={styleImage(s.id, value.category)} alt="" width={240} height={320} loading="lazy" className="w-full h-full object-contain product" /></div>
-          <span className="block flex-1 w-full px-3 py-2.5 bg-surface">
-            <span className="block text-sm font-semibold">{s.label}</span>
-            <span className="block text-xs text-ink-3">{s.blurb}</span>
+          className="group relative flex flex-col text-left transition-transform active:scale-[0.98]">
+          <div className={`bg-tile aspect-[3/4] w-full overflow-hidden rounded-card ring-inset transition-shadow ${on ? 'ring-2 ring-ink' : 'ring-1 ring-line can-hover:group-hover:ring-ink-3'}`}>
+            <img src={styleImage(s.id, value.category)} alt="" width={240} height={320} loading="lazy"
+              className="w-full h-full object-contain product transition-transform duration-500 ease-out can-hover:group-hover:scale-[1.03]" />
+          </div>
+          <span className="block pt-3">
+            <span className="block display text-2xl">{s.label}</span>
+            <span className="block text-sm text-ink-2 mt-0.5">{s.blurb}</span>
           </span>
-          {on && <span className="absolute top-2 right-2 w-6 h-6 rounded-full bg-accent text-on-accent flex items-center justify-center shadow-lift"><CheckIcon className="w-4 h-4" /></span>}
+          <AnimatePresence>
+            {on && (
+              <motion.span initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.6 }} transition={springs.pop}
+                className="absolute top-3 right-3 w-8 h-8 rounded-full bg-ink text-bg flex items-center justify-center"><CheckIcon className="w-4 h-4" /></motion.span>
+            )}
+          </AnimatePresence>
         </button>
       );
     })}
@@ -88,19 +99,32 @@ const StylesEditor: React.FC<EditorProps> = ({ value, onChange }) => (
 );
 
 const ColoursEditor: React.FC<EditorProps> = ({ value, onChange }) => (
-  <div className="grid grid-cols-3 sm:grid-cols-6 gap-3">
-    {COLOUR_CHOICES.map(c => {
-      const on = value.colours.includes(c.name);
-      return (
-        <button key={c.name} type="button" aria-pressed={on} onClick={() => onChange({ ...value, colours: toggle(value.colours, c.name) })}
-          className={`flex flex-col items-center gap-2 rounded-card border-2 py-3 px-1 transition-colors ${on ? 'border-accent bg-accent-soft' : 'border-transparent hover:bg-sunk'}`}>
-          <span className="relative w-11 h-11 rounded-full border border-ink/15 flex items-center justify-center" style={{ backgroundColor: c.hex }}>
-            {on && <CheckIcon className={`w-5 h-5 ${['White', 'Cream', 'Beige'].includes(c.name) ? 'text-black' : 'text-white'}`} />}
-          </span>
-          <span className="text-xs font-medium text-center leading-tight">{c.name}</span>
-        </button>
-      );
-    })}
+  <div>
+    <div className="mb-8" aria-live="polite">
+      <p className="text-sm text-ink-3 mb-2">{value.colours.length ? `Your palette, ${value.colours.length} colour${value.colours.length === 1 ? '' : 's'}` : 'Your palette appears here as you choose'}</p>
+      <div className="flex h-16 sm:h-20 rounded-card overflow-hidden border border-line bg-surface">
+        <AnimatePresence initial={false}>
+          {value.colours.map(c => (
+            <motion.span key={c} layout initial={{ opacity: 0, flexGrow: 0 }} animate={{ opacity: 1, flexGrow: 1 }} exit={{ opacity: 0, flexGrow: 0 }}
+              transition={{ duration: dur.base, ease: ease.out }} className="basis-0 min-w-0" style={{ backgroundColor: hexOf(c) }} title={c} />
+          ))}
+        </AnimatePresence>
+      </div>
+    </div>
+    <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+      {COLOUR_CHOICES.map(c => {
+        const on = value.colours.includes(c.name);
+        return (
+          <button key={c.name} type="button" aria-pressed={on} onClick={() => onChange({ ...value, colours: toggle(value.colours, c.name) })}
+            className={`flex flex-col items-center gap-2 rounded-card py-3 px-1 transition-colors ${on ? 'bg-sunk' : 'can-hover:hover:bg-sunk'}`}>
+            <motion.span whileTap={{ scale: 0.9 }} className={`relative w-12 h-12 rounded-full flex items-center justify-center ring-offset-2 ring-offset-bg ${on ? 'ring-2 ring-ink' : 'ring-1 ring-ink/15'}`} style={{ backgroundColor: c.hex }}>
+              {on && <CheckIcon className={`w-5 h-5 ${['White', 'Cream', 'Beige'].includes(c.name) ? 'text-black' : 'text-white'}`} />}
+            </motion.span>
+            <span className="text-xs text-center leading-tight">{c.name}</span>
+          </button>
+        );
+      })}
+    </div>
   </div>
 );
 
@@ -176,16 +200,73 @@ export const STEPS: { id: string; title: string; intro: string; fields: (keyof P
   { id: 'days', title: 'Where you wear it', intro: 'Your looks are built for these occasions, with pieces that suit your weather.', fields: ['occasions', 'climate'], Editor: DaysEditor },
 ];
 
+const CATEGORY_LABEL = { menswear: 'Menswear', womenswear: 'Womenswear', both: 'Menswear and womenswear', '': '' };
+const GENDER_OF = { menswear: 'Male', womenswear: 'Female', both: '', '': '' } as const;
+
+/** The last screen: what we heard, in plain words, and the first look built from it. */
+const Reveal: React.FC<{ draft: Preferences; hasDNA: boolean; busy: boolean; onFinish: (to: string) => void; headingRef: React.Ref<HTMLHeadingElement> }> = ({ draft, hasDNA, busy, onFinish, headingRef }) => {
+  const [look, setLook] = useState<RankedOutfit | null | undefined>(undefined);
+  useEffect(() => {
+    let live = true;
+    const occ = OCCASION_CHOICES.find(o => o.id === draft.occasions[0]);
+    rankOutfits({ gender: GENDER_OF[draft.category], occasion: occ?.occasion, mood: occ?.mood, taste: tasteFromPreferences(draft) }, { n: 1, seed: 1 })
+      .then(l => { if (live) setLook(l[0] ?? null); }).catch(e => { console.error(e); if (live) setLook(null); });
+    return () => { live = false; };
+  }, [draft]);
+  const styles = draft.styles.map(s => STYLE_CHOICES.find(c => c.id === s)?.label).filter(Boolean).join(', ');
+  const occasions = draft.occasions.map(o => OCCASION_CHOICES.find(c => c.id === o)?.label).filter(Boolean).join(', ');
+  const fit = [draft.fit && `${draft.fit} fit`, draft.sizes.top && `tops ${draft.sizes.top}`, draft.sizes.bottom && `waist ${draft.sizes.bottom}`, draft.sizes.shoe && draft.sizes.shoe].filter(Boolean).join(', ');
+  const rows: [string, React.ReactNode][] = ([
+    ['Collection', CATEGORY_LABEL[draft.category]],
+    ['Styles', styles],
+    ['Colours', draft.colours.length ? <Swatches palette={draft.colours.map(c => ({ name: c, hex: hexOf(c) }))} showNames /> : ''],
+    ['Fit', fit],
+    ['Budget', draft.budget],
+    ['Dressing for', occasions],
+  ] as [string, React.ReactNode][]).filter(([, v]) => !!v);
+
+  return (
+    <div className="grid gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-12 items-start">
+      <div>
+        <h1 ref={headingRef} tabIndex={-1} className="display text-4xl sm:text-5xl focus:outline-none">Your style profile is ready.</h1>
+        {rows.length ? (
+          <dl className="mt-8 divide-y divide-line border-y border-line">
+            {rows.map(([k, v], i) => (
+              <motion.div key={k} className="py-3 grid grid-cols-[7.5rem_1fr] gap-4 text-sm" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: dur.base, ease: ease.out, delay: 0.08 * i }}>
+                <dt className="text-ink-3">{k}</dt><dd>{v}</dd>
+              </motion.div>
+            ))}
+          </dl>
+        ) : <p className="mt-4 text-ink-2">You skipped the questions, so your looks start broad. Answer them any time in Profile.</p>}
+        <p className="mt-6 text-ink-2">{hasDNA ? 'Your Style DNA still applies on top of these answers.' : 'For a named style and a palette, take the five-question Style DNA quiz too.'}</p>
+        <div className="mt-8 flex flex-col sm:flex-row gap-3">
+          <Button size="lg" onClick={() => onFinish('/')} disabled={busy}>Go to my home</Button>
+          <Button size="lg" variant="secondary" onClick={() => onFinish('/quiz')} disabled={busy}>{hasDNA ? 'Retake the quiz' : 'Take the Style DNA quiz'}</Button>
+        </div>
+      </div>
+      <figure>
+        {look === undefined ? <div className="skeleton aspect-[4/5]" aria-hidden="true" /> : look ? (
+          <motion.div initial={{ opacity: 0, clipPath: 'inset(0 0 100% 0)' }} animate={{ opacity: 1, clipPath: 'inset(0 0 0% 0)' }} transition={{ duration: dur.reveal, ease: ease.out }}>
+            <LookCollage items={look.items} />
+          </motion.div>
+        ) : null}
+        {look && <figcaption className="mt-3 text-sm text-ink-2">Your first look: <span className="display text-lg text-ink">{look.name}</span></figcaption>}
+      </figure>
+    </div>
+  );
+};
+
 export const Onboarding: React.FC = () => {
   const { username, preferences, styleDNA, savePreferences, finishOnboarding } = useProfile();
   const navigate = useNavigate();
   const toast = useToast();
   const [draft, setDraft] = useState<Preferences>(preferences);
-  const [index, setIndex] = useState(0);
+  // -1 is the welcome screen, STEPS.length the reveal.
+  const [index, setIndex] = useState(-1);
   const [dir, setDir] = useState(1);
   const [saving, setSaving] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
-  const total = STEPS.length + 1; // + the Style DNA quiz offer
+  const total = STEPS.length;
   const step = STEPS[index];
   const first = useRef(true);
 
@@ -217,60 +298,65 @@ export const Onboarding: React.FC = () => {
       navigate(to, { replace: true });
     } catch (e) { console.error(e); toast("Couldn't save your answers. Try again.", 'error'); setSaving(false); }
   };
+  const name = username === 'Guest' ? '' : `, ${username}`;
 
   return (
     <div className="min-h-full flex flex-col">
-      <header className="sticky top-0 z-10 bg-bg/95 backdrop-blur">
-        <div className="max-w-3xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
+      <header className="sticky top-0 z-10 bg-bg">
+        <div className="max-w-4xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
           <Wordmark />
           <Button variant="ghost" size="sm" onClick={() => finish('/', true)} disabled={saving}>Skip setup</Button>
         </div>
-        <div className="max-w-3xl mx-auto px-5 sm:px-8">
-          <div className="flex items-center justify-between text-xs text-ink-3 mb-2">
-            <span className="num">Step {index + 1} of {total}</span>
-            <span>Every question is optional</span>
+        {step && (
+          <div className="max-w-4xl mx-auto px-5 sm:px-8">
+            <div className="flex items-center justify-between text-xs text-ink-3 mb-2">
+              <span className="num">{index + 1} of {total}</span>
+              <span>Every question is optional</span>
+            </div>
+            <div className="h-px bg-line relative" role="progressbar" aria-label="Setup progress" aria-valuemin={1} aria-valuemax={total} aria-valuenow={index + 1}>
+              <motion.div className="absolute inset-y-[-1px] left-0 right-0 origin-left bg-ink" initial={false} animate={{ scaleX: (index + 1) / total }} transition={{ duration: dur.slow, ease: ease.out }} />
+            </div>
           </div>
-          <div className="h-1.5 rounded-full bg-sunk overflow-hidden" role="progressbar" aria-label="Setup progress" aria-valuemin={1} aria-valuemax={total} aria-valuenow={index + 1}>
-            <motion.div className="h-full selvedge rounded-full" initial={false} animate={{ width: `${((index + 1) / total) * 100}%` }} transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }} />
-          </div>
-        </div>
+        )}
       </header>
 
-      <main id="main" className="flex-1 w-full max-w-3xl mx-auto px-5 sm:px-8 pt-10 pb-32">
+      <main id="main" className="flex-1 w-full max-w-4xl mx-auto px-5 sm:px-8 pt-10 pb-32">
         <AnimatePresence mode="wait" initial={false} custom={dir}>
           <motion.section key={index} custom={dir}
             initial={{ opacity: 0, x: 24 * dir }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 * dir }}
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}>
-            {step ? (
+            transition={{ duration: dur.base, ease: ease.out }}>
+            {index === -1 ? (
+              <div className="grid gap-10 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:gap-12 items-end">
+                <div className="md:pb-8">
+                  <h1 ref={heading} tabIndex={-1} className="display text-5xl sm:text-6xl display-tight focus:outline-none">Welcome{name}.</h1>
+                  <p className="mt-5 text-lg text-ink-2 max-w-md">Seven short questions about what you wear and where. Every look after this is built from your answers, on this device.</p>
+                  <p className="mt-3 text-sm text-ink-3">Takes about two minutes. Skip anything you like.</p>
+                  <Button size="lg" className="mt-8" onClick={() => go(0)}>Let's begin</Button>
+                </div>
+                <EditorialImage shot={SHOTS.rail} imgClassName="object-[62%_20%]" alt="A rail of jackets and shirts in a studio" sizes="(min-width: 768px) 40vw, 90vw" className="aspect-[4/5]" eager />
+              </div>
+            ) : step ? (
               <>
-                {index === 0 && <p className="text-ink-2 mb-2">Hi {username}. A few quick questions so your looks fit you.</p>}
-                <h1 ref={heading} tabIndex={-1} className="display text-3xl sm:text-4xl focus:outline-none">{step.title}</h1>
-                <p className="mt-2 mb-8 text-ink-2">{step.intro}</p>
+                <h1 ref={heading} tabIndex={-1} className="display text-4xl sm:text-5xl focus:outline-none">{step.title}</h1>
+                <p className="mt-3 mb-10 text-ink-2 max-w-prose">{step.intro}</p>
                 <step.Editor value={draft} onChange={setDraft} />
               </>
             ) : (
-              <div className="max-w-xl">
-                <h1 ref={heading} tabIndex={-1} className="display text-3xl sm:text-4xl focus:outline-none">{styleDNA ? 'Retake the Style DNA quiz?' : 'One more thing: your Style DNA'}</h1>
-                <p className="mt-3 text-ink-2 text-lg">
-                  {styleDNA ? `Your Style DNA is ${styleDNA.title}. Take the quiz again if your taste has changed.` : 'Five quick questions about how you like to dress. We name your style, give you a colour palette, and tune every look to it.'}
-                </p>
-                <div className="mt-8 flex flex-col sm:flex-row gap-3">
-                  <Button size="lg" onClick={() => finish('/quiz', false)} disabled={saving}>{styleDNA ? 'Retake the quiz' : 'Take the quiz'}</Button>
-                  <Button size="lg" variant="secondary" onClick={() => finish('/', false)} disabled={saving}>Go to my home</Button>
-                </div>
-              </div>
+              <Reveal draft={draft} hasDNA={!!styleDNA} busy={saving} onFinish={to => finish(to, false)} headingRef={heading} />
             )}
           </motion.section>
         </AnimatePresence>
       </main>
 
-      <footer className="fixed bottom-0 inset-x-0 bg-surface/95 backdrop-blur border-t border-line pb-[env(safe-area-inset-bottom)]">
-        <div className="max-w-3xl mx-auto px-5 sm:px-8 h-[4.5rem] flex items-center gap-3">
-          <Button variant="secondary" onClick={() => go(index - 1)} disabled={index === 0 || saving}>Back</Button>
-          {step && <Button variant="ghost" className="ml-auto" onClick={skip} disabled={saving}>Skip</Button>}
-          {step && <Button onClick={next} disabled={saving} className="min-w-32">{saving ? 'Saving…' : 'Continue'}</Button>}
-        </div>
-      </footer>
+      {step && (
+        <footer className="fixed bottom-0 inset-x-0 bg-surface border-t border-line pb-[env(safe-area-inset-bottom)]">
+          <div className="max-w-4xl mx-auto px-5 sm:px-8 h-[4.5rem] flex items-center gap-3">
+            <Button variant="secondary" onClick={() => go(index - 1)} disabled={saving}>Back</Button>
+            <Button variant="ghost" className="ml-auto" onClick={skip} disabled={saving}>Skip</Button>
+            <Button onClick={next} disabled={saving} className="min-w-32">{saving ? 'Saving…' : index === total - 1 ? 'See my profile' : 'Continue'}</Button>
+          </div>
+        </footer>
+      )}
     </div>
   );
 };
