@@ -4,6 +4,7 @@ import type { Piece } from './styleEngine';
 
 const SIZE = 900;
 const GAP = 18;
+const TILE = '#e9ecf2'; // --tile in index.css
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -34,15 +35,15 @@ export async function generateImageForOutfit(pieces: Piece[]): Promise<string> {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = SIZE;
   const ctx = canvas.getContext('2d')!;
-  ctx.fillStyle = '#eef0f4';
+  // One grey board, the same tile colour as the app; photos are multiplied so their white backgrounds disappear.
+  ctx.fillStyle = TILE;
   ctx.fillRect(0, 0, SIZE, SIZE);
+  ctx.globalCompositeOperation = 'multiply';
   layout(main.length || 1, side.length).forEach(([x, y, w, h], i) => {
     const img = imgs[i];
     if (!img) return;
-    ctx.fillStyle = '#ffffff'; // product photos have white backgrounds, so each cell reads as one piece
     ctx.beginPath();
     ctx.roundRect(x, y, w, h, 16);
-    ctx.fill();
     const k = Math.min((w - 16) / img.width, (h - 16) / img.height); // contain, with a small margin
     const dw = img.width * k, dh = img.height * k;
     ctx.save();
