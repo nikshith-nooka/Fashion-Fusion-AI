@@ -1,9 +1,9 @@
 // Onboarding choices and the bridge from a profile's answers to the style engine.
 // The engine itself is unchanged: answers become the same mood text and occasion a person could type in the Stylist.
 import { ARCHETYPES, ARCHETYPE_KEYS, type Archetype } from '../data/archetypes';
-import { CATALOG, pieceFromCatalog, type CatalogItem } from './styleEngine';
+import { CATALOG, generateOutfitsForMood, pieceFromCatalog, type CatalogItem, type GeneratedOutfit, type Rng } from './styleEngine';
 import { hexOf } from './colour';
-import type { FashionCategory, Preferences } from '../types';
+import type { BodyProfile, FashionCategory, Preferences, StyleDNA, UserProfile, WardrobeItem } from '../types';
 
 export const STYLE_CHOICES: { id: Archetype; label: string; blurb: string }[] = [
   { id: 'minimalist', label: 'Minimal', blurb: 'Clean lines, few colours' },
@@ -97,6 +97,23 @@ export function homeRequests(p: Preferences): { mood: string; occasion: string; 
   const picks = [...chosen, ...OCCASION_CHOICES.filter(o => o.id === 'casual' || o.id === 'date')]
     .filter((o, i, a) => a.findIndex(x => x.id === o.id) === i).slice(0, 2);
   return picks.map(o => ({ mood: [o.mood, base].filter(Boolean).join(' '), occasion: o.occasion, label: o.label }));
+}
+
+/**
+ * The home screen's looks, built one after another: each look excludes every piece the earlier looks used,
+ * so no two home looks share a garment.
+ */
+export async function buildHomeLooks(
+  p: Preferences, gender: UserProfile['gender'], wardrobe: WardrobeItem[], styleDNA?: StyleDNA, bodyProfile?: BodyProfile, rng?: Rng,
+): Promise<(GeneratedOutfit & { label: string; occasion: string; mood: string })[]> {
+  const used = new Set<string>();
+  const looks = [];
+  for (const r of homeRequests(p)) {
+    const look = await generateOutfitsForMood(r.mood, r.occasion, gender, wardrobe.length > 0, wardrobe, styleDNA, bodyProfile, rng, used);
+    look.pieces.forEach(x => used.add(x.image));
+    looks.push({ ...withoutMoodQuote(look, r.mood), label: r.label, occasion: r.occasion, mood: r.mood });
+  }
+  return looks;
 }
 
 /** How many onboarding answers are filled in, for the "finish your profile" prompt. */
