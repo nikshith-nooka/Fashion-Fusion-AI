@@ -1,0 +1,17 @@
+# Build context of the web image (Dockerfile at the root). Secrets, local data and everything the client build doesn't read stay out.
+.git
+.github
+.archify
+**/node_modules
+dist
+server
+ml
+docs
+tests
+scripts
+*.md
+.env
+.env.*
+**/.DS_Store
+# The optional 512 MB chat model (npm run fetch-chat-model) is never shipped in the image.
+public/models/qwen*
