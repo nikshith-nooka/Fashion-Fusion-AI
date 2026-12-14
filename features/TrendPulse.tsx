@@ -1,10 +1,8 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { getFashionTrends } from '../services/geminiService';
+import { getFashionTrends } from '../services/styleEngine';
 import { LoadingSpinner } from '../components/LoadingSpinner';
 import { useFeatureState } from '../contexts/FeatureStateContext';
-import { useProfile } from '../contexts/ProfileContext';
-import type { TrendSource } from '../types';
 
 const SimpleMarkdown: React.FC<{ text: string }> = ({ text }) => {
     const html = text
@@ -14,7 +12,6 @@ const SimpleMarkdown: React.FC<{ text: string }> = ({ text }) => {
 };
 
 export const TrendPulse: React.FC = () => {
-    const { username } = useProfile();
     const { 
         trendsResult: trends, 
         setTrendsResult: setTrends,
@@ -29,21 +26,8 @@ export const TrendPulse: React.FC = () => {
         setIsLoading(true);
         setError(null);
         setTrends(null);
-        console.log(`[MONITORING] Trend Pulse: User '${username}' started trend analysis.`);
         try {
-            const response = await getFashionTrends();
-            const groundingMetadata = response.candidates?.[0]?.groundingMetadata;
-            const sources = groundingMetadata?.groundingChunks
-                ?.map(chunk => chunk.web)
-                .filter(web => web && web.uri && web.title) as TrendSource[] || [];
-
-            const uniqueSources = Array.from(new Map(sources.map(item => [item.uri, item])).values());
-
-            setTrends({
-                text: response.text,
-                sources: uniqueSources,
-            });
-            console.log(`[MONITORING] Trend Pulse: Successfully fetched trends for user '${username}'.`);
+            setTrends(await getFashionTrends());
         } catch (e: any) {
             setError(e.message || "Failed to fetch trends.");
         } finally {
@@ -54,7 +38,7 @@ export const TrendPulse: React.FC = () => {
     return (
         <div className="w-full max-w-4xl mx-auto flex flex-col items-center text-center">
             <h2 className="text-4xl font-bold font-syne tracking-tighter mb-2">Trend Pulse</h2>
-            <p className="text-lg text-gray-500 dark:text-gray-400 mb-8">Tap into the zeitgeist. Get real-time fashion trends analyzed by AI.</p>
+            <p className="text-lg text-gray-500 dark:text-gray-400 mb-8">Tap into the zeitgeist. See which styles people are reading about most right now.</p>
             
             <button onClick={handleAnalyze} disabled={isLoading} className="px-12 py-3 bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-semibold rounded-lg shadow-lg hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:scale-100 transition-transform duration-300 text-lg">
                 {isLoading ? 'Analyzing...' : 'Analyze Latest Trends'}
