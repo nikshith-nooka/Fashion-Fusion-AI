@@ -182,12 +182,12 @@ Validation (used to choose settings): category macro-F1 0.936, type macro-F1 0.8
 
 | Requests | Looks per request (min) | Under 12 looks | Distinct top/bottom colour pairs in the top 12 | Overlap in the top 12 | Rule violations |
 |---|---|---|---|---|---|
-| Stylist (117) | 24.0 (24) | 0 | 10.8 | 0.088 | 0 |
-| Discover (39) | 24.0 (24) | 0 | 11.0 | 0.083 | 0 |
-| Discover with a filter (70) | 23.0 (0) | 3 | 9.8 | 0.106 | 0 |
-| All (226) | 23.7 | 3 | 10.5 | 0.093 | 0 |
+| Stylist (117) | 24.0 (24) | 0 | 10.7 | 0.088 | 0 |
+| Discover (39) | 24.0 (24) | 0 | 11.0 | 0.082 | 0 |
+| Discover with a filter (70) | 23.0 (0) | 3 | 9.8 | 0.105 | 0 |
+| All (226) | 23.7 | 3 | 10.5 | 0.092 | 0 |
 
-5,353 looks, all distinct within their list; the same seed gives the same list for every request. The three short lists are Winterwear in warm weather (0 looks, men's and women's: the filters contradict each other) and Traditional men's in cold weather (2 looks: few ethnic garments are tagged autumn or winter). Swaps: for 673 pieces of the top 3 looks of every 4th request, every piece had at least one alternative; 1,346 swapped looks broke no rule. Another colour: 673 of 673 pieces had another colour, none broke a rule. V2.1 returned one look per press from a 289-item catalogue.
+5,351 looks, all distinct within their list; the same seed gives the same list for every request. The three short lists are Winterwear in warm weather (0 looks, men's and women's: the filters contradict each other) and Traditional men's in cold weather (2 looks: few ethnic garments are tagged autumn or winter). Swaps: for 673 pieces of the top 3 looks of every 4th request, every piece had at least one alternative; 1,346 swapped looks broke no rule. Another colour: 673 of 673 pieces had another colour, none broke a rule. V2.1 returned one look per press from a 289-item catalogue.
 
 Speed: in Chrome on an Apple Silicon Mac, the first Stylist list takes 0.6 s (including loading the text model), "New looks" 90 to 110 ms, switching a Discover category 100 to 240 ms; one ranked list of 24 takes a median 60 ms and at most 330 ms (both catalogue lines). In Node the median is 54 ms and the 95th percentile 362 ms.
 
