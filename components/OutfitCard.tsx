@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import type { OutfitWithImage, ClothingItem } from '../types';
 import { Button, ProductImage, ShopNote } from './ui';
 import { BookmarkIcon, ExternalIcon } from './Icons';
@@ -6,7 +7,12 @@ import { useToast } from './Toast';
 import { useProfile } from '../contexts/ProfileContext';
 import { useLive } from '../contexts/useLive';
 import { db, lookKey, saveLook, unsaveLook } from '../services/dbService';
-import type { RankedOutfit } from '../services/outfits';
+import { catalogItemOf, type RankedOutfit } from '../services/outfits';
+
+/** Every piece is your own: a look from your wardrobe. */
+export const allOwned = (items: ClothingItem[]) => items.length > 0 && items.every(i => i.image?.startsWith('data:'));
+
+const OwnTag: React.FC = () => <span className="inline-flex items-center rounded-full bg-accent-soft text-ink text-[0.6875rem] font-semibold px-2 py-0.5">Your wardrobe</span>;
 
 /** A look as a strip of its piece photos. Same height for every look; the pieces share it, so a short look has no empty cells. */
 export const LookStrip: React.FC<{ items: ClothingItem[]; className?: string }> = ({ items, className = 'aspect-[3/1]' }) => {
@@ -40,14 +46,18 @@ export const SaveLookButton: React.FC<{ items: ClothingItem[]; getLook: () => Ou
   );
 };
 
-/** One piece of a look: photo, name, why it is there, and a Myntra search (or a note that you own it). */
+/** One piece of a look: photo, name (a catalogue piece opens its product page), why it is there, and a Myntra search (or a note that you own it). */
 export const PieceRow: React.FC<{ item: ClothingItem; children?: React.ReactNode }> = ({ item, children }) => {
   const owned = item.image?.startsWith('data:');
+  const product = owned ? undefined : catalogItemOf(item.image);
+  const photo = item.image && <ProductImage src={item.image} alt="" contain={!owned} className="w-16 h-20 sm:w-20 sm:h-[6.5rem] rounded-ctl shrink-0" />;
   return (
     <li className="flex gap-4 py-4 first:pt-0 last:pb-0">
-      {item.image && <ProductImage src={item.image} alt="" contain={!owned} className="w-16 h-20 sm:w-20 sm:h-[6.5rem] rounded-ctl shrink-0" />}
+      {product ? <Link to={`/shop/${product.id}`} tabIndex={-1} aria-hidden="true" className="shrink-0">{photo}</Link> : photo}
       <div className="min-w-0 flex-1">
-        <p className="font-semibold text-sm leading-snug">{item.name}</p>
+        {product ? (
+          <Link to={`/shop/${product.id}`} className="font-semibold text-sm leading-snug hover:text-accent hover:underline">{item.name}<span className="sr-only">, see the piece</span></Link>
+        ) : <p className="font-semibold text-sm leading-snug">{item.name}</p>}
         <p className="text-ink-2 text-sm mt-1">{item.description}</p>
         {owned ? (
           <p className="mt-2 text-xs font-semibold text-ok">In your wardrobe</p>
@@ -101,6 +111,7 @@ export const LookThumb: React.FC<{ look: OutfitWithImage; onOpen: () => void; ch
       <span className="block px-4 pt-3 pb-1 font-semibold text-sm leading-snug line-clamp-1 group-hover:text-accent transition-colors">
         {look.name}<span className="sr-only">, open in the Stylist</span>
       </span>
+      {allOwned(look.items) && <span className="block px-4 pb-1"><OwnTag /></span>}
     </button>
     {children && <div className="px-4 pb-3 mt-auto">{children}</div>}
   </article>
@@ -136,6 +147,7 @@ export const LookCard: React.FC<{ look: RankedOutfit; onOpen: () => void }> = ({
       <div className="p-4 flex-1 flex flex-col gap-2">
         <h3 className="font-semibold leading-snug line-clamp-1 group-hover:text-accent transition-colors">{look.name}<span className="sr-only">, open this look</span></h3>
         <p className="text-xs text-ink-3">{look.style} · {look.occasion} · {look.season}</p>
+        {look.pieces.every(p => p.owned) && <span><OwnTag /></span>}
         <Swatches palette={look.palette} />
         {look.why[0] && <p className="text-sm text-ink-2 line-clamp-2">{look.why[0]}</p>}
       </div>
