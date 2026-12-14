@@ -1,47 +1,11 @@
-import React, { useState } from 'react';
-import { motion } from 'framer-motion';
-import { getFashionStyleInfo } from '../services/styleEngine';
-import { LoadingSpinner } from '../components/LoadingSpinner';
+import React, { useRef, useState } from 'react';
+import { getFashionStyleInfo, STYLES } from '../services/styleEngine';
 import { useProfile } from '../contexts/ProfileContext';
-import type { FashionStyleInfo, FashionStyleItem, TrendSource } from '../types';
+import { Button, ErrorNote, PageHeader, ProductImage, ShopNote, Skeleton, fieldClass } from '../components/ui';
+import { ExternalIcon, SearchIcon } from '../components/Icons';
+import type { FashionStyleInfo } from '../types';
 
-const ItemCard: React.FC<{item: FashionStyleItem}> = ({ item }) => {
-  return (
-    <div className="bg-gray-200/50 dark:bg-black/30 rounded-lg border border-gray-300 dark:border-white/10 p-3 flex justify-between items-center gap-4">
-        <div className="flex-grow min-w-0">
-            <h5 className="font-semibold text-gray-900 dark:text-white truncate text-sm">{item.name}</h5>
-            <p className="text-gray-500 dark:text-gray-400 text-xs truncate">{item.description}</p>
-        </div>
-        <a 
-            href={item.purchaseUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex-shrink-0 px-3 py-1 text-xs font-bold text-black bg-cyan-300 rounded-full hover:bg-cyan-200 transition-colors"
-        >
-            Buy Now
-        </a>
-    </div>
-  )
-}
-
-const Sources: React.FC<{ sources: TrendSource[] }> = ({ sources }) => {
-  if (sources.length === 0) return null;
-  return (
-    <div className="mt-8 pt-6 border-t border-gray-200 dark:border-white/10">
-      <h3 className="text-xl font-semibold text-cyan-600 dark:text-cyan-300 mb-4">Sources</h3>
-      <ul className="space-y-2">
-        {sources.map((source, index) => (
-          <li key={index} className="truncate">
-            <a href={source.uri} target="_blank" rel="noopener noreferrer" className="text-cyan-700 dark:text-cyan-400 hover:text-cyan-500 dark:hover:text-cyan-200 hover:underline transition-colors duration-200 text-sm">
-              {source.title || source.uri}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-};
-
+const ALL = [...STYLES].map(s => s.styleName).sort((a, b) => a.localeCompare(b));
 
 export const FashionLibrary: React.FC = () => {
     const { gender } = useProfile();
@@ -49,92 +13,101 @@ export const FashionLibrary: React.FC = () => {
     const [result, setResult] = useState<(FashionStyleInfo & { closestTo?: string }) | null>(null);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const resultRef = useRef<HTMLDivElement>(null);
 
-    const handleSearch = async () => {
-        if (!query.trim()) {
-            setError('Please enter a fashion style to search for.');
+    const search = async (q = query) => {
+        if (!q.trim()) {
+            setError('Type a style name or describe a look to search.');
             return;
         }
+        setQuery(q);
         setIsLoading(true);
         setError(null);
         setResult(null);
         try {
-            setResult(await getFashionStyleInfo(query, gender));
-        } catch (e: any) {
+            setResult(await getFashionStyleInfo(q, gender));
+            requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+        } catch (e) {
             console.error(e);
-            setError('Something went wrong with that search. Please try again.');
+            setError("That search didn't work. Try again in a moment.");
         } finally {
             setIsLoading(false);
         }
     };
-    
-    const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
-        if (event.key === 'Enter') {
-            handleSearch();
-        }
-    };
 
     return (
-        <div className="w-full max-w-4xl mx-auto flex flex-col items-center">
-            <div className="text-center w-full">
-                <h2 className="text-4xl font-bold font-syne tracking-tighter mb-2">Fashion Library</h2>
-                <p className="text-lg text-gray-500 dark:text-gray-400 mb-8">Explore the world of fashion. From 'Gorpcore' to 'Grandmillennial'.</p>
-                <div className="relative max-w-2xl mx-auto">
-                    <input
-                        type="text"
-                        value={query}
-                        onChange={(e) => setQuery(e.target.value)}
-                        onKeyDown={handleKeyDown}
-                        placeholder="e.g., 'Y2K', 'Cottagecore', 'Bollywood Chic'..."
-                        disabled={isLoading}
-                        className="w-full p-4 pr-32 text-gray-900 dark:text-gray-100 bg-white/80 dark:bg-black/30 border-2 border-gray-300 dark:border-white/10 rounded-full focus:ring-2 focus:ring-fuchsia-500 focus:border-fuchsia-500 transition-all"
-                    />
-                    <button onClick={handleSearch} disabled={isLoading} className="absolute top-1/2 right-2 -translate-y-1/2 px-6 py-2 bg-gradient-to-r from-fuchsia-600 to-pink-600 text-white font-semibold rounded-full shadow-lg hover:scale-105 disabled:opacity-50 transition-transform">
-                        {isLoading ? '...' : 'Search'}
-                    </button>
+        <div>
+            <PageHeader title="Style library" intro={`${ALL.length} styles, from Gorpcore to Grandmillennial. Search by name or describe a look, like "hiking clothes worn in the city".`} />
+
+            <form role="search" onSubmit={e => { e.preventDefault(); search(); }} className="flex gap-2 max-w-2xl">
+                <label htmlFor="style-q" className="sr-only">Search styles</label>
+                <div className="relative flex-1">
+                    <SearchIcon className="w-5 h-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-3 pointer-events-none" />
+                    <input id="style-q" type="search" value={query} onChange={e => setQuery(e.target.value)} disabled={isLoading}
+                        placeholder="Y2K, cottagecore, old money…" className={`${fieldClass} h-12 pl-11`} />
                 </div>
+                <Button type="submit" size="lg" disabled={isLoading}>{isLoading ? 'Searching…' : 'Search'}</Button>
+            </form>
+            {error && <div className="mt-4 max-w-2xl"><ErrorNote>{error}</ErrorNote></div>}
+
+            <div ref={resultRef} className="scroll-mt-6">
+                {isLoading && (
+                    <div className="mt-10 space-y-4" aria-hidden="true">
+                        <Skeleton className="h-10 w-1/3" /><Skeleton className="h-4 w-full max-w-2xl" /><Skeleton className="h-4 w-5/6 max-w-2xl" />
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6">{[0, 1, 2, 3].map(i => <Skeleton key={i} className="aspect-[3/4] rounded-card" />)}</div>
+                    </div>
+                )}
+
+                {result && !isLoading && (
+                    <article className="mt-10">
+                        {result.closestTo && (
+                            <p className="text-sm text-ink-2 mb-3 rounded-ctl bg-sunk px-3 py-2 inline-block">We don't have "{result.closestTo}" yet. This is the closest style we know.</p>
+                        )}
+                        <h2 className="display text-3xl md:text-4xl">{result.styleName}</h2>
+                        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] mt-6">
+                            <div>
+                                <p className="text-ink-2 leading-relaxed whitespace-pre-wrap max-w-prose">{result.description}</p>
+                                <h3 className="text-sm font-semibold mt-8 mb-3">Key elements</h3>
+                                <ul className="flex flex-wrap gap-2">
+                                    {result.keyElements.map(t => <li key={t} className="text-sm px-3 py-1.5 rounded-full bg-sunk">{t}</li>)}
+                                </ul>
+                                {result.sources.map(s => (
+                                    <a key={s.uri} href={s.uri} target="_blank" rel="noopener noreferrer" className="mt-8 inline-flex items-center gap-1.5 text-sm text-ink-2 hover:text-ink underline">
+                                        {s.title} <ExternalIcon className="w-3.5 h-3.5" /><span className="sr-only">(opens in a new tab)</span>
+                                    </a>
+                                ))}
+                            </div>
+                            <div>
+                                <h3 className="text-lg font-semibold mb-4">{result.shoppableLook.lookName} look</h3>
+                                <ul className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                                    {result.shoppableLook.items.map((item, i) => (
+                                        <li key={i}>
+                                            {item.image && <ProductImage src={item.image} alt="" className="aspect-[3/4] rounded-card" />}
+                                            <p className="text-sm font-medium mt-2 line-clamp-2">{item.name}</p>
+                                            <a href={item.purchaseUrl} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline">
+                                                Search on Myntra <ExternalIcon className="w-3 h-3" /><span className="sr-only">(opens in a new tab)</span>
+                                            </a>
+                                        </li>
+                                    ))}
+                                </ul>
+                                <ShopNote className="mt-5" />
+                            </div>
+                        </div>
+                    </article>
+                )}
             </div>
 
-            {isLoading && <LoadingSpinner text={`Researching ${query}...`} />}
-            
-            {error && (
-              <div className="mt-12 bg-red-100 dark:bg-red-900/30 border border-red-300 dark:border-red-700 text-red-700 dark:text-red-300 px-6 py-4 rounded-lg max-w-2xl text-center">
-                <h3 className="font-bold text-lg mb-2">Research Failed</h3>
-                <p>{error}</p>
-              </div>
-            )}
-
-            {result && !isLoading && (
-                <motion.div 
-                    className="mt-12 w-full text-left bg-white/60 dark:bg-black/20 backdrop-blur-xl border border-gray-300 dark:border-white/10 p-8 rounded-2xl shadow-lg"
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                >
-                    {result.closestTo && (
-                        <p className="text-sm text-gray-500 dark:text-gray-400 mb-2">We don't have "{result.closestTo}" in the library yet. This is the closest style:</p>
-                    )}
-                    <h2 className="font-syne text-4xl font-bold tracking-tight bg-gradient-to-r from-fuchsia-400 to-cyan-400 bg-clip-text text-transparent mb-4">{result.styleName}</h2>
-                    <p className="text-gray-600 dark:text-gray-300 leading-relaxed whitespace-pre-wrap">{result.description}</p>
-
-                    <div className="mt-8">
-                         <h3 className="text-xl font-semibold text-cyan-600 dark:text-cyan-300 mb-4">Key Elements</h3>
-                         <div className="flex flex-wrap gap-2">
-                            {result.keyElements.map(trait => <span key={trait} className="bg-black/5 text-gray-700 dark:bg-white/10 dark:text-gray-200 px-3 py-1 rounded-full text-sm font-medium">{trait}</span>)}
-                        </div>
-                    </div>
-
-                    <div className="mt-8 pt-6 border-t border-gray-200 dark:border-white/10">
-                        <h3 className="text-xl font-semibold text-cyan-600 dark:text-cyan-300 mb-4">Get The "{result.shoppableLook.lookName}" Look</h3>
-                        <div className="space-y-3">
-                            {result.shoppableLook.items.map((item, index) => (
-                              <ItemCard key={index} item={item} />
-                            ))}
-                        </div>
-                    </div>
-                    
-                    <Sources sources={result.sources} />
-                </motion.div>
-            )}
+            <section aria-labelledby="browse-h" className="mt-14 pt-8 border-t border-line">
+                <h2 id="browse-h" className="text-lg font-semibold mb-4">Browse every style</h2>
+                <ul className="flex flex-wrap gap-2">
+                    {ALL.map(s => (
+                        <li key={s}>
+                            <button onClick={() => search(s)} disabled={isLoading}
+                                className={`text-sm px-3.5 py-2 rounded-full border transition-colors ${result?.styleName === s ? 'bg-ink text-bg border-ink' : 'bg-surface border-line text-ink-2 hover:text-ink hover:border-ink-3'}`}>{s}</button>
+                        </li>
+                    ))}
+                </ul>
+            </section>
         </div>
     );
 };
