@@ -2,7 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MyntraLink, ProductCard, ProductGridSkeleton } from '../components/ProductCard';
 import { useToast } from '../components/Toast';
-import { Button, EmptyState, PageHeader, ShopNote } from '../components/ui';
+import { Button, EmptyState, PageHeader, PriceNote, ShopNote } from '../components/ui';
 import { HeartIcon, TrashIcon } from '../components/Icons';
 import { useProfile } from '../contexts/ProfileContext';
 import { useLive } from '../contexts/useLive';
@@ -24,7 +24,7 @@ export const Wishlist: React.FC = () => {
       <PageHeader title="Wishlist" intro="Pieces you want to remember. Open one to style it, or search Myntra for something similar." />
       {!list ? <ProductGridSkeleton n={4} /> : items.length ? (
         <>
-          <ul className="grid gap-4 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
+          <ul className="grid gap-x-4 gap-y-10 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
             {items.map(i => (
               <li key={i.id}>
                 <ProductCard item={i} footer={
@@ -39,7 +39,8 @@ export const Wishlist: React.FC = () => {
               </li>
             ))}
           </ul>
-          <ShopNote className="mt-6" />
+          <PriceNote what="Prices, sizes and stock" className="mt-10" />
+          <ShopNote className="mt-3" />
         </>
       ) : (
         <EmptyState icon={<HeartIcon className="w-6 h-6" />} title="Your wishlist is empty" action={<Button onClick={() => navigate('/shop')}>Browse the shop</Button>}>
