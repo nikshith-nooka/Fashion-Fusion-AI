@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource-variable/bodoni-moda": "^5.3.1",
     "@huggingface/transformers": "^4.3.2",
     "dexie": "^4.4.7",
     "framer-motion": "11.2.12",
