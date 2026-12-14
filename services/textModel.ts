@@ -5,7 +5,9 @@ type Embedder = (texts: string[]) => Promise<number[][]>;
 let loaded: Promise<Embedder> | null = null;
 
 function load(): Promise<Embedder> {
+  let t0 = 0;
   loaded ??= (async () => {
+    t0 = performance.now();
     await import('./runtime');
     const { pipeline } = await import('@huggingface/transformers');
     const extractor = await pipeline('feature-extraction', 'minilm', { dtype: 'q8', device: 'wasm' });
@@ -13,7 +15,7 @@ function load(): Promise<Embedder> {
       const out = await extractor(texts, { pooling: 'mean', normalize: true });
       return out.tolist() as number[][];
     };
-  })();
+  })().then(e => { performance.measure('ff:text-model-load', { start: t0 }); return e; });
   loaded.catch(() => { loaded = null; });
   return loaded;
 }
@@ -29,10 +31,12 @@ export async function embed(texts: string[]): Promise<number[][]> {
   const missing = [...new Set(texts.filter(t => !cache.has(t)))];
   if (missing.length) {
     const e = await load();
+    const t1 = performance.now();
     for (let i = 0; i < missing.length; i += 32) {
       const vecs = await e(missing.slice(i, i + 32));
       vecs.forEach((v, j) => cache.set(missing[i + j], v));
     }
+    performance.measure('ff:text-embed', { start: t1 }); // load and run times, read in the browser for the README
   }
   return texts.map(t => cache.get(t)!);
 }
