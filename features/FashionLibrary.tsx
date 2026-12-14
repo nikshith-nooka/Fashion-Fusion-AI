@@ -78,13 +78,13 @@ export const FashionLibrary: React.FC = () => {
                                 ))}
                             </div>
                             <div>
-                                <h3 className="text-lg font-semibold mb-4">{result.shoppableLook.lookName} look</h3>
+                                <h3 className="display text-2xl mb-4">{result.shoppableLook.lookName} look</h3>
                                 <ul className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                                     {result.shoppableLook.items.map((item, i) => (
                                         <li key={i}>
                                             {item.image && <ProductImage src={item.image} alt="" className="aspect-[3/4] rounded-card" />}
                                             <p className="text-sm font-medium mt-2 line-clamp-2">{item.name}</p>
-                                            <a href={item.purchaseUrl} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline">
+                                            <a href={item.purchaseUrl} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 text-xs link-quiet">
                                                 Search on Myntra <ExternalIcon className="w-3 h-3" /><span className="sr-only">(opens in a new tab)</span>
                                             </a>
                                         </li>
@@ -98,7 +98,7 @@ export const FashionLibrary: React.FC = () => {
             </div>
 
             <section aria-labelledby="browse-h" className="mt-14 pt-8 border-t border-line">
-                <h2 id="browse-h" className="text-lg font-semibold mb-4">Browse every style</h2>
+                <h2 id="browse-h" className="display text-2xl mb-4">Browse every style</h2>
                 <ul className="flex flex-wrap gap-2">
                     {ALL.map(s => (
                         <li key={s}>
