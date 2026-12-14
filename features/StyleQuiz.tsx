@@ -87,7 +87,7 @@ export const StyleQuiz: React.FC<{ setView: (view: View) => void }> = ({ setView
             <PageHeader title="Style DNA quiz" intro="Pick the answer that sounds most like you. There are no wrong ones." />
             <div className="flex items-center justify-between text-xs text-ink-3 mb-2">
                 <span className="num">Question {currentQuestionIndex + 1} of {questions.length}</span>
-                {currentQuestionIndex > 0 && <button onClick={() => setCurrentQuestionIndex(i => i - 1)} className="font-semibold text-accent hover:underline">Previous question</button>}
+                {currentQuestionIndex > 0 && <button onClick={() => setCurrentQuestionIndex(i => i - 1)} className="link-quiet">Previous question</button>}
             </div>
             <div className="h-1.5 rounded-full bg-sunk overflow-hidden mb-10" role="progressbar" aria-label="Quiz progress" aria-valuemin={0} aria-valuemax={questions.length} aria-valuenow={currentQuestionIndex}>
                 <motion.div className="h-full selvedge rounded-full" initial={false} animate={{ width: `${(currentQuestionIndex / questions.length) * 100}%` }} transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }} />
@@ -98,7 +98,7 @@ export const StyleQuiz: React.FC<{ setView: (view: View) => void }> = ({ setView
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-8">
                         {currentQuestion.answers.map(answer => (
                             <button key={answer.value} onClick={() => handleAnswer(currentQuestion.id, answer.value)}
-                                className={`p-5 text-left rounded-card border-2 bg-surface transition-colors hover:border-accent ${answers[currentQuestion.id] === answer.value ? 'border-accent' : 'border-line'}`}>
+                                className={`p-5 text-left rounded-card border bg-surface transition-[border-color,transform] active:scale-[0.99] can-hover:hover:border-ink-3 ${answers[currentQuestion.id] === answer.value ? 'border-ink ring-1 ring-ink' : 'border-line'}`}>
                                 {answer.text}
                             </button>
                         ))}
