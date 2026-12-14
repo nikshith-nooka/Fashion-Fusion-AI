@@ -63,7 +63,7 @@ export const Switch: React.FC<{ checked: boolean; onChange: (v: boolean) => void
 export const ProductImage: React.FC<{ src: string; alt: string; className?: string; contain?: boolean; eager?: boolean }> = ({ src, alt, className = '', contain = true, eager }) => (
   <div className={`bg-tile overflow-hidden ${className}`}>
     <img src={src} alt={alt} width={240} height={320} loading={eager ? 'eager' : 'lazy'} decoding="async"
-      className={`w-full h-full ${contain ? 'object-contain product' : 'object-cover'}`} />
+      className={`w-full h-full product ${contain ? 'object-contain' : 'object-cover'}`} />
   </div>
 );
 
