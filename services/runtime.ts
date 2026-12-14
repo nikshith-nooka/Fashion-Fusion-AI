@@ -8,5 +8,11 @@ env.allowRemoteModels = false;
 env.allowLocalModels = true;
 env.localModelPath = `${import.meta.env.BASE_URL}models/`;
 if (env.backends.onnx?.wasm) env.backends.onnx.wasm.wasmPaths = { mjs: ortMjs, wasm: ortWasm };
+// The service worker keeps one offline copy of the models and the runtime (services/offline.ts). transformers.js would keep a
+// second one in its own cache, and would also cache the optional 512 MB chat model, so its caching is off.
+env.useBrowserCache = false;
+env.useWasmCache = false;
 
+/** The ONNX runtime files, for the offline download. */
+export const ortFiles = [ortMjs, ortWasm];
 export { env };
