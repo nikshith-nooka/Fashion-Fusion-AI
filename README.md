@@ -27,18 +27,18 @@ Accounts, profiles and wardrobe photos are stored in your browser (IndexedDB), a
 
 | Screen | Address | What it does |
 |---|---|---|
-| Welcome | `/` (signed out) | What the app does in three steps, with sign up, log in and guest buttons |
+| Landing | `/` (signed out) | An editorial front page: "Style isn't found. It's created.", "Discover your style" (sign up) and "Explore collections" (a guest session that opens Discover, Shop and product pages without onboarding). Below: featured collections, trending combinations and a seasonal edit (live engine output), how personal styling works, explore by occasion, Wikipedia-ranked trend stories, popular styles from the style library, the stylist chat, and a footer with photo credits |
 | Sign up, log in | `/signup`, `/login` | Email, display name and password, with an error under the field that needs fixing. Log in with your email (older accounts can use their name). There is no password recovery: accounts live in this browser only. |
-| Onboarding | `/onboarding` | One question group per screen with Back, Skip and Continue, a progress bar, and "Skip setup". Ends with an offer to take the Style DNA quiz. |
-| Home | `/` | A greeting, "Style me now", two looks built from your answers (rebuilt when you change an answer), your saved looks, recently viewed looks, your Style DNA, shortcuts and pieces from brands you picked |
-| Stylist | `/stylist` | A ranked list of looks for a mood and occasion, from the catalogue or your wardrobe: 12 cards, "Show 12 more looks" and "New looks" (a fresh list that repeats none of the current one). Open a card for the full look: swap any piece (up to 8 ranked options), another colour of a piece, save, like, dislike, show similar, not interested (the look) or not for me (a piece, which is swapped out at once). Every look you open goes to "Recently viewed" |
-| Discover | `/discover?c=casual` | The 13 categories as chips, filters (style, colour, occasion, weather, use my wardrobe), 24 ranked looks per category with the same look view. A note says why there is no budget filter |
+| Onboarding | `/onboarding` | A welcome screen, then one question group per screen (collection, about you, large style cards for the 7 archetypes the engine knows, colours with a live palette, sizes and fit, budget and brands, occasions and weather) with Back, Skip and Continue. Ends with "Your style profile is ready.": a summary of your answers and the first look built from them, then home or the Style DNA quiz. |
+| Home | `/` | A greeting and "Style me now", then: Curated for you (two looks from your answers), Outfit of the day (the engine's top look for your first occasion, seeded by the date, so it is the same all day), Today's inspiration (one style from the library per day), Your style universe (Style DNA, styles, colours, occasions), Trending this week (Wikipedia page views), the seasonal edit (Winterwear October to February, otherwise Summerwear), Discover's 13 edits, Recently viewed, your saved collection and pieces from brands you picked |
+| Outfit Studio | `/stylist`, `/stylist?piece=<wardrobe id>` | A ranked list of looks for a mood and occasion, from the catalogue or your wardrobe, 9 per page with style, colour and season filters and a compatibility number on each. Open a look for the Studio: the pieces separately or together as a moodboard, palette, style, occasion, season, the compatibility score with its parts, "why it works", replace any piece, change a piece's colour, add or remove an accessory, similar looks, regenerate, like, dislike, save. Pick up to three looks to compare side by side. `?piece=` builds every look around one of your own pieces ("Style this piece" in Wardrobe). No prices: the sample catalogue has none, and the Studio says so |
+| Discover | `/discover?c=casual` | The 13 categories, filters (inline on wide screens, in a drawer on phones), 24 ranked looks per category with compatibility numbers, comparison and the same Studio view. Open to guests |
 | Saved looks | `/saved` | Every look you saved with its photos, newest first. Open one in the Stylist again or remove it |
 | Shop | `/shop?q=navy+shirt&line=Men` | Search, seven filters, sort, "Show 24 more". Search and filters live in the address, so a search can be bookmarked |
-| Product | `/shop/14780` | One catalogue piece: details, description, wishlist, Search on Myntra, Style this piece, Similar pieces |
+| Product | `/shop/14780` | One catalogue piece: a gallery of the photo and the first three looks built around it, brand and name, the colours the same design has in the catalogue, details, description, wishlist, Search on Myntra, matching outfits, similar pieces. No prices, sizes or stock |
 | Wishlist | `/wishlist` | Saved pieces with Search on Myntra and Remove |
-| Wardrobe | `/wardrobe`, `?tab=looks`, `?tab=missing` | My pieces (add from a photo or without one, edit, favourite, ready to wear, search, filter, bulk delete), My outfits, What's missing |
-| FusionBot | `/bot` | Style questions in a chat |
+| Wardrobe | `/wardrobe`, `?tab=looks`, `?tab=missing` | My pieces (add from a photo or without one, edit, favourite, ready to wear, search, filter, arrange by newest, colour or category, "Style this piece" on each, bulk delete), My outfits, What's missing |
+| FusionBot | `/bot` | Style questions in a chat, with suggested prompts (what to wear today, a college event, match these trousers, five combinations from my wardrobe, a minimal wardrobe) that return real looks inline, a photo button that reads one piece with the wardrobe reader and styles it, history kept in this browser per account, and the status "Cloud AI: not connected — answering on this device" |
 | Style library | `/library` | Look up a style and get a starter look |
 | Trend Pulse | `/trends` | Styles ranked by how much people read about them |
 | Style DNA quiz | `/quiz` | Five questions, a style name and a palette |
@@ -46,11 +46,39 @@ Accounts, profiles and wardrobe photos are stored in your browser (IndexedDB), a
 | More | `/more` | On phones: shop, wishlist, saved looks, FusionBot and the other screens that are not in the bottom tab bar, theme and log out |
 | Admin | `/admin` | Accounts on this device and wardrobe corrections export (admin account only) |
 
-On phones the main screens (Home, Stylist, Discover, Wardrobe, More) sit in a bottom tab bar; on wider screens they are in a sidebar. Light and dark themes follow the system setting and can be switched in the app. Product photos are the real catalogue photos; shop links say "Search on Myntra" and open a search, because the listings are from 2011 to 2017 and prices or stock are not known.
+On phones and tablets the main screens (Home, Discover, Studio, Wardrobe, Chat, More) sit in a bottom tab bar; on wide screens they are in a top bar. Light and dark themes follow the system setting and can be switched in the app. Product photos are the real catalogue photos; shop links say "Search on Myntra" and open a search, because the listings are from 2011 to 2017 and prices or stock are not known.
 
 **Stored data.** The IndexedDB schema is at version 5. Version 2 gave accounts an optional unique email and profiles `email`, `preferences` (the onboarding answers) and `onboarding` (done or skipped). Version 3 adds two tables: `saved` (looks you saved, one per account and set of pieces) and `recent` (the last 12 looks you opened). Each row keeps the account id, the look (name, description, pieces, moodboard picture) and a time. Version 4 adds `feedback`: one row per like, dislike or "not interested" (account id, kind, look or piece, the pieces' photo, colour, type and brand, the look's style, a time), indexed by account and by account and look. Version 5 moves the wardrobe out of the profile into its own `wardrobe` table (one row per piece, keyed by piece id and indexed by account, with the photo stored as a JPEG `Blob` instead of a base64 string) and adds `wishlist` (account id, catalogue id, time; one row per account and piece). The upgrade decodes every old data-URL photo into a Blob byte for byte and keeps the piece id, so predictions, corrections and saved looks that point at a piece still find it; a photo that cannot be decoded is kept as it was. Upgrading from version 1, 2, 3 or 4 keeps every account, profile, wardrobe item, prediction, correction, saved and recent look (tested in `tests/dbService.test.ts` and `tests/wardrobe.test.ts`).
 
 **Your data.** "Download my data" saves a JSON file with your account name and email, profile, answers, Style DNA, wardrobe details (every field you filled in; not the photos), wishlist, saved looks, recently viewed looks and your likes, dislikes and hidden looks. It never contains the password hash or any photo. "Delete my account" removes the account, profile, wardrobe, wishlist, saved and recent looks, likes and hidden looks, wardrobe predictions and corrections for that account only, then signs you out. Guests get "Clear guest data", which does the same for the guest profile. "Clear likes and hidden looks" in Profile removes only the feedback.
+
+## Design system
+
+The interface is an editorial "atelier": warm ivory paper in light mode, charcoal in dark mode, a high-contrast Didone serif for display type and a plain grotesque for everything else. No gradients, no glass, no all-caps labels.
+
+- **Tokens** (`index.css`, `tailwind.config.js`): colours as RGB variables per theme (`bg`, `surface`, `sunk`, `tile`, `line`, `ink`, `ink-2`, `ink-3`, `accent`, `camel`, `selvedge`, `ok`, `danger`); Bodoni Moda (variable, optical sizes) for `.display` and Archivo for body text, both bundled with `@fontsource-variable`; radii of 3px (images, cards) and 2px (controls), pill chips; hairline borders; `max-w-page` 88rem; `coarse:` and `can-hover:` variants so touch targets grow to 44px and hover effects stay on real pointers. Text contrast is at least 4.8:1 in both themes.
+- **Components** (`components/ui.tsx`, `components/OutfitCard.tsx`, `components/Compare.tsx`, `components/Sidebar.tsx`): Button, IconButton, Chip, Field, Switch, ProductImage, EditorialImage (AVIF and WebP `srcset` with a JPEG fallback, lazy, revealed once on scroll), PageHeader, SectionHead, Rail (swipeable, scroll-snapped), Skeleton, EmptyState, ErrorNote, PriceNote, ShopNote, ConfirmDialog and Drawer (native `<dialog>`, a side panel on desktop and a bottom sheet on phones), LookCollage, LookCard, SaveLookButton, Swatches, CompareTray and CompareDrawer, TopBar and BottomTabs.
+- **Motion** (`components/motion.ts`, framer-motion): shared easings, durations and springs; page transitions, image reveals, piece swaps with a short blur crossfade, the save and wishlist pop, drawers and dialogs, skeletons. `MotionConfig reducedMotion="user"` and a CSS block turn movement off for people who ask for reduced motion.
+- **Routes** are code-split with `React.lazy`, so each screen loads on first visit.
+
+### Compatibility score
+
+The number on each look is the engine's own look score (pieces, colour harmony, occasion, style, season, your taste and your likes) relative to the best look in the same list: `round(100 x total / best total)`, so the top look is 100 and the rest show how close they come. Its parts are the engine's colour, occasion and style scores as percentages. It compares looks within one list; it is not an absolute grade (`services/studio.ts`, tested in `tests/studio.test.ts`).
+
+### Photography
+
+Six editorial photos from Wikimedia Commons, all CC0 or CC BY, stored in `public/editorial/` in two or three widths as AVIF and WebP with a JPEG fallback (3.2 MB in all). Product photos everywhere else are the real catalogue photos.
+
+| Photo | Author | Licence | Source |
+|---|---|---|---|
+| City at night (landing) | kishjar? from Moscow, Russia (Flickr username) | CC BY 2.0 | [Moscow girl (53171626181).jpg](https://commons.wikimedia.org/wiki/File:Moscow_girl_(53171626181).jpg) |
+| Red saree portrait | Biswarup Ganguly | CC BY 3.0 | [Ishita - Kolkata 2014-08-25 7517.JPG](https://commons.wikimedia.org/wiki/File:Ishita_-_Kolkata_2014-08-25_7517.JPG) |
+| Street, leather and denim | Billie Grace Ward | CC BY 2.0 | [Leather Pants (25832516650).jpg](https://commons.wikimedia.org/wiki/File:Leather_Pants_(25832516650).jpg) |
+| Studio rail and dress form | UNIFORM Studio | CC BY 2.0 | [Clothes rack.jpg](https://commons.wikimedia.org/wiki/File:Clothes_rack.jpg) |
+| Crochet panel, Sybil Connolly jacket | Hunt Museum and Eamonn O'Mahony | CC0 | [Gold Short Jacket by Sybil Connolly - Panel Detail.jpg](https://commons.wikimedia.org/wiki/File:Gold_Short_Jacket_by_Sybil_Connolly_-_Panel_Detail.jpg) |
+| Gold short jacket by Sybil Connolly | Hunt Museum and Eamonn O'Mahony | CC0 | [Gold Short Jacket by Sybil Connolly.jpg](https://commons.wikimedia.org/wiki/File:Gold_Short_Jacket_by_Sybil_Connolly.jpg) |
+
+The photos are resized and re-encoded; the street photo is shown cropped to a strip and the studio photo is cropped at the bottom. The same credits are on the landing page footer and in [DATASET.md](DATASET.md).
 
 ## How your answers change your looks
 
@@ -402,6 +430,8 @@ Speed: in Chrome on an Apple Silicon Mac, the first Stylist list takes 0.6 s (in
 - **Wikimedia page views**, CC0.
 - **DINOv2-small** (Meta), Apache-2.0; ONNX export by onnx-community.
 - **all-MiniLM-L6-v2** (sentence-transformers), Apache-2.0; ONNX export by Xenova.
+- **Editorial photos**: six from Wikimedia Commons, CC0, CC BY 2.0 and CC BY 3.0, credited in "Photography" above.
+- **Bodoni Moda** and **Archivo** typefaces, SIL Open Font License 1.1, via Fontsource.
 - **Qwen2.5-0.5B-Instruct** (Alibaba), Apache-2.0; ONNX export by onnx-community. Not in the repository; downloaded by `npm run fetch-chat-model`.
 
 Versions and checksums: [DATASET.md](DATASET.md) and [ml/data_manifest.json](ml/data_manifest.json).
