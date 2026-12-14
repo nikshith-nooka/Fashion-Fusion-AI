@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { OutfitWithImage, ClothingItem } from '../types';
 import { Button, ProductImage, ShopNote } from './ui';
-import { BookmarkIcon, ExternalIcon } from './Icons';
+import { BookmarkIcon } from './Icons';
+import { MyntraLink } from './ProductCard';
 import { useToast } from './Toast';
 import { useProfile } from '../contexts/ProfileContext';
 import { useLive } from '../contexts/useLive';
@@ -62,10 +63,7 @@ export const PieceRow: React.FC<{ item: ClothingItem; children?: React.ReactNode
         {owned ? (
           <p className="mt-2 text-xs font-semibold text-ok">In your wardrobe</p>
         ) : (
-          <a href={item.purchaseUrl} target="_blank" rel="noopener noreferrer"
-            className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:underline">
-            Search on Myntra <ExternalIcon className="w-3.5 h-3.5" /><span className="sr-only">(opens in a new tab)</span>
-          </a>
+          <MyntraLink href={item.purchaseUrl} className="mt-2 text-sm" />
         )}
         {children}
       </div>
