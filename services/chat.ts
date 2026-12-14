@@ -45,7 +45,7 @@ async function answer(session: ChatSession, message: string): Promise<string | A
     case 'greeting':
       return `Hey ${p.username}! Ask me what to wear somewhere, whether two colours work, or how something should fit.`;
     case 'wardrobe': {
-      if (!p.wardrobe.length) return 'Your wardrobe is empty right now. Add a few photos in Digital Wardrobe and I can style what you own.';
+      if (!p.wardrobe.length) return 'Your wardrobe is empty right now. Add a few pieces in Wardrobe and I can style what you own.';
       const counts = new Map<string, number>();
       p.wardrobe.forEach(i => counts.set(i.category, (counts.get(i.category) ?? 0) + 1));
       const list = [...counts].map(([c, n]) => `${n} ${c.toLowerCase()}`).join(', ');
