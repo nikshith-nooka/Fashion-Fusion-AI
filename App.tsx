@@ -17,17 +17,18 @@ import { AdminStats } from './features/AdminStats';
 import { Onboarding } from './features/Onboarding';
 import { More } from './features/More';
 import { Saved } from './features/Saved';
+import { Discover } from './features/Discover';
 import { ProfileProvider, useProfile } from './contexts/ProfileContext';
 import { FeatureStateProvider } from './contexts/FeatureStateContext';
 import { ToastProvider } from './components/Toast';
 import { LoadingSpinner } from './components/LoadingSpinner';
 import type { UserProfile } from './types';
 
-export type View = 'dashboard' | 'stylist' | 'bot' | 'trends' | 'quiz' | 'wardrobe' | 'profile' | 'library' | 'admin' | 'onboarding' | 'more' | 'saved';
+export type View = 'dashboard' | 'stylist' | 'discover' | 'bot' | 'trends' | 'quiz' | 'wardrobe' | 'profile' | 'library' | 'admin' | 'onboarding' | 'more' | 'saved';
 
 // One URL per screen.
 export const PATHS: Record<View, string> = {
-  dashboard: '/', stylist: '/stylist', library: '/library', bot: '/bot', trends: '/trends',
+  dashboard: '/', stylist: '/stylist', discover: '/discover', library: '/library', bot: '/bot', trends: '/trends',
   wardrobe: '/wardrobe', profile: '/profile', quiz: '/quiz', admin: '/admin', onboarding: '/onboarding', more: '/more', saved: '/saved',
 };
 const viewOf = (path: string) => (Object.keys(PATHS) as View[]).find(v => PATHS[v] === (path.replace(/\/+$/, '') || '/'));
@@ -48,7 +49,7 @@ const Shell: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
   if (activeView === 'onboarding') return <Onboarding />;
 
   const screens: Record<Exclude<View, 'onboarding'>, React.ReactNode> = {
-    dashboard: <Dashboard setView={setActiveView} />, stylist: <AIStylist />, bot: <FusionBot />, trends: <TrendPulse />,
+    dashboard: <Dashboard setView={setActiveView} />, stylist: <AIStylist />, discover: <Discover />, bot: <FusionBot />, trends: <TrendPulse />,
     quiz: <StyleQuiz setView={setActiveView} />, wardrobe: <DigitalWardrobe />, profile: <Profile setView={setActiveView} />,
     library: <FashionLibrary />, admin: <AdminStats />, more: <More isAdmin={isAdmin} onLogout={onLogout} />, saved: <Saved setView={setActiveView} />,
   };
