@@ -2,13 +2,19 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Fashion Fusion</title>
-    <meta name="description" content="Fashion Fusion: outfit ideas, a style quiz, a digital wardrobe and a style chat that run on your own device." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2328368c'/%3E%3Crect x='6' y='14' width='20' height='4' fill='%23c4342c'/%3E%3C/svg%3E" />
+    <meta name="description" content="Fashion Fusion: outfit ideas for your day, a style quiz, a wardrobe of your own clothes and a style chat, all on your device." />
+    <meta name="theme-color" content="#f3f4f7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0c1020" media="(prefers-color-scheme: dark)" />
+    <script>
+      // Apply the saved theme before the first paint so the page never flashes the wrong colours.
+      try { var t = localStorage.getItem('theme'); if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark'); } catch (e) {}
+    </script>
   </head>
-  <body class="bg-gray-100 dark:bg-gray-900">
-    <div id="background-overlay" class="absolute top-0 left-0 w-full h-full bg-grid-black/[0.03] dark:bg-grid-white/[0.03] -z-10"></div>
-    <div id="root" class="h-screen w-screen"></div>
+  <body>
+    <div id="root"></div>
     <script type="module" src="/index.tsx"></script>
   </body>
 </html>
