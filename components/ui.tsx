@@ -1,6 +1,7 @@
 // Shared building blocks so every screen uses the same buttons, fields, chips, photos and states.
 import React, { useId } from 'react';
 import { AlertIcon } from './Icons';
+import { useOnline } from '../contexts/usePwa';
 
 type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'secondary' | 'ghost' | 'danger'; size?: 'md' | 'lg' | 'sm' };
 
@@ -103,10 +104,15 @@ export const Card: React.FC<{ className?: string; children: React.ReactNode; as?
   <Tag className={`rounded-card bg-surface border border-line ${className}`} {...rest}>{children}</Tag>
 );
 
+/** After a link to another site: "(opens in a new tab)" for screen readers, or a visible "(needs internet)" when offline. */
+export const WebLinkNote: React.FC = () => (useOnline()
+  ? <span className="sr-only"> (opens in a new tab)</span>
+  : <span className="font-normal no-underline text-ink-3"> (needs internet)</span>);
+
 /** The honest note under every shop link. */
 export const ShopNote: React.FC<{ className?: string }> = ({ className = '' }) => (
   <p className={`text-xs text-ink-3 ${className}`}>
-    Pieces come from a sample of Myntra listings (2011 to 2017). "Search on Myntra" opens a search for similar items; the exact piece may no longer be sold.
+    Pieces come from a sample of Myntra listings (2011 to 2017). "Search on Myntra" opens a search for similar items on the web (it needs a connection); the exact piece may no longer be sold.
   </p>
 );
 
