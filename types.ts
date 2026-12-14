@@ -57,16 +57,23 @@ export interface QuizQuestion {
     answers: { text: string; value: string }[];
 }
 
-// Represents an item in the wardrobe's data structure
+// One piece in your wardrobe. Stored in its own table (dbService.ts) with the photo as a Blob; on screen
+// `imageUrl` is that photo as a data URL, or a drawn colour swatch for a piece added without a photo.
 export interface WardrobeItemData {
     id: string;
     name: string;
     category: 'Tops' | 'Bottoms' | 'Dresses' | 'Outerwear' | 'Footwear' | 'Accessory' | 'Unknown';
     color: string;
-    imageUrl: string; // JPEG data URL, stored with the profile on this device
+    imageUrl: string;
+    type?: string;       // garment type ("Shirt"); older items have none and it is read from the name
+    size?: string;
+    brand?: string;
+    seasons?: string[];  // 'Spring' | 'Summer' | 'Fall' | 'Winter'
+    notes?: string;
+    favourite?: boolean;
+    available?: boolean; // false while it is in the wash or lent out: left out of every look. Missing means available.
 }
 
-// Represents an item in the wardrobe for UI display, which might have a temporary object URL
 export interface WardrobeItem extends WardrobeItemData {}
 
 /** Which collection to show: a shopping preference, not a question about gender. */
@@ -97,6 +104,7 @@ export interface UserProfile {
   bodyProfile: BodyProfile;
   /** Kept for the style engine; derived from preferences.category ('Male' = menswear, 'Female' = womenswear). */
   gender: 'Male' | 'Female' | 'Other' | '';
+  /** Loaded from the wardrobe table when the profile opens; since schema version 5 it is not stored inside the profile. */
   wardrobe: WardrobeItemData[];
   preferences: Preferences;
   onboarding: { done: boolean; skipped?: boolean };
