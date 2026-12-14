@@ -79,7 +79,7 @@ export const FashionLibrary: React.FC = () => {
                                 ))}
                             </div>
                             <div>
-                                <h3 className="text-lg font-semibold mb-4">{result.shoppableLook.lookName} look</h3>
+                                <h3 className="display text-2xl mb-4">{result.shoppableLook.lookName} look</h3>
                                 <ul className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                                     {result.shoppableLook.items.map((item, i) => (
                                         <li key={i}>
@@ -97,7 +97,7 @@ export const FashionLibrary: React.FC = () => {
             </div>
 
             <section aria-labelledby="browse-h" className="mt-14 pt-8 border-t border-line">
-                <h2 id="browse-h" className="text-lg font-semibold mb-4">Browse every style</h2>
+                <h2 id="browse-h" className="display text-2xl mb-4">Browse every style</h2>
                 <ul className="flex flex-wrap gap-2">
                     {ALL.map(s => (
                         <li key={s}>
