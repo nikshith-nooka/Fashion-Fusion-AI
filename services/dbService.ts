@@ -1,7 +1,8 @@
-// Accounts, profiles, wardrobe photos, saved and recent looks, and wardrobe corrections, stored on this device (IndexedDB via Dexie).
+// Accounts, profiles, wardrobe photos, saved and recent looks, feedback and wardrobe corrections, stored on this device (IndexedDB via Dexie).
 // Nothing leaves the browser. Same functions the app used before, with local storage underneath.
 import Dexie, { type Table } from 'dexie';
 import type { FashionCategory, OutfitWithImage, Preferences, UserProfile, WardrobeItemData } from '../types';
+import type { FeedbackEvent, FeedbackKind } from './feedback';
 
 interface Account {
   usernameKey: string; // lower-cased display name, unique on this device
@@ -42,6 +43,7 @@ class FusionDB extends Dexie {
   corrections!: Table<Correction, number>;
   saved!: Table<StoredLook, number>;
   recent!: Table<StoredLook, number>;
+  feedback!: Table<FeedbackEvent, number>;
   constructor() {
     super('fashion-fusion');
     this.version(1).stores({
@@ -56,6 +58,8 @@ class FusionDB extends Dexie {
     );
     // V2.1: saved looks and recently opened looks, per account. Two new tables; nothing existing changes.
     this.version(3).stores({ saved: '++id, uid, &[uid+key]', recent: '++id, uid, [uid+key]' });
+    // V2.2: likes, dislikes and "not interested", per account. One new table; nothing existing changes.
+    this.version(4).stores({ feedback: '++id, uid, [uid+key]' });
   }
 }
 
@@ -262,6 +266,27 @@ export async function clearRecent(uid: string): Promise<void> {
   await db.recent.where('uid').equals(uid).delete();
 }
 
+// --- feedback: like, dislike, not interested ---
+/**
+ * Records how you feel about a look or a piece. Like and dislike replace each other (the latest counts);
+ * `kind: null` takes a like or dislike back. "Not interested" (hide) is kept until you reset feedback.
+ */
+export async function setFeedback(uid: string, e: Omit<FeedbackEvent, 'uid' | 'at' | 'id' | 'kind'> & { kind: FeedbackKind | null }): Promise<void> {
+  await db.transaction('rw', db.feedback, async () => {
+    if (e.kind !== 'hide') await db.feedback.where({ uid, key: e.key }).filter(x => x.kind !== 'hide').delete();
+    if (e.kind) await db.feedback.add({ ...e, kind: e.kind, uid, at: new Date().toISOString() });
+  });
+}
+
+export async function listFeedback(uid: string): Promise<FeedbackEvent[]> {
+  return db.feedback.where('uid').equals(uid).toArray();
+}
+
+/** Forgets every like, dislike and hidden look or piece for this account. */
+export async function clearFeedback(uid: string): Promise<void> {
+  await db.feedback.where('uid').equals(uid).delete();
+}
+
 // --- your data ---
 /** A look without its moodboard picture or your own photos (both are large data URLs), for the export file. */
 const lean = (s: StoredLook) => ({ name: s.look.name, description: s.look.description, at: s.at,
@@ -269,7 +294,8 @@ const lean = (s: StoredLook) => ({ name: s.look.name, description: s.look.descri
 
 /** Everything this device keeps about one account, as plain JSON. No password data and no photos. */
 export async function exportUserData(uid: string) {
-  const [account, profile, saved, recent] = await Promise.all([db.accounts.where('uid').equals(uid).first(), getUserProfile(uid), listSaved(uid), listRecent(uid)]);
+  const [account, profile, saved, recent, feedback] = await Promise.all([db.accounts.where('uid').equals(uid).first(), getUserProfile(uid), listSaved(uid),
+    listRecent(uid), listFeedback(uid)]);
   if (!profile) throw new Error('No profile for this account on this device.');
   const { wardrobe, ...rest } = profile;
   return {
@@ -280,18 +306,21 @@ export async function exportUserData(uid: string) {
     wardrobe: wardrobe.map(({ imageUrl: _photo, ...item }) => item),
     savedLooks: saved.map(lean),
     recentlyViewed: recent.map(lean),
+    feedback: feedback.map(({ kind, target, at, pieces, style }) => ({ kind, target, at, style,
+      pieces: pieces.map(({ image, ...p }) => ({ ...p, ...(image.startsWith('data:') ? {} : { image }) })) })),
   };
 }
 
 /** Deletes an account (or the guest profile) and everything stored for it on this device, then signs out. */
 export async function deleteAccount(uid: string): Promise<void> {
-  await db.transaction('rw', [db.accounts, db.profiles, db.saved, db.recent, db.predictions, db.corrections], async () => {
+  await db.transaction('rw', [db.accounts, db.profiles, db.saved, db.recent, db.predictions, db.corrections, db.feedback], async () => {
     await db.accounts.where('uid').equals(uid).delete();
     await db.profiles.delete(uid);
     await db.saved.where('uid').equals(uid).delete();
     await db.recent.where('uid').equals(uid).delete();
     await db.predictions.where('uid').equals(uid).delete();
     await db.corrections.where('uid').equals(uid).delete();
+    await db.feedback.where('uid').equals(uid).delete();
   });
   if (localStorage.getItem(SESSION_KEY) === uid) await logout();
 }
