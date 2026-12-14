@@ -9,6 +9,8 @@ const SYSTEM = "You are FusionBot, a witty, sharp and helpful fashion stylist. Y
 let available: Promise<boolean> | null = null;
 
 export function chatModelAvailable(): Promise<boolean> {
+  // The chat model is never cached for offline use (services/offline.ts), so offline FusionBot answers with the notes as written.
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return Promise.resolve(false);
   available ??= (async () => {
     try {
       const { env } = await import('./runtime');
