@@ -341,7 +341,7 @@ const Split: React.FC<{ shot?: (typeof SHOTS)[keyof typeof SHOTS]; back?: string
 const DeviceOnlyNote: React.FC<{ online: boolean | null }> = ({ online }) => (
   <p className="mt-3 text-xs text-ink-3">{online
     ? 'Your account is kept on our server, so your looks, wardrobe and answers sync across your devices.'
-    : online === false ? "This device only: the account server can't be reached, so this account is saved in this browser. There is no password recovery." : ' '}</p>
+    : online === false ? "This device only: the account server can't be reached, so this account is saved in this browser. There is no password recovery." : '\u00a0'}</p>
 );
 
 const AuthForm: React.FC<{ mode: 'signup' | 'login' }> = ({ mode }) => {
