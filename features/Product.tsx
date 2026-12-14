@@ -16,7 +16,7 @@ import { hexOf } from '../services/colour';
 import { plural } from '../services/feedback';
 import { tasteFromPreferences } from '../services/personalise';
 import { CATALOG, pieceFromCatalog, type OutfitRequest, type RankedOutfit } from '../services/outfits';
-import { colourVariants, describeItem, similarItems, styleThisPiece, SEASON_WORD, USAGE_WORD } from '../services/shop';
+import { colourVariants, describeItem, pieceFirst, similarItems, styleThisPiece, SEASON_WORD, USAGE_WORD } from '../services/shop';
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const BY_ID = new Map(CATALOG.map(i => [i.id, i]));
@@ -65,7 +65,7 @@ export const Product: React.FC = () => {
     return () => { live = false; };
   }, [item?.id, fb.ready]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const [shown, setShown] = useState(0); // gallery: 0 is the photo, 1..3 the first matching looks
+  const [shown, setShown] = useState(0); // gallery: 0 is the photo, 1..3 the first matching looks, each led by this piece
   useEffect(() => setShown(0), [item?.id]);
   const back = () => (locKey !== 'default' ? navigate(-1) : navigate('/shop'));
   const toLooks = () => requestAnimationFrame(() => looksRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
@@ -100,7 +100,7 @@ export const Product: React.FC = () => {
               <motion.div key={shown} className="absolute inset-0" initial={{ opacity: 0, filter: 'blur(4px)' }} animate={{ opacity: 1, filter: 'blur(0px)' }} exit={{ opacity: 0 }} transition={{ duration: dur.slow, ease: ease.out }}>
                 {shown === 0 || !gallery[shown - 1]
                   ? <ProductImage src={photo} alt={item.name} eager className="w-full h-full" />
-                  : <LookCollage items={gallery[shown - 1].items} className="w-full h-full" />}
+                  : <LookCollage items={pieceFirst(gallery[shown - 1].items, photo)} className="w-full h-full" />}
               </motion.div>
             </AnimatePresence>
           </div>
@@ -110,7 +110,7 @@ export const Product: React.FC = () => {
             </button>
             {gallery.map((l, i) => (
               <button key={l.key} onClick={() => setShown(i + 1)} aria-pressed={shown === i + 1} className={`w-16 sm:w-20 aspect-[3/4] rounded-ctl overflow-hidden bg-tile ring-offset-2 ring-offset-bg ${shown === i + 1 ? 'ring-2 ring-ink' : 'ring-1 ring-line'}`}>
-                <LookCollage items={l.items} className="w-full h-full" /><span className="sr-only">Worn in the look {l.name}</span>
+                <LookCollage items={pieceFirst(l.items, photo)} className="w-full h-full" /><span className="sr-only">Worn in the look {l.name}</span>
               </button>
             ))}
             {!styled && !error && [0, 1, 2].map(i => <span key={i} className="skeleton w-16 sm:w-20 aspect-[3/4] rounded-ctl" aria-hidden="true" />)}
