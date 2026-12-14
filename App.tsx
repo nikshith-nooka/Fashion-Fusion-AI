@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { onAuthStateChanged, signOut } from 'firebase/auth';
-import { auth } from './firebase';
-import { getUserProfile } from './services/dbService';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { getCurrentUser, logout, onAuthChange } from './services/dbService';
 import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
 import { Dashboard } from './features/Dashboard';
@@ -22,39 +21,33 @@ import type { UserProfile } from './types';
 
 export type View = 'dashboard' | 'stylist' | 'bot' | 'trends' | 'quiz' | 'wardrobe' | 'profile' | 'library' | 'admin';
 
+// One URL per screen.
+export const PATHS: Record<View, string> = {
+  dashboard: '/', stylist: '/stylist', library: '/library', bot: '/bot', trends: '/trends',
+  wardrobe: '/wardrobe', profile: '/profile', quiz: '/quiz', admin: '/admin',
+};
+const viewOf = (path: string) => (Object.keys(PATHS) as View[]).find(v => PATHS[v] === path.replace(/\/+$/, '') || (v === 'dashboard' && path === '/'));
+
 const App: React.FC = () => {
-  const [activeView, setActiveView] = useState<View>('dashboard');
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
-  const [isAdmin, setIsAdmin] = useState(false);
-  
+  const location = useLocation();
+  const navigate = useNavigate();
+  const activeView = viewOf(location.pathname);
+  const isAdmin = currentUser?.username.toLowerCase() === 'nikki';
+  const setActiveView = (view: View) => navigate(PATHS[view]);
+
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      if (user) {
-        const userProfile = await getUserProfile(user.uid);
-        if (userProfile) {
-            setCurrentUser(userProfile);
-            setIsAdmin(userProfile.username.toLowerCase() === 'nikki');
-        } else {
-            setCurrentUser(null);
-            setIsAdmin(false);
-        }
-      } else {
-        setCurrentUser(null);
-        setIsAdmin(false);
-      }
+    getCurrentUser().then(user => {
+      setCurrentUser(user);
       setAuthLoading(false);
     });
-
-    // Cleanup subscription on unmount
-    return () => unsubscribe();
+    return onAuthChange(setCurrentUser);
   }, []);
 
   const handleLogout = async () => {
-    await signOut(auth);
-    setCurrentUser(null);
-    setIsAdmin(false);
-    setActiveView('dashboard');
+    await logout();
+    navigate('/');
   };
 
   const renderActiveView = () => {
@@ -72,7 +65,7 @@ const App: React.FC = () => {
         return <Dashboard setView={setActiveView} />;
     }
   };
-  
+
   if (authLoading) {
       return (
           <div className="h-screen w-screen flex items-center justify-center">
@@ -83,6 +76,10 @@ const App: React.FC = () => {
 
   if (!currentUser) {
     return <Auth />;
+  }
+
+  if (!activeView || (activeView === 'admin' && !isAdmin)) {
+    return <Navigate to="/" replace />;
   }
 
   return (
