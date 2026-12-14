@@ -26,6 +26,7 @@ export const AIStylist: React.FC = () => {
     } = useFeatureState();
     const fb = useFeedback();
     const toast = useToast();
+    const ready = wardrobe.filter(w => w.available !== false).length;
     const resultRef = useRef<HTMLDivElement>(null);
 
     const [mood, setMood] = useState<string>('');
@@ -124,7 +125,7 @@ export const AIStylist: React.FC = () => {
                     </div>
                 </div>
                 <Switch checked={useWardrobe} onChange={setUseWardrobe} disabled={isLoading} label="Use my wardrobe"
-                    description={wardrobe.length ? `Start from the ${wardrobe.length} piece${wardrobe.length === 1 ? '' : 's'} you've added, then fill gaps from the catalogue.` : 'Your wardrobe is empty, so pieces will come from the catalogue.'} />
+                    description={ready ? `Start from the ${ready} ready-to-wear piece${ready === 1 ? '' : 's'} you've added, then fill gaps from the catalogue.` : wardrobe.length ? 'None of your pieces is marked ready to wear, so pieces will come from the catalogue.' : 'Your wardrobe is empty, so pieces will come from the catalogue.'} />
                 {error && <ErrorNote>{error}</ErrorNote>}
                 <div className="flex flex-col sm:flex-row gap-3">
                     <Button type="submit" size="lg" disabled={isLoading} className="sm:min-w-48"><SparkIcon className="w-5 h-5" />{isLoading ? 'Styling…' : 'Style me'}</Button>
