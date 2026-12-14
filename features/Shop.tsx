@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ProductCard } from '../components/ProductCard';
-import { Button, EmptyState, PageHeader, fieldClass } from '../components/ui';
-import { SearchIcon } from '../components/Icons';
+import { Button, Drawer, EmptyState, PageHeader, PriceNote, fieldClass } from '../components/ui';
+import { FilterIcon, SearchIcon } from '../components/Icons';
 import { CATALOG } from '../services/outfits';
 import { filterOptions, searchCatalog, SEASON_WORD, USAGE_WORD, type ShopFilters, type ShopSort } from '../services/shop';
 
@@ -51,39 +51,56 @@ export const Shop: React.FC = () => {
   };
   const any = !!q || FILTERS.some(f => filters[f.key]);
   const clear = () => { setQ(''); setParams({}, { replace: true }); setShown(PAGE); };
+  const [drawer, setDrawer] = useState(false);
+  const active = FILTERS.filter(f => filters[f.key]).length;
+  const filterFields = (
+    <>
+      {FILTERS.map(f => (
+        <label key={f.key} className="block min-w-0">
+          <span className="block text-xs text-ink-2 mb-1">{f.label}</span>
+          <select name={f.key} value={filters[f.key]} onChange={e => set({ [f.key]: e.target.value })} className={`${fieldClass} h-11 text-sm`}>
+            <option value="">{f.any}</option>
+            {options[f.key].map(o => <option key={o.value} value={o.value}>{f.word ? f.word(o.value) : o.value} ({o.count})</option>)}
+          </select>
+        </label>
+      ))}
+      {q.trim() && (
+        <label className="block min-w-0">
+          <span className="block text-xs text-ink-2 mb-1">Sort</span>
+          <select name="sort" value={sort} onChange={e => set({ sort: e.target.value === 'name' ? 'name' : '' })} className={`${fieldClass} h-11 text-sm`}>
+            <option value="relevance">Best match</option>
+            <option value="name">Name, A to Z</option>
+          </select>
+        </label>
+      )}
+    </>
+  );
 
   return (
     <div>
-      <PageHeader title="Shop" intro={<>Search and browse all {CATALOG.length.toLocaleString()} pieces. They come from a sample of Myntra listings from 2011 to 2017, so there are no prices, sizes or stock here. Open a piece to style it or search Myntra for similar ones.</>} />
+      <PageHeader title="Shop" intro={<>Search and browse all {CATALOG.length.toLocaleString()} pieces from a sample of Myntra listings, 2011 to 2017. Open a piece to style it, or search Myntra for similar ones.</>} />
+      <PriceNote what="Prices, sizes and stock" className="mb-6 -mt-2 border-t-0 pt-0" />
 
-      <form role="search" onSubmit={e => e.preventDefault()} className="rounded-card bg-surface border border-line p-4 sm:p-5">
+      <form role="search" onSubmit={e => e.preventDefault()} className="border-b border-line pb-6">
         <label htmlFor="shop-q" className="sr-only">Search the catalogue</label>
-        <div className="relative">
-          <SearchIcon className="w-5 h-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-3 pointer-events-none" />
-          <input id="shop-q" type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Try navy shirt, Puma, or black heels"
-            className={`${fieldClass} pl-11`} autoComplete="off" />
+        <div className="flex gap-3">
+          <div className="relative flex-1">
+            <SearchIcon className="w-5 h-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-3 pointer-events-none" />
+            <input id="shop-q" type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Try navy shirt, Puma, or black heels"
+              className={`${fieldClass} pl-11`} autoComplete="off" />
+          </div>
+          <Button variant="secondary" className="md:hidden shrink-0" onClick={() => setDrawer(true)} aria-haspopup="dialog">
+            <FilterIcon className="w-4 h-4" />Filters{active ? ` (${active})` : ''}
+          </Button>
         </div>
-        <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 mt-4">
-          {FILTERS.map(f => (
-            <label key={f.key} className="block min-w-0">
-              <span className="block text-xs font-semibold text-ink-2 mb-1">{f.label}</span>
-              <select name={f.key} value={filters[f.key]} onChange={e => set({ [f.key]: e.target.value })} className={`${fieldClass} h-10 text-sm`}>
-                <option value="">{f.any}</option>
-                {options[f.key].map(o => <option key={o.value} value={o.value}>{f.word ? f.word(o.value) : o.value} ({o.count})</option>)}
-              </select>
-            </label>
-          ))}
-          {q.trim() && (
-            <label className="block min-w-0">
-              <span className="block text-xs font-semibold text-ink-2 mb-1">Sort</span>
-              <select name="sort" value={sort} onChange={e => set({ sort: e.target.value === 'name' ? 'name' : '' })} className={`${fieldClass} h-10 text-sm`}>
-                <option value="relevance">Best match</option>
-                <option value="name">Name, A to Z</option>
-              </select>
-            </label>
-          )}
-        </div>
+        <div className="hidden md:grid gap-3 grid-cols-3 lg:grid-cols-4 mt-4">{filterFields}</div>
       </form>
+      {drawer && (
+        <Drawer title="Filters" onClose={() => setDrawer(false)}
+          footer={<div className="flex gap-3"><Button variant="ghost" onClick={clear} disabled={!any}>Clear all</Button><Button className="ml-auto" onClick={() => setDrawer(false)}>Show {results.length.toLocaleString()} pieces</Button></div>}>
+          <div className="grid gap-4">{filterFields}</div>
+        </Drawer>
+      )}
 
       <div className="mt-8">
         {results.length ? (
@@ -94,7 +111,7 @@ export const Shop: React.FC = () => {
               </h2>
               {any && <Button variant="ghost" size="sm" onClick={clear}>Clear all</Button>}
             </div>
-            <ul className="grid gap-4 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
+            <ul className="grid gap-x-4 gap-y-10 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
               {results.slice(0, shown).map(i => <li key={i.id}><ProductCard item={i} /></li>)}
             </ul>
             {results.length > shown && (
