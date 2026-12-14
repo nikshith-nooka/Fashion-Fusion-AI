@@ -1,43 +1,81 @@
-@import '@fontsource/poppins/300.css';
-@import '@fontsource/poppins/400.css';
-@import '@fontsource/poppins/500.css';
-@import '@fontsource/poppins/600.css';
-@import '@fontsource/poppins/700.css';
-@import '@fontsource/syne/700.css';
-@import '@fontsource/syne/800.css';
+@import '@fontsource-variable/archivo/wdth.css';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-body {
-  font-family: 'Poppins', sans-serif;
-  overflow: hidden;
-  transition: background-color 0.3s ease, color 0.3s ease;
+/* Palette: denim. Indigo ink and buttons, a selvedge-red thread for progress and the brand mark,
+   pale grey tiles that the white product photos sit on. Channels are RGB so Tailwind can add opacity. */
+:root {
+  --bg: 243 244 247;
+  --surface: 255 255 255;
+  --sunk: 234 236 242;
+  --tile: 233 236 242;
+  --line: 218 221 230;
+  --ink: 17 23 46;
+  --ink-2: 70 77 102;
+  --ink-3: 99 106 128;
+  --accent: 40 54 140;
+  --on-accent: 255 255 255;
+  --accent-soft: 228 231 247;
+  --selvedge: 196 52 44;
+  --ok: 22 122 78;
+  --danger: 180 35 45;
+  --danger-soft: 252 233 234;
+  --shadow: 17 23 46;
+  color-scheme: light;
 }
-.font-syne {
-  font-family: 'Syne', sans-serif;
+.dark {
+  --bg: 12 16 32;
+  --surface: 20 26 46;
+  --sunk: 28 35 58;
+  --tile: 226 229 236;
+  --line: 40 48 74;
+  --ink: 236 238 245;
+  --ink-2: 178 184 204;
+  --ink-3: 146 153 176;
+  --accent: 160 172 255;
+  --on-accent: 12 16 32;
+  --accent-soft: 36 44 82;
+  --selvedge: 255 128 116;
+  --ok: 92 214 160;
+  --danger: 255 140 140;
+  --danger-soft: 60 24 34;
+  --shadow: 0 0 0;
+  color-scheme: dark;
 }
-/* Custom scrollbar for a sleeker look */
-::-webkit-scrollbar {
-  width: 6px;
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body {
+    @apply bg-bg text-ink font-sans antialiased;
+    font-stretch: 100%;
+  }
+  ::selection { background: rgb(var(--accent) / 0.22); }
+  input, textarea, select { caret-color: rgb(var(--accent)); }
+  :focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: 2px; border-radius: 6px; }
+  h1, h2, h3 { text-wrap: balance; }
+  a { text-underline-offset: 3px; }
 }
-::-webkit-scrollbar-track {
-  background: rgba(0, 0, 0, 0.05);
-  border-radius: 10px;
+
+@layer components {
+  /* Display type: the same family, set wide and heavy. */
+  .display { font-stretch: 118%; font-weight: 720; letter-spacing: -0.025em; }
+  /* The selvedge thread: an indigo band with the red identification line through it. */
+  .selvedge {
+    background: linear-gradient(to bottom, rgb(var(--accent)) 0 35%, rgb(var(--selvedge)) 35% 65%, rgb(var(--accent)) 65% 100%);
+  }
+  /* Product photos have white backgrounds; multiply lets the tile colour show through. */
+  .product { mix-blend-mode: multiply; }
+  .skeleton {
+    background: linear-gradient(90deg, rgb(var(--sunk)) 0%, rgb(var(--line)) 50%, rgb(var(--sunk)) 100%);
+    background-size: 200% 100%;
+    @apply animate-shimmer;
+  }
+  .num { font-variant-numeric: tabular-nums; }
 }
-.dark ::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.05);
-}
-::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.2);
-  border-radius: 10px;
-}
-.dark ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 0, 0, 0.3);
-}
-.dark ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.2);
+
+* { scrollbar-width: thin; scrollbar-color: rgb(var(--line)) transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
