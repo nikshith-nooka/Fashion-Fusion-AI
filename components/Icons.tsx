@@ -34,3 +34,8 @@ export const DownloadIcon = make(<><path d="M12 4.5v10M7.5 10l4.5 4.5 4.5-4.5" /
 export const AlertIcon = make(<><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5v5.5M12 16.2v.3" /></>);
 export const BookmarkIcon = make(<path d="M6.5 4.5h11v15L12 15.5l-5.5 4z" />);
 export const ClockIcon = make(<><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></>);
+export const CompassIcon = make(<><circle cx="12" cy="12" r="8.5" /><path d="m15.5 8.5-2 5-5 2 2-5z" /></>);
+export const ThumbUpIcon = make(<><path d="M7.5 10.5v9h-3v-9z" /><path d="M7.5 10.5 11 4.5c1.3 0 2.2 1 2 2.3l-.5 3.2h5.2a1.8 1.8 0 0 1 1.8 2.1l-1.1 6a1.8 1.8 0 0 1-1.8 1.4H7.5" /></>);
+export const ThumbDownIcon = make(<><path d="M7.5 13.5v-9h-3v9z" /><path d="M7.5 13.5 11 19.5c1.3 0 2.2-1 2-2.3l-.5-3.2h5.2a1.8 1.8 0 0 0 1.8-2.1l-1.1-6a1.8 1.8 0 0 0-1.8-1.4H7.5" /></>);
+export const SwapIcon = make(<><path d="M5 8.5h13M14.5 5 18 8.5 14.5 12" /><path d="M19 15.5H6M9.5 12 6 15.5 9.5 19" /></>);
+export const PaletteIcon = make(<><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.8-.8 1.8-1.7 0-1.3-1.3-1.6-1.3-2.8 0-1 .8-1.5 1.8-1.5h2.2a4 4 0 0 0 4-4c0-3.9-3.8-7-8.5-7z" /><circle cx="7.8" cy="11" r="1" /><circle cx="10.5" cy="7.5" r="1" /><circle cx="14.8" cy="7.8" r="1" /></>);
