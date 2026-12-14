@@ -6,6 +6,7 @@ import { useToast } from './Toast';
 import { useProfile } from '../contexts/ProfileContext';
 import { useLive } from '../contexts/useLive';
 import { db, lookKey, saveLook, unsaveLook } from '../services/dbService';
+import type { RankedOutfit } from '../services/outfits';
 
 /** A look as a strip of its piece photos. Same height for every look; the pieces share it, so a short look has no empty cells. */
 export const LookStrip: React.FC<{ items: ClothingItem[]; className?: string }> = ({ items, className = 'aspect-[3/1]' }) => {
@@ -40,7 +41,7 @@ export const SaveLookButton: React.FC<{ items: ClothingItem[]; getLook: () => Ou
 };
 
 /** One piece of a look: photo, name, why it is there, and a Myntra search (or a note that you own it). */
-export const PieceRow: React.FC<{ item: ClothingItem }> = ({ item }) => {
+export const PieceRow: React.FC<{ item: ClothingItem; children?: React.ReactNode }> = ({ item, children }) => {
   const owned = item.image?.startsWith('data:');
   return (
     <li className="flex gap-4 py-4 first:pt-0 last:pb-0">
@@ -56,6 +57,7 @@ export const PieceRow: React.FC<{ item: ClothingItem }> = ({ item }) => {
             Search on Myntra <ExternalIcon className="w-3.5 h-3.5" /><span className="sr-only">(opens in a new tab)</span>
           </a>
         )}
+        {children}
       </div>
     </li>
   );
@@ -102,4 +104,48 @@ export const LookThumb: React.FC<{ look: OutfitWithImage; onOpen: () => void; ch
     </button>
     {children && <div className="px-4 pb-3 mt-auto">{children}</div>}
   </article>
+);
+
+/** The look's colours as small swatches, with the names for screen readers (and on hover). */
+export const Swatches: React.FC<{ palette: { name: string; hex: string }[]; showNames?: boolean; className?: string }> = ({ palette, showNames, className = '' }) => (
+  <ul className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 ${className}`} aria-label="Colours">
+    {palette.map(c => (
+      <li key={c.name} className="flex items-center gap-1.5 text-xs text-ink-2" title={c.name}>
+        <span className="w-4 h-4 rounded-full border border-line shrink-0" style={{ background: c.hex }} aria-hidden="true" />
+        <span className={showNames ? '' : 'sr-only'}>{c.name}</span>
+      </li>
+    ))}
+  </ul>
+);
+
+/** Up to four piece photos in a 2x2 grid. */
+const LookGrid: React.FC<{ items: ClothingItem[] }> = ({ items }) => {
+  const shown = items.filter(i => i.image).slice(0, 4);
+  return (
+    <div className="grid grid-cols-2 gap-px bg-line aspect-square">
+      {shown.map((i, n) => <ProductImage key={n} src={i.image!} alt="" contain={!i.image!.startsWith('data:')} className={`h-full ${shown.length === 3 && n === 0 ? 'row-span-2' : ''}`} />)}
+    </div>
+  );
+};
+
+/** A look in a ranked list: photos, name, style, occasion, season, colours and the first reason it works. */
+export const LookCard: React.FC<{ look: RankedOutfit; onOpen: () => void }> = ({ look, onOpen }) => (
+  <article className="rounded-card bg-surface border border-line overflow-hidden h-full">
+    <button onClick={onOpen} className="text-left group w-full h-full flex flex-col">
+      <LookGrid items={look.items} />
+      <div className="p-4 flex-1 flex flex-col gap-2">
+        <h3 className="font-semibold leading-snug line-clamp-1 group-hover:text-accent transition-colors">{look.name}<span className="sr-only">, open this look</span></h3>
+        <p className="text-xs text-ink-3">{look.style} · {look.occasion} · {look.season}</p>
+        <Swatches palette={look.palette} />
+        {look.why[0] && <p className="text-sm text-ink-2 line-clamp-2">{look.why[0]}</p>}
+      </div>
+    </button>
+  </article>
+);
+
+export const LookCardSkeleton: React.FC = () => (
+  <div className="rounded-card border border-line overflow-hidden" aria-hidden="true">
+    <div className="skeleton aspect-square" />
+    <div className="p-4 space-y-2"><div className="skeleton rounded-ctl h-4 w-2/3" /><div className="skeleton rounded-ctl h-3 w-1/2" /><div className="skeleton rounded-ctl h-3 w-full" /></div>
+  </div>
 );
