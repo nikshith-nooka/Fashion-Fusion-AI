@@ -5,10 +5,13 @@
 //   4. Anything else -> the closest written style note (data/knowledge.ts), found with sentence embeddings.
 // When the optional local chat model is installed (npm run fetch-chat-model), step 4 is phrased by that model
 // from the closest notes; without it the note is used as written.
+// With a server account and cloud AI configured on the server, Gemini phrases step 4 and describes the look in step 1, from
+// exactly what the engine found (services/cloudAI.ts); if it is missing or fails, the answer comes from the device as above.
 import { NOTES } from '../data/knowledge';
 import { cosine, embed } from './textModel';
 import { findStyle, generateOutfitsForMood } from './styleEngine';
 import { tasteFromPreferences } from './personalise';
+import { cloudChat, cloudDescribe } from './cloudAI';
 import type { ChatMessage, UserProfile } from '../types';
 
 export interface ChatSession { history: ChatMessage[]; profile: UserProfile }
@@ -59,7 +62,8 @@ async function answer(session: ChatSession, message: string): Promise<string | A
       const o = await generateOutfitsForMood(message, '', p.gender, p.wardrobe.length > 0, p.wardrobe, p.styleDNA ?? undefined, p.bodyProfile,
         undefined, undefined, p.preferences ? tasteFromPreferences(p.preferences) : {});
       const list = o.items.map(i => `• ${i.name}`).join('\n');
-      return `${pick(OPENERS)} try the "${o.name}".\n${list}\n${o.description}`;
+      const description = await cloudDescribe({ name: o.name, items: o.items.map(i => ({ name: i.name, description: i.description.slice(0, 1000) })) }, message) ?? o.description;
+      return `${pick(OPENERS)} try the "${o.name}".\n${list}\n${description}`;
     }
     case 'style': {
       const { style, exact } = await findStyle(message.replace(/\b(what is|what's|whats|tell me about|explain|define|the|style|aesthetic|fashion|look)\b|\?/gi, ' '));
@@ -76,6 +80,9 @@ async function answer(session: ChatSession, message: string): Promise<string | A
   }
   const { chatModelAvailable, generate } = await import('./localChatModel');
   const plain = `${pick(OPENERS)} ${hits[0].note.a}`;
+  const notes = hits.filter(h => h.score >= NOTE_THRESHOLD).map(h => h.note.a);
+  const cloud = await cloudChat(message, { answer: plain, notes }, { username: p.username, ...(p.styleDNA ? { styleDNA: p.styleDNA.title } : {}) });
+  if (cloud) return cloud;
   if (await chatModelAvailable()) return withFallback(generate(session, message, hits.filter(h => h.score >= NOTE_THRESHOLD).map(h => h.note.a)), plain);
   return plain;
 }
