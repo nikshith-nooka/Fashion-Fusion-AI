@@ -94,7 +94,7 @@ describe('schema version 3', () => {
     old.close();
 
     await dbs.db.open();
-    expect(dbs.db.verno).toBe(5); // straight to the current schema
+    expect(dbs.db.verno).toBe(6); // straight to the current schema
     const p = await dbs.getUserProfile('u1');
     expect(p?.preferences.colours).toEqual(['Red']);
     expect(p?.bodyProfile.bodyType).toBe('Pear');
@@ -126,7 +126,7 @@ describe('schema version 4', () => {
     old.close();
 
     await dbs.db.open();
-    expect(dbs.db.verno).toBe(5);
+    expect(dbs.db.verno).toBe(6);
     expect((await dbs.getUserProfile('u1'))?.onboarding.done).toBe(true);
     expect((await dbs.listSaved('u1')).map(s => s.look.name)).toEqual(['Look 1']);
     expect((await dbs.listRecent('u1')).map(s => s.look.name)).toEqual(['Look 2']);
