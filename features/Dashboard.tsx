@@ -18,11 +18,11 @@ const LookTile: React.FC<{ look: HomeLook; onOpen: () => void; busy: boolean }> 
   const pieces = look.pieces.slice(0, 4);
   return (
     <Card as="article" className="overflow-hidden flex flex-col">
-      <div className="grid grid-cols-4 gap-px bg-line">
+      {/* Same strip height for every look; the pieces share it, so a short look has no empty cells. */}
+      <div className="grid gap-px bg-line aspect-[3/1]" style={{ gridTemplateColumns: `repeat(${pieces.length}, minmax(0, 1fr))` }}>
         {pieces.map((p, i) => (
-          <ProductImage key={i} src={p.image} alt={p.name} contain={!p.owned} className="aspect-[3/4]" />
+          <ProductImage key={i} src={p.image} alt={p.name} contain={!p.owned} className="h-full" />
         ))}
-        {Array.from({ length: 4 - pieces.length }, (_, i) => <div key={`e${i}`} className="bg-tile" />)}
       </div>
       <div className="p-5 flex flex-col flex-1">
         <p className="text-xs font-semibold text-accent">{look.label}</p>
