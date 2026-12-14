@@ -1,125 +1,107 @@
-import React, { useState, useCallback } from 'react';
-import { motion } from 'framer-motion';
-import { OutfitCard } from '../components/OutfitCard';
-import { LoadingSpinner } from '../components/LoadingSpinner';
+import React, { useState, useCallback, useRef } from 'react';
+import { OutfitCard, OutfitSkeleton } from '../components/OutfitCard';
 import { generateOutfitsForMood } from '../services/styleEngine';
 import { generateImageForOutfit } from '../services/collage';
+import { OCCASION_CHOICES } from '../services/personalise';
 import { useProfile } from '../contexts/ProfileContext';
 import { useFeatureState } from '../contexts/FeatureStateContext';
+import { useToast } from '../components/Toast';
+import { Button, Chip, ErrorNote, PageHeader, Switch, fieldClass } from '../components/ui';
+import { ShuffleIcon, SparkIcon } from '../components/Icons';
 
-const occasions = ["", "Casual Hangout", "Date Night", "Office / Professional", "Formal Event", "Creative / Artsy", "Workout / Fitness", "Cozy Day In"];
+const occasions = ['Casual Hangout', 'Date Night', 'Office / Professional', 'Formal Event', 'Creative / Artsy', 'Workout / Fitness', 'Cozy Day In'];
+const IDEAS = ['Rainy Monday, want to feel put together', 'Beach day, bright colours', 'Cousin\'s wedding', 'All black, a bit edgy', 'Cosy Sunday in pastels'];
 
 export const AIStylist: React.FC = () => {
-    const { styleDNA, bodyProfile, gender, wardrobe } = useProfile();
-    const { 
-        stylistResult: outfit, 
-        setStylistResult: setOutfit,
-        isStylistLoading: isLoading,
-        setIsStylistLoading: setIsLoading,
-        stylistError: error,
-        setStylistError: setError,
+    const { styleDNA, bodyProfile, gender, wardrobe, preferences } = useProfile();
+    const {
+        stylistResult: outfit, setStylistResult: setOutfit,
+        isStylistLoading: isLoading, setIsStylistLoading: setIsLoading,
+        stylistError: error, setStylistError: setError,
     } = useFeatureState();
+    const toast = useToast();
+    const resultRef = useRef<HTMLDivElement>(null);
 
     const [mood, setMood] = useState<string>('');
     const [occasion, setOccasion] = useState<string>('');
     const [useWardrobe, setUseWardrobe] = useState<boolean>(false);
     const [loadingText, setLoadingText] = useState<string>('');
 
+    // Your onboarding occasions come first.
+    const mine = preferences.occasions.map(id => OCCASION_CHOICES.find(o => o.id === id)?.occasion).filter((o): o is string => !!o);
+    const ordered = [...new Set([...mine, ...occasions])];
+
     const handleGenerate = useCallback(async () => {
         if (!mood.trim() && !occasion) {
-            setError('Please describe your mood or select an occasion!');
+            setError('Describe your mood or pick an occasion first.');
             return;
         }
-
         setIsLoading(true);
         setError(null);
-        setOutfit(null); 
-
+        setOutfit(null);
         try {
-            setLoadingText('Generating your perfect look...');
+            setLoadingText('Picking pieces for you…');
             const outfitIdea = await generateOutfitsForMood(mood, occasion, gender, useWardrobe, wardrobe, styleDNA ?? undefined, bodyProfile ?? undefined);
-            
-            setLoadingText('Creating your moodboard...');
+            setLoadingText('Laying out your look…');
             const { pieces, ...outfitData } = outfitIdea;
             const mainImageUrl = await generateImageForOutfit(pieces);
-            
             setOutfit({ ...outfitData, imageUrl: mainImageUrl });
-
+            toast('Your look is ready');
+            requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
         } catch (e: unknown) {
             console.error(e);
-            setError(e instanceof Error && e.message.startsWith('We ') ? e.message : 'Something went wrong while styling that. Please try again.');
+            setError(e instanceof Error && e.message.startsWith('We ') ? e.message : "We couldn't style that. Try again, or try a different occasion.");
         } finally {
             setIsLoading(false);
             setLoadingText('');
         }
-    }, [mood, occasion, gender, useWardrobe, wardrobe, styleDNA, bodyProfile, setIsLoading, setError, setOutfit]);
-    
-    const isFormDisabled = isLoading;
+    }, [mood, occasion, gender, useWardrobe, wardrobe, styleDNA, bodyProfile, setIsLoading, setError, setOutfit, toast]);
 
     return (
-        <div className="w-full max-w-7xl mx-auto flex flex-col items-center">
-            <motion.div 
-              className="w-full max-w-3xl bg-white/60 dark:bg-black/20 backdrop-blur-xl border border-gray-300 dark:border-white/10 p-8 rounded-2xl shadow-lg"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-            >
-                <div className="text-center mb-8">
-                    <h2 className="font-syne text-4xl font-bold tracking-tighter">AI Stylist</h2>
-                    <p className="text-lg text-gray-500 dark:text-gray-400 mt-2">Fuse your mood and occasion for a hyper-personalized look.</p>
-                </div>
-                <div className="space-y-6">
-                    <textarea
-                        value={mood}
-                        onChange={(e) => setMood(e.target.value)}
-                        placeholder="Describe your mood, vibe, or desired aesthetic..."
-                        disabled={isFormDisabled}
-                        className="w-full h-28 p-4 text-gray-900 dark:text-gray-100 bg-gray-200/50 dark:bg-black/20 border-2 border-gray-300 dark:border-white/10 rounded-lg resize-none focus:ring-2 focus:ring-fuchsia-500 focus:border-fuchsia-500 transition-all duration-300 disabled:opacity-50"
-                        aria-label="Describe your mood"
-                    />
-                    <select
-                        value={occasion}
-                        onChange={(e) => setOccasion(e.target.value)}
-                        disabled={isFormDisabled}
-                        className="w-full p-4 text-gray-900 dark:text-gray-100 bg-gray-200/50 dark:bg-black/20 border-2 border-gray-300 dark:border-white/10 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition-all duration-300 appearance-none disabled:opacity-50"
-                        aria-label="Select an occasion"
-                    >
-                        {occasions.map(o => <option key={o} value={o} disabled={o === ''}>{o || 'Select an Occasion'}</option>)}
-                    </select>
+        <div>
+            <PageHeader title="Stylist" intro="Tell us how you feel or where you're going. We put a full outfit together from real pieces." />
 
-                    <div 
-                      onClick={() => !isFormDisabled && setUseWardrobe(!useWardrobe)} 
-                      className={`flex items-center justify-between p-4 rounded-lg transition-all ${isFormDisabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'} ${useWardrobe ? 'bg-fuchsia-500/20 border-fuchsia-500' : 'bg-gray-200/50 dark:bg-black/20 border-gray-300 dark:border-white/10'} border-2`}
-                    >
-                      <span className="font-semibold">{useWardrobe ? "Using Your Wardrobe" : "Use My Digital Wardrobe"}</span>
-                       <div className={`w-12 h-6 flex items-center rounded-full p-1 transition-colors ${useWardrobe ? 'bg-fuchsia-600' : 'bg-gray-600'}`}>
-                          <div className={`bg-white w-4 h-4 rounded-full shadow-md transform transition-transform ${useWardrobe ? 'translate-x-6' : ''}`} />
-                       </div>
+            <form className="rounded-card bg-surface border border-line p-5 sm:p-6 space-y-6" onSubmit={e => { e.preventDefault(); handleGenerate(); }}>
+                <div>
+                    <label htmlFor="mood" className="block text-sm font-semibold mb-1.5">Your mood or plans</label>
+                    <textarea id="mood" value={mood} onChange={(e) => setMood(e.target.value)} disabled={isLoading} rows={3}
+                        placeholder="For example: first day at a new job, want to look sharp but relaxed"
+                        className={`${fieldClass} h-auto py-3 resize-none`} />
+                    <div className="flex flex-wrap gap-2 mt-3" aria-label="Ideas">
+                        {IDEAS.map(i => (
+                            <button key={i} type="button" onClick={() => setMood(i)} disabled={isLoading}
+                                className="text-xs px-3 py-1.5 rounded-full bg-sunk text-ink-2 hover:text-ink transition-colors">{i}</button>
+                        ))}
                     </div>
-                    
-                    <button onClick={handleGenerate} disabled={isFormDisabled} className="w-full py-4 bg-gradient-to-r from-fuchsia-600 to-pink-600 text-white font-semibold rounded-lg shadow-lg hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:scale-100 transition-transform duration-300 text-lg">
-                        {isLoading ? 'Fusing...' : 'Generate Outfit'}
-                    </button>
                 </div>
-            </motion.div>
+                <div role="group" aria-labelledby="occ-label">
+                    <p id="occ-label" className="text-sm font-semibold mb-3">Occasion</p>
+                    <div className="flex flex-wrap gap-2">
+                        {ordered.map(o => <Chip key={o} selected={occasion === o} disabled={isLoading} onClick={() => setOccasion(occasion === o ? '' : o)}>{o}</Chip>)}
+                    </div>
+                </div>
+                <Switch checked={useWardrobe} onChange={setUseWardrobe} disabled={isLoading} label="Use my wardrobe"
+                    description={wardrobe.length ? `Start from the ${wardrobe.length} piece${wardrobe.length === 1 ? '' : 's'} you've added, then fill gaps from the catalogue.` : 'Your wardrobe is empty, so pieces will come from the catalogue.'} />
+                {error && <ErrorNote>{error}</ErrorNote>}
+                <div className="flex flex-col sm:flex-row gap-3">
+                    <Button type="submit" size="lg" disabled={isLoading} className="sm:min-w-48"><SparkIcon className="w-5 h-5" />{isLoading ? 'Styling…' : 'Style me'}</Button>
+                    {(mood || occasion) && !isLoading && <Button variant="ghost" size="lg" onClick={() => { setMood(''); setOccasion(''); setError(null); }}>Clear</Button>}
+                </div>
+            </form>
 
-            {isLoading && <LoadingSpinner text={loadingText} />}
-            
-            {error && (
-              <motion.div 
-                className="mt-12 bg-red-100 dark:bg-red-900/30 border border-red-300 dark:border-red-700 text-red-700 dark:text-red-300 px-6 py-4 rounded-lg max-w-2xl text-center"
-                initial={{opacity: 0, y: 10}} animate={{opacity: 1, y: 0}}
-              >
-                <h3 className="font-bold text-lg mb-2">Uh oh, a fashion faux pas!</h3>
-                <p>{error}</p>
-              </motion.div>
-            )}
-
-            {!isLoading && outfit && (
-              <div className="mt-16 w-full max-w-lg">
-                <h2 className="text-4xl font-bold text-center mb-8 font-syne tracking-tighter">Your Curated Look</h2>
-                <OutfitCard outfit={outfit} />
-              </div>
-            )}
+            <div ref={resultRef} className="scroll-mt-6 mt-12">
+                {isLoading && (
+                    <>
+                        <p role="status" className="text-sm text-ink-2 mb-6">{loadingText}</p>
+                        <OutfitSkeleton />
+                    </>
+                )}
+                {!isLoading && outfit && (
+                    <OutfitCard outfit={outfit} actions={(mood.trim() || occasion) ? (
+                        <Button variant="secondary" size="sm" onClick={handleGenerate}><ShuffleIcon className="w-4 h-4" />Another look</Button>
+                    ) : undefined} />
+                )}
+            </div>
         </div>
     );
 };
