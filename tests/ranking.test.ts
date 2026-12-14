@@ -63,6 +63,14 @@ describe('ranked lists', () => {
     }
   });
 
+  it('office looks have no jeans and no ethnic garments', async () => {
+    for (const gender of ['Male', 'Female'] as const) for (const seed of [1, 2, 3]) {
+      const list = await rankOutfits({ occasion: 'Office / Professional', gender }, { seed });
+      expect(list.length).toBeGreaterThanOrEqual(12);
+      for (const o of list) expect(o.pieces.filter(p => p.type === 'Jeans' || p.usage === 'Ethnic').map(p => p.name)).toEqual([]);
+    }
+  });
+
   it('the same seed gives the same list; another seed changes it', async () => {
     const req = { occasion: 'Date Night', gender: 'Female' as const };
     const a = await rankOutfits(req, { seed: 3 }), b = await rankOutfits(req, { seed: 3 }), c = await rankOutfits(req, { seed: 4 });
