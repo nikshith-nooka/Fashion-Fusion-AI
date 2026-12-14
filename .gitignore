@@ -26,6 +26,7 @@ dist-ssr
 # Local data and environments
 .env
 .env.*
+!.env.example
 ml/.venv
 ml/data
 __pycache__
