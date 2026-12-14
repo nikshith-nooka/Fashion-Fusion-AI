@@ -1,0 +1,4274 @@
+{
+ "date": "2026-12-14",
+ "note": "Node 26 on the build machine; overlap = mean pairwise Jaccard of piece sets in the top 12 (0 = no shared piece, 1 = identical); colour pairs = distinct top/bottom (or dress) colour combinations in the top 12. Browser timings are in README.",
+ "catalogue": {
+  "items": 1904,
+  "men": 853,
+  "women": 1051
+ },
+ "summary": {
+  "requests": 226,
+  "looksPerRequest": 23.7,
+  "distinctLooksTotal": 5353,
+  "allDistinct": true,
+  "deterministic": true,
+  "meanOverlapTop12": 0.093,
+  "meanColourPairsTop12": 10.5,
+  "meanBottomColoursTop12": 4.8,
+  "violations": 0,
+  "medianMs": 54.3,
+  "p95Ms": 362.3,
+  "swaps": {
+   "pieces": 673,
+   "withNoAlternative": 0,
+   "swapsChecked": 1346,
+   "violations": 0
+  },
+  "anotherColour": {
+   "pieces": 673,
+   "withOtherColours": 673,
+   "violations": 0
+  }
+ },
+ "groups": [
+  {
+   "group": "stylist",
+   "requests": 117,
+   "meanLooks": 24,
+   "minLooks": 24,
+   "requestsUnder12": 0,
+   "meanOverlapTop12": 0.088,
+   "meanColourPairsTop12": 10.8,
+   "violations": 0,
+   "medianMs": 90.5,
+   "p95Ms": 379.5
+  },
+  {
+   "group": "discover",
+   "requests": 39,
+   "meanLooks": 24,
+   "minLooks": 24,
+   "requestsUnder12": 0,
+   "meanOverlapTop12": 0.083,
+   "meanColourPairsTop12": 11,
+   "violations": 0,
+   "medianMs": 53.5,
+   "p95Ms": 190.4
+  },
+  {
+   "group": "discover+filter",
+   "requests": 70,
+   "meanLooks": 23,
+   "minLooks": 0,
+   "requestsUnder12": 3,
+   "meanOverlapTop12": 0.106,
+   "meanColourPairsTop12": 9.8,
+   "violations": 0,
+   "medianMs": 51.3,
+   "p95Ms": 183.8
+  }
+ ],
+ "emptyOrShort": [
+  {
+   "req": {
+    "category": "winterwear",
+    "gender": "Female",
+    "filters": {
+     "season": "warm"
+    }
+   },
+   "looks": 0
+  },
+  {
+   "req": {
+    "category": "winterwear",
+    "gender": "Male",
+    "filters": {
+     "season": "warm"
+    }
+   },
+   "looks": 0
+  },
+  {
+   "req": {
+    "category": "traditional",
+    "gender": "Male",
+    "filters": {
+     "season": "cold"
+    }
+   },
+   "looks": 2
+  }
+ ],
+ "requests": [
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "",
+    "occasion": "Casual Hangout",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.106,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 3,
+   "colourPairsTop12": 12,
+   "ms": 69.5
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "happy and relaxed",
+    "occasion": "Casual Hangout",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.073,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 6,
+   "colourPairsTop12": 12,
+   "ms": 68.4
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "all black, a bit edgy",
+    "occasion": "Casual Hangout",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.13,
+   "maxOverlapTop12": 0.6,
+   "deterministic": true,
+   "bottomColoursTop12": 2,
+   "colourPairsTop12": 6,
+   "ms": 61.3
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "beach day, bright colours",
+    "occasion": "Casual Hangout",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.115,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 9,
+   "colourPairsTop12": 12,
+   "ms": 71.7
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "rainy monday, want to feel put together",
+    "occasion": "Casual Hangout",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.148,
+   "maxOverlapTop12": 0.429,
+   "deterministic": true,
+   "bottomColoursTop12": 2,
+   "colourPairsTop12": 12,
+   "ms": 217.1
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "",
+    "occasion": "Casual Hangout",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.075,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 12,
+   "ms": 70.5
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "happy and relaxed",
+    "occasion": "Casual Hangout",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.061,
+   "maxOverlapTop12": 0.143,
+   "deterministic": true,
+   "bottomColoursTop12": 9,
+   "colourPairsTop12": 12,
+   "ms": 90.5
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "all black, a bit edgy",
+    "occasion": "Casual Hangout",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.113,
+   "maxOverlapTop12": 0.6,
+   "deterministic": true,
+   "bottomColoursTop12": 2,
+   "colourPairsTop12": 8,
+   "ms": 55.7
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "beach day, bright colours",
+    "occasion": "Casual Hangout",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.053,
+   "maxOverlapTop12": 0.5,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 8,
+   "ms": 57.3
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "rainy monday, want to feel put together",
+    "occasion": "Casual Hangout",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.13,
+   "maxOverlapTop12": 0.429,
+   "deterministic": true,
+   "bottomColoursTop12": 3,
+   "colourPairsTop12": 12,
+   "ms": 221.2
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "",
+    "occasion": "Casual Hangout",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.029,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 4,
+   "colourPairsTop12": 12,
+   "ms": 124.5
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "happy and relaxed",
+    "occasion": "Casual Hangout",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.043,
+   "maxOverlapTop12": 0.143,
+   "deterministic": true,
+   "bottomColoursTop12": 9,
+   "colourPairsTop12": 12,
+   "ms": 141
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "all black, a bit edgy",
+    "occasion": "Casual Hangout",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.071,
+   "maxOverlapTop12": 0.6,
+   "deterministic": true,
+   "bottomColoursTop12": 2,
+   "colourPairsTop12": 8,
+   "ms": 111
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "beach day, bright colours",
+    "occasion": "Casual Hangout",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.039,
+   "maxOverlapTop12": 0.5,
+   "deterministic": true,
+   "bottomColoursTop12": 8,
+   "colourPairsTop12": 11,
+   "ms": 138.3
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "rainy monday, want to feel put together",
+    "occasion": "Casual Hangout",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.074,
+   "maxOverlapTop12": 0.429,
+   "deterministic": true,
+   "bottomColoursTop12": 2,
+   "colourPairsTop12": 12,
+   "ms": 500.9
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "",
+    "occasion": "Date Night",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.08,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 3,
+   "colourPairsTop12": 12,
+   "ms": 59.5
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "happy and relaxed",
+    "occasion": "Date Night",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.097,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 2,
+   "colourPairsTop12": 10,
+   "ms": 52.8
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "all black, a bit edgy",
+    "occasion": "Date Night",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.135,
+   "maxOverlapTop12": 0.6,
+   "deterministic": true,
+   "bottomColoursTop12": 2,
+   "colourPairsTop12": 6,
+   "ms": 59.5
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "beach day, bright colours",
+    "occasion": "Date Night",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.157,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 7,
+   "colourPairsTop12": 12,
+   "ms": 56.3
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "rainy monday, want to feel put together",
+    "occasion": "Date Night",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.134,
+   "maxOverlapTop12": 0.429,
+   "deterministic": true,
+   "bottomColoursTop12": 2,
+   "colourPairsTop12": 12,
+   "ms": 189.4
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "",
+    "occasion": "Date Night",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.099,
+   "maxOverlapTop12": 0.5,
+   "deterministic": true,
+   "bottomColoursTop12": 3,
+   "colourPairsTop12": 6,
+   "ms": 55
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "happy and relaxed",
+    "occasion": "Date Night",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.081,
+   "maxOverlapTop12": 0.4,
+   "deterministic": true,
+   "bottomColoursTop12": 3,
+   "colourPairsTop12": 8,
+   "ms": 55.8
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "all black, a bit edgy",
+    "occasion": "Date Night",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.107,
+   "maxOverlapTop12": 0.5,
+   "deterministic": true,
+   "bottomColoursTop12": 2,
+   "colourPairsTop12": 8,
+   "ms": 54.3
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "beach day, bright colours",
+    "occasion": "Date Night",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.068,
+   "maxOverlapTop12": 0.5,
+   "deterministic": true,
+   "bottomColoursTop12": 2,
+   "colourPairsTop12": 6,
+   "ms": 58.8
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "rainy monday, want to feel put together",
+    "occasion": "Date Night",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.147,
+   "maxOverlapTop12": 0.5,
+   "deterministic": true,
+   "bottomColoursTop12": 2,
+   "colourPairsTop12": 10,
+   "ms": 205.2
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "",
+    "occasion": "Date Night",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.056,
+   "maxOverlapTop12": 0.5,
+   "deterministic": true,
+   "bottomColoursTop12": 3,
+   "colourPairsTop12": 7,
+   "ms": 113.4
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "happy and relaxed",
+    "occasion": "Date Night",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.076,
+   "maxOverlapTop12": 0.4,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 8,
+   "ms": 110.2
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "all black, a bit edgy",
+    "occasion": "Date Night",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.068,
+   "maxOverlapTop12": 0.5,
+   "deterministic": true,
+   "bottomColoursTop12": 2,
+   "colourPairsTop12": 8,
+   "ms": 113.9
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "beach day, bright colours",
+    "occasion": "Date Night",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.035,
+   "maxOverlapTop12": 0.5,
+   "deterministic": true,
+   "bottomColoursTop12": 4,
+   "colourPairsTop12": 9,
+   "ms": 118.9
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "rainy monday, want to feel put together",
+    "occasion": "Date Night",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.069,
+   "maxOverlapTop12": 0.5,
+   "deterministic": true,
+   "bottomColoursTop12": 2,
+   "colourPairsTop12": 11,
+   "ms": 447
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "",
+    "occasion": "Office / Professional",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.116,
+   "maxOverlapTop12": 0.429,
+   "deterministic": true,
+   "bottomColoursTop12": 8,
+   "colourPairsTop12": 12,
+   "ms": 170.5
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "happy and relaxed",
+    "occasion": "Office / Professional",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.125,
+   "maxOverlapTop12": 0.429,
+   "deterministic": true,
+   "bottomColoursTop12": 7,
+   "colourPairsTop12": 12,
+   "ms": 160.3
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "all black, a bit edgy",
+    "occasion": "Office / Professional",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.138,
+   "maxOverlapTop12": 0.429,
+   "deterministic": true,
+   "bottomColoursTop12": 3,
+   "colourPairsTop12": 12,
+   "ms": 175.7
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "beach day, bright colours",
+    "occasion": "Office / Professional",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.104,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 7,
+   "colourPairsTop12": 12,
+   "ms": 51.1
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "rainy monday, want to feel put together",
+    "occasion": "Office / Professional",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.147,
+   "maxOverlapTop12": 0.429,
+   "deterministic": true,
+   "bottomColoursTop12": 7,
+   "colourPairsTop12": 12,
+   "ms": 169.2
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "",
+    "occasion": "Office / Professional",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.131,
+   "maxOverlapTop12": 0.429,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 12,
+   "ms": 192.7
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "happy and relaxed",
+    "occasion": "Office / Professional",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.127,
+   "maxOverlapTop12": 0.5,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 12,
+   "ms": 191.5
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "all black, a bit edgy",
+    "occasion": "Office / Professional",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.15,
+   "maxOverlapTop12": 0.429,
+   "deterministic": true,
+   "bottomColoursTop12": 3,
+   "colourPairsTop12": 10,
+   "ms": 185.2
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "beach day, bright colours",
+    "occasion": "Office / Professional",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.057,
+   "maxOverlapTop12": 0.2,
+   "deterministic": true,
+   "bottomColoursTop12": 3,
+   "colourPairsTop12": 9,
+   "ms": 55.3
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "rainy monday, want to feel put together",
+    "occasion": "Office / Professional",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.139,
+   "maxOverlapTop12": 0.429,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 12,
+   "ms": 189.2
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "",
+    "occasion": "Office / Professional",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.054,
+   "maxOverlapTop12": 0.25,
+   "deterministic": true,
+   "bottomColoursTop12": 7,
+   "colourPairsTop12": 12,
+   "ms": 377.7
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "happy and relaxed",
+    "occasion": "Office / Professional",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.047,
+   "maxOverlapTop12": 0.286,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 12,
+   "ms": 361.9
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "all black, a bit edgy",
+    "occasion": "Office / Professional",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.086,
+   "maxOverlapTop12": 0.429,
+   "deterministic": true,
+   "bottomColoursTop12": 3,
+   "colourPairsTop12": 12,
+   "ms": 372.2
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "beach day, bright colours",
+    "occasion": "Office / Professional",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.026,
+   "maxOverlapTop12": 0.5,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 10,
+   "ms": 106.9
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "rainy monday, want to feel put together",
+    "occasion": "Office / Professional",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.072,
+   "maxOverlapTop12": 0.25,
+   "deterministic": true,
+   "bottomColoursTop12": 7,
+   "colourPairsTop12": 12,
+   "ms": 379.5
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "",
+    "occasion": "Formal Event",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.116,
+   "maxOverlapTop12": 0.429,
+   "deterministic": true,
+   "bottomColoursTop12": 7,
+   "colourPairsTop12": 12,
+   "ms": 171.4
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "happy and relaxed",
+    "occasion": "Formal Event",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.116,
+   "maxOverlapTop12": 0.429,
+   "deterministic": true,
+   "bottomColoursTop12": 7,
+   "colourPairsTop12": 12,
+   "ms": 162
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "all black, a bit edgy",
+    "occasion": "Formal Event",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.132,
+   "maxOverlapTop12": 0.429,
+   "deterministic": true,
+   "bottomColoursTop12": 4,
+   "colourPairsTop12": 9,
+   "ms": 161.8
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "beach day, bright colours",
+    "occasion": "Formal Event",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.111,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 6,
+   "colourPairsTop12": 12,
+   "ms": 53.8
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "rainy monday, want to feel put together",
+    "occasion": "Formal Event",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.094,
+   "maxOverlapTop12": 0.429,
+   "deterministic": true,
+   "bottomColoursTop12": 7,
+   "colourPairsTop12": 12,
+   "ms": 180.3
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "",
+    "occasion": "Formal Event",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.122,
+   "maxOverlapTop12": 0.5,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 12,
+   "ms": 188.2
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "happy and relaxed",
+    "occasion": "Formal Event",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.128,
+   "maxOverlapTop12": 0.5,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 11,
+   "ms": 222.4
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "all black, a bit edgy",
+    "occasion": "Formal Event",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.149,
+   "maxOverlapTop12": 0.5,
+   "deterministic": true,
+   "bottomColoursTop12": 3,
+   "colourPairsTop12": 11,
+   "ms": 187.4
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "beach day, bright colours",
+    "occasion": "Formal Event",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.095,
+   "maxOverlapTop12": 0.5,
+   "deterministic": true,
+   "bottomColoursTop12": 2,
+   "colourPairsTop12": 8,
+   "ms": 54.7
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "rainy monday, want to feel put together",
+    "occasion": "Formal Event",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.124,
+   "maxOverlapTop12": 0.5,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 12,
+   "ms": 189.6
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "",
+    "occasion": "Formal Event",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.05,
+   "maxOverlapTop12": 0.286,
+   "deterministic": true,
+   "bottomColoursTop12": 6,
+   "colourPairsTop12": 12,
+   "ms": 400.6
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "happy and relaxed",
+    "occasion": "Formal Event",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.069,
+   "maxOverlapTop12": 0.5,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 12,
+   "ms": 374.9
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "all black, a bit edgy",
+    "occasion": "Formal Event",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.077,
+   "maxOverlapTop12": 0.429,
+   "deterministic": true,
+   "bottomColoursTop12": 3,
+   "colourPairsTop12": 11,
+   "ms": 374.8
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "beach day, bright colours",
+    "occasion": "Formal Event",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.089,
+   "maxOverlapTop12": 0.5,
+   "deterministic": true,
+   "bottomColoursTop12": 3,
+   "colourPairsTop12": 9,
+   "ms": 104.2
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "rainy monday, want to feel put together",
+    "occasion": "Formal Event",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.085,
+   "maxOverlapTop12": 0.25,
+   "deterministic": true,
+   "bottomColoursTop12": 7,
+   "colourPairsTop12": 12,
+   "ms": 362.3
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "",
+    "occasion": "Creative / Artsy",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.069,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 2,
+   "colourPairsTop12": 12,
+   "ms": 51.9
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "happy and relaxed",
+    "occasion": "Creative / Artsy",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.082,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 4,
+   "colourPairsTop12": 12,
+   "ms": 50.3
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "all black, a bit edgy",
+    "occasion": "Creative / Artsy",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.144,
+   "maxOverlapTop12": 0.6,
+   "deterministic": true,
+   "bottomColoursTop12": 2,
+   "colourPairsTop12": 6,
+   "ms": 49.4
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "beach day, bright colours",
+    "occasion": "Creative / Artsy",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.114,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 8,
+   "colourPairsTop12": 12,
+   "ms": 53.5
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "rainy monday, want to feel put together",
+    "occasion": "Creative / Artsy",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.136,
+   "maxOverlapTop12": 0.429,
+   "deterministic": true,
+   "bottomColoursTop12": 2,
+   "colourPairsTop12": 12,
+   "ms": 179.3
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "",
+    "occasion": "Creative / Artsy",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.07,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 12,
+   "ms": 53.7
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "happy and relaxed",
+    "occasion": "Creative / Artsy",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.069,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 11,
+   "colourPairsTop12": 12,
+   "ms": 54.3
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "all black, a bit edgy",
+    "occasion": "Creative / Artsy",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.113,
+   "maxOverlapTop12": 0.6,
+   "deterministic": true,
+   "bottomColoursTop12": 2,
+   "colourPairsTop12": 8,
+   "ms": 51.3
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "beach day, bright colours",
+    "occasion": "Creative / Artsy",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.053,
+   "maxOverlapTop12": 0.5,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 7,
+   "ms": 56.6
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "rainy monday, want to feel put together",
+    "occasion": "Creative / Artsy",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.125,
+   "maxOverlapTop12": 0.429,
+   "deterministic": true,
+   "bottomColoursTop12": 3,
+   "colourPairsTop12": 12,
+   "ms": 186.9
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "",
+    "occasion": "Creative / Artsy",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.043,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 6,
+   "colourPairsTop12": 12,
+   "ms": 112.3
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "happy and relaxed",
+    "occasion": "Creative / Artsy",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.079,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 10,
+   "colourPairsTop12": 12,
+   "ms": 106.4
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "all black, a bit edgy",
+    "occasion": "Creative / Artsy",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.067,
+   "maxOverlapTop12": 0.6,
+   "deterministic": true,
+   "bottomColoursTop12": 2,
+   "colourPairsTop12": 8,
+   "ms": 103.6
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "beach day, bright colours",
+    "occasion": "Creative / Artsy",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.042,
+   "maxOverlapTop12": 0.5,
+   "deterministic": true,
+   "bottomColoursTop12": 7,
+   "colourPairsTop12": 10,
+   "ms": 108.5
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "rainy monday, want to feel put together",
+    "occasion": "Creative / Artsy",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.058,
+   "maxOverlapTop12": 0.429,
+   "deterministic": true,
+   "bottomColoursTop12": 4,
+   "colourPairsTop12": 12,
+   "ms": 401.2
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "",
+    "occasion": "Workout / Fitness",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.062,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 6,
+   "colourPairsTop12": 12,
+   "ms": 55.5
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "happy and relaxed",
+    "occasion": "Workout / Fitness",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.079,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 7,
+   "colourPairsTop12": 12,
+   "ms": 53.1
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "all black, a bit edgy",
+    "occasion": "Workout / Fitness",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.144,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 4,
+   "colourPairsTop12": 9,
+   "ms": 51.2
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "beach day, bright colours",
+    "occasion": "Workout / Fitness",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.122,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 7,
+   "colourPairsTop12": 12,
+   "ms": 53.5
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "rainy monday, want to feel put together",
+    "occasion": "Workout / Fitness",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.085,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 6,
+   "colourPairsTop12": 12,
+   "ms": 51.5
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "",
+    "occasion": "Workout / Fitness",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.085,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 12,
+   "ms": 49.8
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "happy and relaxed",
+    "occasion": "Workout / Fitness",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.105,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 12,
+   "ms": 50.3
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "all black, a bit edgy",
+    "occasion": "Workout / Fitness",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.118,
+   "maxOverlapTop12": 0.6,
+   "deterministic": true,
+   "bottomColoursTop12": 4,
+   "colourPairsTop12": 10,
+   "ms": 49.8
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "beach day, bright colours",
+    "occasion": "Workout / Fitness",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.108,
+   "maxOverlapTop12": 0.6,
+   "deterministic": true,
+   "bottomColoursTop12": 7,
+   "colourPairsTop12": 11,
+   "ms": 49.7
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "rainy monday, want to feel put together",
+    "occasion": "Workout / Fitness",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.077,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 6,
+   "colourPairsTop12": 12,
+   "ms": 50.3
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "",
+    "occasion": "Workout / Fitness",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.039,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 7,
+   "colourPairsTop12": 12,
+   "ms": 107.1
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "happy and relaxed",
+    "occasion": "Workout / Fitness",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.036,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 7,
+   "colourPairsTop12": 12,
+   "ms": 106.8
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "all black, a bit edgy",
+    "occasion": "Workout / Fitness",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.051,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 12,
+   "ms": 106.2
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "beach day, bright colours",
+    "occasion": "Workout / Fitness",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.063,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 8,
+   "colourPairsTop12": 12,
+   "ms": 105.9
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "rainy monday, want to feel put together",
+    "occasion": "Workout / Fitness",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.048,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 7,
+   "colourPairsTop12": 12,
+   "ms": 106.1
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "",
+    "occasion": "Cozy Day In",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.076,
+   "maxOverlapTop12": 0.2,
+   "deterministic": true,
+   "bottomColoursTop12": 7,
+   "colourPairsTop12": 12,
+   "ms": 11.4
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "happy and relaxed",
+    "occasion": "Cozy Day In",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.076,
+   "maxOverlapTop12": 0.2,
+   "deterministic": true,
+   "bottomColoursTop12": 6,
+   "colourPairsTop12": 12,
+   "ms": 11
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "all black, a bit edgy",
+    "occasion": "Cozy Day In",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.102,
+   "maxOverlapTop12": 0.5,
+   "deterministic": true,
+   "bottomColoursTop12": 3,
+   "colourPairsTop12": 7,
+   "ms": 10.6
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "beach day, bright colours",
+    "occasion": "Cozy Day In",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.082,
+   "maxOverlapTop12": 0.2,
+   "deterministic": true,
+   "bottomColoursTop12": 7,
+   "colourPairsTop12": 12,
+   "ms": 10.6
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "rainy monday, want to feel put together",
+    "occasion": "Cozy Day In",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.117,
+   "maxOverlapTop12": 0.5,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 11,
+   "ms": 10.9
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "",
+    "occasion": "Cozy Day In",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.076,
+   "maxOverlapTop12": 0.2,
+   "deterministic": true,
+   "bottomColoursTop12": 8,
+   "colourPairsTop12": 12,
+   "ms": 11
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "happy and relaxed",
+    "occasion": "Cozy Day In",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.07,
+   "maxOverlapTop12": 0.2,
+   "deterministic": true,
+   "bottomColoursTop12": 7,
+   "colourPairsTop12": 12,
+   "ms": 11
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "all black, a bit edgy",
+    "occasion": "Cozy Day In",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.097,
+   "maxOverlapTop12": 0.5,
+   "deterministic": true,
+   "bottomColoursTop12": 4,
+   "colourPairsTop12": 9,
+   "ms": 10.7
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "beach day, bright colours",
+    "occasion": "Cozy Day In",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.033,
+   "maxOverlapTop12": 0.2,
+   "deterministic": true,
+   "bottomColoursTop12": 10,
+   "colourPairsTop12": 12,
+   "ms": 10.9
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "rainy monday, want to feel put together",
+    "occasion": "Cozy Day In",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.076,
+   "maxOverlapTop12": 0.2,
+   "deterministic": true,
+   "bottomColoursTop12": 7,
+   "colourPairsTop12": 12,
+   "ms": 11.3
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "",
+    "occasion": "Cozy Day In",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.042,
+   "maxOverlapTop12": 0.2,
+   "deterministic": true,
+   "bottomColoursTop12": 7,
+   "colourPairsTop12": 12,
+   "ms": 22.1
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "happy and relaxed",
+    "occasion": "Cozy Day In",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.036,
+   "maxOverlapTop12": 0.2,
+   "deterministic": true,
+   "bottomColoursTop12": 8,
+   "colourPairsTop12": 12,
+   "ms": 22.1
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "all black, a bit edgy",
+    "occasion": "Cozy Day In",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.095,
+   "maxOverlapTop12": 0.5,
+   "deterministic": true,
+   "bottomColoursTop12": 3,
+   "colourPairsTop12": 7,
+   "ms": 21
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "beach day, bright colours",
+    "occasion": "Cozy Day In",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.058,
+   "maxOverlapTop12": 0.2,
+   "deterministic": true,
+   "bottomColoursTop12": 7,
+   "colourPairsTop12": 12,
+   "ms": 21.9
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "rainy monday, want to feel put together",
+    "occasion": "Cozy Day In",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.036,
+   "maxOverlapTop12": 0.2,
+   "deterministic": true,
+   "bottomColoursTop12": 6,
+   "colourPairsTop12": 12,
+   "ms": 22.2
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "happy and relaxed",
+    "occasion": "",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.083,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 7,
+   "colourPairsTop12": 12,
+   "ms": 50.9
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "all black, a bit edgy",
+    "occasion": "",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.114,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 2,
+   "colourPairsTop12": 6,
+   "ms": 49.2
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "beach day, bright colours",
+    "occasion": "",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.118,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 8,
+   "colourPairsTop12": 12,
+   "ms": 52.4
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "rainy monday, want to feel put together",
+    "occasion": "",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.137,
+   "maxOverlapTop12": 0.429,
+   "deterministic": true,
+   "bottomColoursTop12": 2,
+   "colourPairsTop12": 12,
+   "ms": 182.4
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "happy and relaxed",
+    "occasion": "",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.076,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 9,
+   "colourPairsTop12": 12,
+   "ms": 54.3
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "all black, a bit edgy",
+    "occasion": "",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.114,
+   "maxOverlapTop12": 0.6,
+   "deterministic": true,
+   "bottomColoursTop12": 2,
+   "colourPairsTop12": 8,
+   "ms": 51.1
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "beach day, bright colours",
+    "occasion": "",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.062,
+   "maxOverlapTop12": 0.5,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 8,
+   "ms": 55.2
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "rainy monday, want to feel put together",
+    "occasion": "",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.136,
+   "maxOverlapTop12": 0.429,
+   "deterministic": true,
+   "bottomColoursTop12": 3,
+   "colourPairsTop12": 12,
+   "ms": 181.4
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "happy and relaxed",
+    "occasion": "",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.031,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 9,
+   "colourPairsTop12": 12,
+   "ms": 107.7
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "all black, a bit edgy",
+    "occasion": "",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.06,
+   "maxOverlapTop12": 0.6,
+   "deterministic": true,
+   "bottomColoursTop12": 2,
+   "colourPairsTop12": 8,
+   "ms": 103.3
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "beach day, bright colours",
+    "occasion": "",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.051,
+   "maxOverlapTop12": 0.5,
+   "deterministic": true,
+   "bottomColoursTop12": 8,
+   "colourPairsTop12": 11,
+   "ms": 109.6
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "rainy monday, want to feel put together",
+    "occasion": "",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.055,
+   "maxOverlapTop12": 0.429,
+   "deterministic": true,
+   "bottomColoursTop12": 3,
+   "colourPairsTop12": 12,
+   "ms": 391.6
+  },
+  {
+   "group": "discover",
+   "req": {
+    "category": "casual",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.108,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 3,
+   "colourPairsTop12": 12,
+   "ms": 50.2
+  },
+  {
+   "group": "discover",
+   "req": {
+    "category": "casual",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.053,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 12,
+   "ms": 53.4
+  },
+  {
+   "group": "discover",
+   "req": {
+    "category": "casual",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.025,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 7,
+   "colourPairsTop12": 12,
+   "ms": 109.5
+  },
+  {
+   "group": "discover",
+   "req": {
+    "category": "formal",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.074,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 7,
+   "colourPairsTop12": 12,
+   "ms": 53.5
+  },
+  {
+   "group": "discover",
+   "req": {
+    "category": "formal",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.071,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 12,
+   "ms": 51.7
+  },
+  {
+   "group": "discover",
+   "req": {
+    "category": "formal",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.049,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 7,
+   "colourPairsTop12": 12,
+   "ms": 106.4
+  },
+  {
+   "group": "discover",
+   "req": {
+    "category": "business-casual",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.14,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 12,
+   "ms": 50.1
+  },
+  {
+   "group": "discover",
+   "req": {
+    "category": "business-casual",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.074,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 6,
+   "colourPairsTop12": 12,
+   "ms": 51.8
+  },
+  {
+   "group": "discover",
+   "req": {
+    "category": "business-casual",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.1,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 12,
+   "ms": 105.9
+  },
+  {
+   "group": "discover",
+   "req": {
+    "category": "streetwear",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.081,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 2,
+   "colourPairsTop12": 12,
+   "ms": 53.4
+  },
+  {
+   "group": "discover",
+   "req": {
+    "category": "streetwear",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.097,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 3,
+   "colourPairsTop12": 12,
+   "ms": 50.9
+  },
+  {
+   "group": "discover",
+   "req": {
+    "category": "streetwear",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.064,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 3,
+   "colourPairsTop12": 12,
+   "ms": 110.5
+  },
+  {
+   "group": "discover",
+   "req": {
+    "category": "traditional",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.139,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 4,
+   "colourPairsTop12": 12,
+   "ms": 53.1
+  },
+  {
+   "group": "discover",
+   "req": {
+    "category": "traditional",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.115,
+   "maxOverlapTop12": 0.4,
+   "deterministic": true,
+   "bottomColoursTop12": 7,
+   "colourPairsTop12": 12,
+   "ms": 35.8
+  },
+  {
+   "group": "discover",
+   "req": {
+    "category": "traditional",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.075,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 9,
+   "colourPairsTop12": 12,
+   "ms": 89.2
+  },
+  {
+   "group": "discover",
+   "req": {
+    "category": "partywear",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.128,
+   "maxOverlapTop12": 0.6,
+   "deterministic": true,
+   "bottomColoursTop12": 1,
+   "colourPairsTop12": 5,
+   "ms": 47.9
+  },
+  {
+   "group": "discover",
+   "req": {
+    "category": "partywear",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.105,
+   "maxOverlapTop12": 0.5,
+   "deterministic": true,
+   "bottomColoursTop12": 0,
+   "colourPairsTop12": 4,
+   "ms": 49.4
+  },
+  {
+   "group": "discover",
+   "req": {
+    "category": "partywear",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.102,
+   "maxOverlapTop12": 0.5,
+   "deterministic": true,
+   "bottomColoursTop12": 0,
+   "colourPairsTop12": 5,
+   "ms": 97.2
+  },
+  {
+   "group": "discover",
+   "req": {
+    "category": "sportswear",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.067,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 6,
+   "colourPairsTop12": 12,
+   "ms": 51.3
+  },
+  {
+   "group": "discover",
+   "req": {
+    "category": "sportswear",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.092,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 4,
+   "colourPairsTop12": 12,
+   "ms": 50.2
+  },
+  {
+   "group": "discover",
+   "req": {
+    "category": "sportswear",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.04,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 12,
+   "ms": 105.9
+  },
+  {
+   "group": "discover",
+   "req": {
+    "category": "minimalist",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.065,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 12,
+   "ms": 52.5
+  },
+  {
+   "group": "discover",
+   "req": {
+    "category": "minimalist",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.077,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 12,
+   "ms": 55.1
+  },
+  {
+   "group": "discover",
+   "req": {
+    "category": "minimalist",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.05,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 6,
+   "colourPairsTop12": 12,
+   "ms": 110
+  },
+  {
+   "group": "discover",
+   "req": {
+    "category": "smart-casual",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.095,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 6,
+   "colourPairsTop12": 12,
+   "ms": 51.1
+  },
+  {
+   "group": "discover",
+   "req": {
+    "category": "smart-casual",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.087,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 4,
+   "colourPairsTop12": 12,
+   "ms": 53.9
+  },
+  {
+   "group": "discover",
+   "req": {
+    "category": "smart-casual",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.075,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 6,
+   "colourPairsTop12": 12,
+   "ms": 105.4
+  },
+  {
+   "group": "discover",
+   "req": {
+    "category": "winterwear",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.135,
+   "maxOverlapTop12": 0.429,
+   "deterministic": true,
+   "bottomColoursTop12": 4,
+   "colourPairsTop12": 12,
+   "ms": 190.4
+  },
+  {
+   "group": "discover",
+   "req": {
+    "category": "winterwear",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.117,
+   "maxOverlapTop12": 0.429,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 12,
+   "ms": 187.4
+  },
+  {
+   "group": "discover",
+   "req": {
+    "category": "winterwear",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.06,
+   "maxOverlapTop12": 0.429,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 12,
+   "ms": 392.2
+  },
+  {
+   "group": "discover",
+   "req": {
+    "category": "summerwear",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.06,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 8,
+   "colourPairsTop12": 12,
+   "ms": 59.5
+  },
+  {
+   "group": "discover",
+   "req": {
+    "category": "summerwear",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.087,
+   "maxOverlapTop12": 0.4,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 11,
+   "ms": 53.7
+  },
+  {
+   "group": "discover",
+   "req": {
+    "category": "summerwear",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.035,
+   "maxOverlapTop12": 0.2,
+   "deterministic": true,
+   "bottomColoursTop12": 6,
+   "colourPairsTop12": 12,
+   "ms": 108.2
+  },
+  {
+   "group": "discover",
+   "req": {
+    "category": "date-night",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.08,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 3,
+   "colourPairsTop12": 12,
+   "ms": 51.6
+  },
+  {
+   "group": "discover",
+   "req": {
+    "category": "date-night",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.099,
+   "maxOverlapTop12": 0.5,
+   "deterministic": true,
+   "bottomColoursTop12": 3,
+   "colourPairsTop12": 6,
+   "ms": 52.4
+  },
+  {
+   "group": "discover",
+   "req": {
+    "category": "date-night",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.056,
+   "maxOverlapTop12": 0.5,
+   "deterministic": true,
+   "bottomColoursTop12": 3,
+   "colourPairsTop12": 7,
+   "ms": 105.4
+  },
+  {
+   "group": "discover",
+   "req": {
+    "category": "wedding",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.096,
+   "maxOverlapTop12": 0.6,
+   "deterministic": true,
+   "bottomColoursTop12": 6,
+   "colourPairsTop12": 11,
+   "ms": 40.5
+  },
+  {
+   "group": "discover",
+   "req": {
+    "category": "wedding",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.094,
+   "maxOverlapTop12": 0.5,
+   "deterministic": true,
+   "bottomColoursTop12": 0,
+   "colourPairsTop12": 10,
+   "ms": 52.4
+  },
+  {
+   "group": "discover",
+   "req": {
+    "category": "wedding",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.068,
+   "maxOverlapTop12": 0.5,
+   "deterministic": true,
+   "bottomColoursTop12": 0,
+   "colourPairsTop12": 10,
+   "ms": 91
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "casual",
+    "gender": "Female",
+    "filters": {
+     "colour": "Black"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.116,
+   "maxOverlapTop12": 0.6,
+   "deterministic": true,
+   "bottomColoursTop12": 1,
+   "colourPairsTop12": 5,
+   "ms": 50
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "casual",
+    "gender": "Male",
+    "filters": {
+     "colour": "Black"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.126,
+   "maxOverlapTop12": 0.6,
+   "deterministic": true,
+   "bottomColoursTop12": 1,
+   "colourPairsTop12": 4,
+   "ms": 47.8
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "casual",
+    "gender": "Female",
+    "filters": {
+     "colour": "Navy Blue"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.086,
+   "maxOverlapTop12": 0.4,
+   "deterministic": true,
+   "bottomColoursTop12": 1,
+   "colourPairsTop12": 8,
+   "ms": 55.2
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "casual",
+    "gender": "Male",
+    "filters": {
+     "colour": "Navy Blue"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.117,
+   "maxOverlapTop12": 0.6,
+   "deterministic": true,
+   "bottomColoursTop12": 1,
+   "colourPairsTop12": 5,
+   "ms": 51
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "casual",
+    "gender": "Female",
+    "filters": {
+     "season": "cold"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.073,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 7,
+   "colourPairsTop12": 12,
+   "ms": 53.4
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "casual",
+    "gender": "Male",
+    "filters": {
+     "season": "cold"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.087,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 6,
+   "colourPairsTop12": 12,
+   "ms": 51.6
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "casual",
+    "gender": "Female",
+    "filters": {
+     "season": "warm"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.053,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 6,
+   "colourPairsTop12": 12,
+   "ms": 54.3
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "casual",
+    "gender": "Male",
+    "filters": {
+     "season": "warm"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.081,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 6,
+   "colourPairsTop12": 12,
+   "ms": 51.2
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "casual",
+    "gender": "Female",
+    "filters": {
+     "style": "classic"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.087,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 12,
+   "ms": 52.8
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "casual",
+    "gender": "Male",
+    "filters": {
+     "style": "classic"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.113,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 12,
+   "ms": 51
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "casual",
+    "gender": "Female",
+    "filters": {
+     "style": "bohemian"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.1,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 3,
+   "colourPairsTop12": 12,
+   "ms": 55
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "casual",
+    "gender": "Male",
+    "filters": {
+     "style": "bohemian"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.108,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 4,
+   "colourPairsTop12": 12,
+   "ms": 52.2
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "casual",
+    "gender": "Female",
+    "filters": {
+     "occasion": "Date Night"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.071,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 4,
+   "colourPairsTop12": 12,
+   "ms": 54.8
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "casual",
+    "gender": "Male",
+    "filters": {
+     "occasion": "Date Night"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.082,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 2,
+   "colourPairsTop12": 12,
+   "ms": 50.3
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "smart-casual",
+    "gender": "Female",
+    "filters": {
+     "colour": "Black"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.093,
+   "maxOverlapTop12": 0.4,
+   "deterministic": true,
+   "bottomColoursTop12": 1,
+   "colourPairsTop12": 10,
+   "ms": 51.7
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "smart-casual",
+    "gender": "Male",
+    "filters": {
+     "colour": "Black"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.094,
+   "maxOverlapTop12": 0.6,
+   "deterministic": true,
+   "bottomColoursTop12": 1,
+   "colourPairsTop12": 6,
+   "ms": 49.6
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "smart-casual",
+    "gender": "Female",
+    "filters": {
+     "colour": "Navy Blue"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.087,
+   "maxOverlapTop12": 0.4,
+   "deterministic": true,
+   "bottomColoursTop12": 2,
+   "colourPairsTop12": 12,
+   "ms": 52.8
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "smart-casual",
+    "gender": "Male",
+    "filters": {
+     "colour": "Navy Blue"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.106,
+   "maxOverlapTop12": 0.6,
+   "deterministic": true,
+   "bottomColoursTop12": 1,
+   "colourPairsTop12": 7,
+   "ms": 50.2
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "smart-casual",
+    "gender": "Female",
+    "filters": {
+     "season": "cold"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.083,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 7,
+   "colourPairsTop12": 12,
+   "ms": 55
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "smart-casual",
+    "gender": "Male",
+    "filters": {
+     "season": "cold"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.122,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 12,
+   "ms": 53.1
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "smart-casual",
+    "gender": "Female",
+    "filters": {
+     "season": "warm"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.074,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 4,
+   "colourPairsTop12": 12,
+   "ms": 53.5
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "smart-casual",
+    "gender": "Male",
+    "filters": {
+     "season": "warm"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.084,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 6,
+   "colourPairsTop12": 12,
+   "ms": 50.8
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "smart-casual",
+    "gender": "Female",
+    "filters": {
+     "style": "classic"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.092,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 12,
+   "ms": 54
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "smart-casual",
+    "gender": "Male",
+    "filters": {
+     "style": "classic"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.091,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 6,
+   "colourPairsTop12": 12,
+   "ms": 51.3
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "smart-casual",
+    "gender": "Female",
+    "filters": {
+     "style": "bohemian"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.095,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 12,
+   "ms": 54.2
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "smart-casual",
+    "gender": "Male",
+    "filters": {
+     "style": "bohemian"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.076,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 12,
+   "ms": 51.5
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "smart-casual",
+    "gender": "Female",
+    "filters": {
+     "occasion": "Date Night"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.087,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 4,
+   "colourPairsTop12": 12,
+   "ms": 54.1
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "smart-casual",
+    "gender": "Male",
+    "filters": {
+     "occasion": "Date Night"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.095,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 6,
+   "colourPairsTop12": 12,
+   "ms": 51.1
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "partywear",
+    "gender": "Female",
+    "filters": {
+     "colour": "Black"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.123,
+   "maxOverlapTop12": 0.5,
+   "deterministic": true,
+   "bottomColoursTop12": 1,
+   "colourPairsTop12": 2,
+   "ms": 47.1
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "partywear",
+    "gender": "Male",
+    "filters": {
+     "colour": "Black"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.129,
+   "maxOverlapTop12": 0.6,
+   "deterministic": true,
+   "bottomColoursTop12": 1,
+   "colourPairsTop12": 4,
+   "ms": 47.3
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "partywear",
+    "gender": "Female",
+    "filters": {
+     "colour": "Navy Blue"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.151,
+   "maxOverlapTop12": 0.5,
+   "deterministic": true,
+   "bottomColoursTop12": 1,
+   "colourPairsTop12": 5,
+   "ms": 50.2
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "partywear",
+    "gender": "Male",
+    "filters": {
+     "colour": "Navy Blue"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.149,
+   "maxOverlapTop12": 0.6,
+   "deterministic": true,
+   "bottomColoursTop12": 1,
+   "colourPairsTop12": 5,
+   "ms": 50.4
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "partywear",
+    "gender": "Female",
+    "filters": {
+     "season": "cold"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.089,
+   "maxOverlapTop12": 0.5,
+   "deterministic": true,
+   "bottomColoursTop12": 0,
+   "colourPairsTop12": 9,
+   "ms": 51.5
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "partywear",
+    "gender": "Male",
+    "filters": {
+     "season": "cold"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.085,
+   "maxOverlapTop12": 0.6,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 11,
+   "ms": 50.8
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "partywear",
+    "gender": "Female",
+    "filters": {
+     "season": "warm"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.1,
+   "maxOverlapTop12": 0.5,
+   "deterministic": true,
+   "bottomColoursTop12": 0,
+   "colourPairsTop12": 6,
+   "ms": 51.9
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "partywear",
+    "gender": "Male",
+    "filters": {
+     "season": "warm"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.097,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 2,
+   "colourPairsTop12": 12,
+   "ms": 50.1
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "partywear",
+    "gender": "Female",
+    "filters": {
+     "style": "classic"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.101,
+   "maxOverlapTop12": 0.5,
+   "deterministic": true,
+   "bottomColoursTop12": 1,
+   "colourPairsTop12": 5,
+   "ms": 48.6
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "partywear",
+    "gender": "Male",
+    "filters": {
+     "style": "classic"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.074,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 12,
+   "ms": 51
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "partywear",
+    "gender": "Female",
+    "filters": {
+     "style": "bohemian"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.106,
+   "maxOverlapTop12": 0.5,
+   "deterministic": true,
+   "bottomColoursTop12": 0,
+   "colourPairsTop12": 5,
+   "ms": 52.1
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "partywear",
+    "gender": "Male",
+    "filters": {
+     "style": "bohemian"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.097,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 12,
+   "ms": 51.7
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "partywear",
+    "gender": "Female",
+    "filters": {
+     "occasion": "Date Night"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.105,
+   "maxOverlapTop12": 0.5,
+   "deterministic": true,
+   "bottomColoursTop12": 0,
+   "colourPairsTop12": 4,
+   "ms": 50.4
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "partywear",
+    "gender": "Male",
+    "filters": {
+     "occasion": "Date Night"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.128,
+   "maxOverlapTop12": 0.6,
+   "deterministic": true,
+   "bottomColoursTop12": 1,
+   "colourPairsTop12": 5,
+   "ms": 48.7
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "winterwear",
+    "gender": "Female",
+    "filters": {
+     "colour": "Black"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.127,
+   "maxOverlapTop12": 0.429,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 12,
+   "ms": 184
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "winterwear",
+    "gender": "Male",
+    "filters": {
+     "colour": "Black"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.151,
+   "maxOverlapTop12": 0.667,
+   "deterministic": true,
+   "bottomColoursTop12": 4,
+   "colourPairsTop12": 8,
+   "ms": 166.7
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "winterwear",
+    "gender": "Female",
+    "filters": {
+     "colour": "Navy Blue"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.136,
+   "maxOverlapTop12": 0.429,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 12,
+   "ms": 183.8
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "winterwear",
+    "gender": "Male",
+    "filters": {
+     "colour": "Navy Blue"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.149,
+   "maxOverlapTop12": 0.667,
+   "deterministic": true,
+   "bottomColoursTop12": 4,
+   "colourPairsTop12": 10,
+   "ms": 170.4
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "winterwear",
+    "gender": "Female",
+    "filters": {
+     "season": "cold"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.117,
+   "maxOverlapTop12": 0.429,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 12,
+   "ms": 191.5
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "winterwear",
+    "gender": "Male",
+    "filters": {
+     "season": "cold"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.135,
+   "maxOverlapTop12": 0.429,
+   "deterministic": true,
+   "bottomColoursTop12": 4,
+   "colourPairsTop12": 12,
+   "ms": 182.8
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "winterwear",
+    "gender": "Female",
+    "filters": {
+     "season": "warm"
+    }
+   },
+   "looks": 0,
+   "distinct": 0,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0,
+   "maxOverlapTop12": 0,
+   "deterministic": true,
+   "bottomColoursTop12": 0,
+   "colourPairsTop12": 0,
+   "ms": 0.3
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "winterwear",
+    "gender": "Male",
+    "filters": {
+     "season": "warm"
+    }
+   },
+   "looks": 0,
+   "distinct": 0,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0,
+   "maxOverlapTop12": 0,
+   "deterministic": true,
+   "bottomColoursTop12": 0,
+   "colourPairsTop12": 0,
+   "ms": 0.2
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "winterwear",
+    "gender": "Female",
+    "filters": {
+     "style": "classic"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.118,
+   "maxOverlapTop12": 0.429,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 12,
+   "ms": 183.3
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "winterwear",
+    "gender": "Male",
+    "filters": {
+     "style": "classic"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.131,
+   "maxOverlapTop12": 0.429,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 12,
+   "ms": 178.3
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "winterwear",
+    "gender": "Female",
+    "filters": {
+     "style": "bohemian"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.134,
+   "maxOverlapTop12": 0.429,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 12,
+   "ms": 173.8
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "winterwear",
+    "gender": "Male",
+    "filters": {
+     "style": "bohemian"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.117,
+   "maxOverlapTop12": 0.429,
+   "deterministic": true,
+   "bottomColoursTop12": 6,
+   "colourPairsTop12": 12,
+   "ms": 181.9
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "winterwear",
+    "gender": "Female",
+    "filters": {
+     "occasion": "Date Night"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.116,
+   "maxOverlapTop12": 0.429,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 12,
+   "ms": 193.5
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "winterwear",
+    "gender": "Male",
+    "filters": {
+     "occasion": "Date Night"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.124,
+   "maxOverlapTop12": 0.429,
+   "deterministic": true,
+   "bottomColoursTop12": 4,
+   "colourPairsTop12": 12,
+   "ms": 182.5
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "traditional",
+    "gender": "Female",
+    "filters": {
+     "colour": "Black"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.144,
+   "maxOverlapTop12": 0.4,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 11,
+   "ms": 36.6
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "traditional",
+    "gender": "Male",
+    "filters": {
+     "colour": "Black"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.112,
+   "maxOverlapTop12": 0.6,
+   "deterministic": true,
+   "bottomColoursTop12": 4,
+   "colourPairsTop12": 9,
+   "ms": 50.3
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "traditional",
+    "gender": "Female",
+    "filters": {
+     "colour": "Navy Blue"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.102,
+   "maxOverlapTop12": 0.4,
+   "deterministic": true,
+   "bottomColoursTop12": 6,
+   "colourPairsTop12": 11,
+   "ms": 33.8
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "traditional",
+    "gender": "Male",
+    "filters": {
+     "colour": "Navy Blue"
+    }
+   },
+   "looks": 23,
+   "distinct": 23,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.109,
+   "maxOverlapTop12": 0.6,
+   "deterministic": true,
+   "bottomColoursTop12": 4,
+   "colourPairsTop12": 11,
+   "ms": 43.5
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "traditional",
+    "gender": "Female",
+    "filters": {
+     "season": "cold"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.105,
+   "maxOverlapTop12": 0.4,
+   "deterministic": true,
+   "bottomColoursTop12": 6,
+   "colourPairsTop12": 11,
+   "ms": 36
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "traditional",
+    "gender": "Male",
+    "filters": {
+     "season": "cold"
+    }
+   },
+   "looks": 2,
+   "distinct": 2,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.333,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 2,
+   "colourPairsTop12": 2,
+   "ms": 1.3
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "traditional",
+    "gender": "Female",
+    "filters": {
+     "season": "warm"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.099,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 10,
+   "colourPairsTop12": 12,
+   "ms": 46
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "traditional",
+    "gender": "Male",
+    "filters": {
+     "season": "warm"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.107,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 12,
+   "ms": 51.1
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "traditional",
+    "gender": "Female",
+    "filters": {
+     "style": "classic"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.103,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 12,
+   "ms": 35.5
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "traditional",
+    "gender": "Male",
+    "filters": {
+     "style": "classic"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.082,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 3,
+   "colourPairsTop12": 12,
+   "ms": 50.8
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "traditional",
+    "gender": "Female",
+    "filters": {
+     "style": "bohemian"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.097,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 7,
+   "colourPairsTop12": 12,
+   "ms": 34.4
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "traditional",
+    "gender": "Male",
+    "filters": {
+     "style": "bohemian"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.122,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 4,
+   "colourPairsTop12": 12,
+   "ms": 52.1
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "traditional",
+    "gender": "Female",
+    "filters": {
+     "occasion": "Date Night"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.093,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 9,
+   "colourPairsTop12": 12,
+   "ms": 40
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "traditional",
+    "gender": "Male",
+    "filters": {
+     "occasion": "Date Night"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.139,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 4,
+   "colourPairsTop12": 12,
+   "ms": 51
+  }
+ ]
+}
