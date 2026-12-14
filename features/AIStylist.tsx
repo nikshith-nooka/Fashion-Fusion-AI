@@ -1,8 +1,9 @@
-import React, { useState, useCallback, useRef } from 'react';
-import { OutfitCard, OutfitSkeleton } from '../components/OutfitCard';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
+import { OutfitCard, OutfitSkeleton, SaveLookButton } from '../components/OutfitCard';
+import { addRecent } from '../services/dbService';
 import { generateOutfitsForMood } from '../services/styleEngine';
 import { generateImageForOutfit } from '../services/collage';
-import { OCCASION_CHOICES } from '../services/personalise';
+import { OCCASION_CHOICES, tasteFromPreferences } from '../services/personalise';
 import { useProfile } from '../contexts/ProfileContext';
 import { useFeatureState } from '../contexts/FeatureStateContext';
 import { useToast } from '../components/Toast';
@@ -13,7 +14,7 @@ const occasions = ['Casual Hangout', 'Date Night', 'Office / Professional', 'For
 const IDEAS = ['Rainy Monday, want to feel put together', 'Beach day, bright colours', 'Cousin\'s wedding', 'All black, a bit edgy', 'Cosy Sunday in pastels'];
 
 export const AIStylist: React.FC = () => {
-    const { styleDNA, bodyProfile, gender, wardrobe, preferences } = useProfile();
+    const { uid, styleDNA, bodyProfile, gender, wardrobe, preferences } = useProfile();
     const {
         stylistResult: outfit, setStylistResult: setOutfit,
         isStylistLoading: isLoading, setIsStylistLoading: setIsLoading,
@@ -26,6 +27,9 @@ export const AIStylist: React.FC = () => {
     const [occasion, setOccasion] = useState<string>('');
     const [useWardrobe, setUseWardrobe] = useState<boolean>(false);
     const [loadingText, setLoadingText] = useState<string>('');
+
+    // Every look shown here, wherever it came from, goes to the top of "Recently viewed".
+    useEffect(() => { if (outfit) addRecent(uid, outfit).catch(console.error); }, [outfit, uid]);
 
     // Your onboarding occasions come first.
     const mine = preferences.occasions.map(id => OCCASION_CHOICES.find(o => o.id === id)?.occasion).filter((o): o is string => !!o);
@@ -41,7 +45,8 @@ export const AIStylist: React.FC = () => {
         setOutfit(null);
         try {
             setLoadingText('Picking pieces for you…');
-            const outfitIdea = await generateOutfitsForMood(mood, occasion, gender, useWardrobe, wardrobe, styleDNA ?? undefined, bodyProfile ?? undefined);
+            const outfitIdea = await generateOutfitsForMood(mood, occasion, gender, useWardrobe, wardrobe, styleDNA ?? undefined, bodyProfile ?? undefined,
+                undefined, undefined, tasteFromPreferences(preferences));
             setLoadingText('Laying out your look…');
             const { pieces, ...outfitData } = outfitIdea;
             const mainImageUrl = await generateImageForOutfit(pieces);
@@ -55,7 +60,7 @@ export const AIStylist: React.FC = () => {
             setIsLoading(false);
             setLoadingText('');
         }
-    }, [mood, occasion, gender, useWardrobe, wardrobe, styleDNA, bodyProfile, setIsLoading, setError, setOutfit, toast]);
+    }, [mood, occasion, gender, useWardrobe, wardrobe, styleDNA, bodyProfile, preferences, setIsLoading, setError, setOutfit, toast]);
 
     return (
         <div>
@@ -97,9 +102,10 @@ export const AIStylist: React.FC = () => {
                     </>
                 )}
                 {!isLoading && outfit && (
-                    <OutfitCard outfit={outfit} actions={(mood.trim() || occasion) ? (
-                        <Button variant="secondary" size="sm" onClick={handleGenerate}><ShuffleIcon className="w-4 h-4" />Another look</Button>
-                    ) : undefined} />
+                    <OutfitCard outfit={outfit} actions={<>
+                        <SaveLookButton items={outfit.items} getLook={() => outfit} />
+                        {(mood.trim() || occasion) && <Button variant="secondary" size="sm" onClick={handleGenerate}><ShuffleIcon className="w-4 h-4" />Another look</Button>}
+                    </>} />
                 )}
             </div>
         </div>
