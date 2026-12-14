@@ -27,7 +27,7 @@ export const PieceRow: React.FC<{ item: ClothingItem }> = ({ item }) => {
 
 export const OutfitCard: React.FC<{ outfit: OutfitWithImage; actions?: React.ReactNode }> = ({ outfit, actions }) => (
   <article className="grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] gap-6 md:gap-10 items-start">
-    <div className="rounded-card overflow-hidden bg-white border border-line md:sticky md:top-6">
+    <div className="rounded-card overflow-hidden bg-tile border border-line md:sticky md:top-6">
       <img src={outfit.imageUrl} alt={`Moodboard of the ${outfit.name}`} className="w-full aspect-square object-cover" />
     </div>
     <div>
