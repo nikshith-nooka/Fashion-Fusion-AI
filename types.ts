@@ -62,7 +62,7 @@ export interface WardrobeItemData {
     name: string;
     category: 'Tops' | 'Bottoms' | 'Dresses' | 'Outerwear' | 'Footwear' | 'Accessory' | 'Unknown';
     color: string;
-    imageUrl: string; // This will now be a permanent URL from Firebase Storage
+    imageUrl: string; // JPEG data URL, stored with the profile on this device
 }
 
 // Represents an item in the wardrobe for UI display, which might have a temporary object URL
@@ -70,7 +70,7 @@ export interface WardrobeItem extends WardrobeItemData {}
 
 // Represents the data structure for a user's entire profile stored in the DB
 export interface UserProfile {
-  uid: string; // Firebase Auth User ID
+  uid: string; // local account id
   username: string;
   styleDNA: StyleDNA | null;
   bodyProfile: BodyProfile;
