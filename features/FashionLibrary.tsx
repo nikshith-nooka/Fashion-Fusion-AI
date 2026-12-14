@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { getFashionStyleInfo } from '../services/geminiService';
+import { getFashionStyleInfo } from '../services/styleEngine';
 import { LoadingSpinner } from '../components/LoadingSpinner';
 import { useProfile } from '../contexts/ProfileContext';
 import type { FashionStyleInfo, FashionStyleItem, TrendSource } from '../types';
@@ -44,9 +44,9 @@ const Sources: React.FC<{ sources: TrendSource[] }> = ({ sources }) => {
 
 
 export const FashionLibrary: React.FC = () => {
-    const { username } = useProfile();
+    const { gender } = useProfile();
     const [query, setQuery] = useState('');
-    const [result, setResult] = useState<FashionStyleInfo | null>(null);
+    const [result, setResult] = useState<(FashionStyleInfo & { closestTo?: string }) | null>(null);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
@@ -55,16 +55,14 @@ export const FashionLibrary: React.FC = () => {
             setError('Please enter a fashion style to search for.');
             return;
         }
-        console.log(`[MONITORING] Fashion Library: User '${username}' searched for: "${query}"`);
         setIsLoading(true);
         setError(null);
         setResult(null);
         try {
-            const info = await getFashionStyleInfo(query);
-            setResult(info);
-            console.log(`[MONITORING] Fashion Library: Successfully found info for "${info.styleName}" for user '${username}'`);
+            setResult(await getFashionStyleInfo(query, gender));
         } catch (e: any) {
-            setError(e.message || 'Failed to fetch style information.');
+            console.error(e);
+            setError('Something went wrong with that search. Please try again.');
         } finally {
             setIsLoading(false);
         }
@@ -112,6 +110,9 @@ export const FashionLibrary: React.FC = () => {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                 >
+                    {result.closestTo && (
+                        <p className="text-sm text-gray-500 dark:text-gray-400 mb-2">We don't have "{result.closestTo}" in the library yet. This is the closest style:</p>
+                    )}
                     <h2 className="font-syne text-4xl font-bold tracking-tight bg-gradient-to-r from-fuchsia-400 to-cyan-400 bg-clip-text text-transparent mb-4">{result.styleName}</h2>
                     <p className="text-gray-600 dark:text-gray-300 leading-relaxed whitespace-pre-wrap">{result.description}</p>
 
