@@ -1,4 +1,4 @@
-// The offline indicator and the "new version" prompt. A new version never reloads the page by itself: it waits for Refresh.
+// The offline indicator and the "new version" prompt, in the atelier style: square ink tag above the tab bar on phones. A new version never reloads the page by itself: it waits for Refresh.
 import React from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { useOnline } from '../contexts/usePwa';
@@ -16,13 +16,13 @@ export const AppStatus: React.FC = () => {
   return (
     <>
       {!online && (
-        <p role="status" className="fixed z-[55] top-3.5 right-[6.5rem] md:top-auto md:bottom-6 md:right-6 flex items-center gap-2 h-7 px-3 rounded-full bg-ink text-bg text-xs font-semibold shadow-lift">
+        <p role="status" className="fixed z-[55] left-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] lg:left-auto lg:bottom-6 lg:right-6 flex items-center gap-2 h-8 px-3.5 rounded-ctl bg-ink text-bg text-xs tracking-[0.04em] shadow-lift">
           <span className="w-1.5 h-1.5 rounded-full bg-selvedge" aria-hidden="true" />Offline<span className="sr-only">. Everything on this device still works.</span>
         </p>
       )}
       {needRefresh && (
-        <div role="alert" className="fixed z-[60] inset-x-4 bottom-24 md:bottom-6 md:left-auto md:right-6 md:w-96 flex items-center gap-3 rounded-card bg-surface border border-line shadow-pop p-4">
-          <p className="flex-1 text-sm font-semibold">A new version is ready.</p>
+        <div role="alert" className="fixed z-[60] inset-x-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] lg:bottom-6 lg:left-auto lg:right-6 md:left-auto md:w-96 flex items-center gap-3 rounded-card bg-surface border border-line shadow-pop p-4">
+          <p className="flex-1 display text-lg">A new version is ready.</p>
           <Button size="sm" variant="ghost" onClick={() => setNeedRefresh(false)}>Later</Button>
           <Button size="sm" onClick={() => updateServiceWorker(true)}>Refresh</Button>
         </div>
