@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useProfile } from '../contexts/ProfileContext';
 import { useFeatureState, useOpenLook, type HomeLook } from '../contexts/FeatureStateContext';
 import { useLive } from '../contexts/useLive';
+import { useFeedback } from '../contexts/useFeedback';
 import { clearRecent, listRecent, listSaved } from '../services/dbService';
 import { LookStrip, LookThumb, SaveLookButton } from '../components/OutfitCard';
 import { useToast } from '../components/Toast';
@@ -50,6 +51,7 @@ export const Dashboard: React.FC<{ setView: (view: View) => void }> = ({ setView
   const profile = useProfile();
   const { uid, username, styleDNA, preferences, wardrobe, gender, bodyProfile } = profile;
   const { homeLooks: home, setHomeLooks } = useFeatureState();
+  const fb = useFeedback();
   const showLook = useOpenLook();
   const toast = useToast();
   const saved = useLive(() => listSaved(uid), [uid]);
@@ -68,16 +70,16 @@ export const Dashboard: React.FC<{ setView: (view: View) => void }> = ({ setView
     setLoading(true);
     setError(null);
     try {
-      setHomeLooks({ key, looks: await buildHomeLooks(preferences, gender, wardrobe, styleDNA ?? undefined, bodyProfile) });
+      setHomeLooks({ key, looks: await buildHomeLooks(preferences, gender, wardrobe, styleDNA ?? undefined, bodyProfile, undefined, fb.model) });
     } catch (e) {
       console.error(e);
       setError("We couldn't put your looks together just now.");
     } finally {
       setLoading(false);
     }
-  }, [key, preferences, gender, wardrobe, styleDNA, bodyProfile, setHomeLooks]);
+  }, [key, preferences, gender, wardrobe, styleDNA, bodyProfile, setHomeLooks, fb.model]);
 
-  useEffect(() => { if (home?.key !== key) makeLooks(); }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (fb.ready && home?.key !== key) makeLooks(); }, [key, fb.ready]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Open a look in the Stylist with its moodboard.
   const open = async (id: string, look: HomeLook) => {
@@ -98,7 +100,7 @@ export const Dashboard: React.FC<{ setView: (view: View) => void }> = ({ setView
       const occ = OCCASION_CHOICES.find(o => o.id === preferences.occasions[0]);
       const mood = [occ?.mood, moodFromPreferences(preferences)].filter(Boolean).join(' ');
       const look = withoutMoodQuote(await generateOutfitsForMood(mood, occ?.occasion ?? '', gender, wardrobe.length > 0, wardrobe, styleDNA ?? undefined,
-        bodyProfile, undefined, undefined, tasteFromPreferences(preferences)), mood);
+        bodyProfile, undefined, undefined, tasteFromPreferences(preferences), fb.model), mood);
       await open('now', { ...look, label: '', occasion: '', mood });
     } catch (e) {
       console.error(e);
