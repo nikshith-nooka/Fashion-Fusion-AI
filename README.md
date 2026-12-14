@@ -4,6 +4,24 @@ A personal stylist that runs entirely in your browser. It builds ranked lists of
 
 Accounts, profiles and wardrobe photos are stored in your browser (IndexedDB), and every answer comes from a model that runs on your device, a real dataset, or a written rule. It installs as an app and works offline (see "Offline and install"). An optional server (see "Server") adds accounts that sync across devices, password reset by email and, only if its operator sets a Gemini key, cloud phrasing of what the on-device engine found; without it, nothing leaves the browser.
 
+## Screenshots
+
+The editorial "atelier" design, in light and dark, on a 1440 px desktop and a 390 px phone. Taken from the production build with a test account (`docs/screenshots/`).
+
+| | Light | Dark |
+|---|---|---|
+| Landing | ![Landing page, light](docs/screenshots/landing-1440-light.webp) | ![Landing page, dark](docs/screenshots/landing-1440-dark.webp) |
+| Home | ![Home with curated looks, light](docs/screenshots/home-1440-light.webp) | ![Home with curated looks, dark](docs/screenshots/home-1440-dark.webp) |
+| Outfit Studio | ![A look open in the Outfit Studio with its compatibility score, light](docs/screenshots/studio-1440-light.webp) | ![A look open in the Outfit Studio, dark](docs/screenshots/studio-1440-dark.webp) |
+| Discover | ![Discover, Smart Casual looks, light](docs/screenshots/discover-1440-light.webp) | ![Discover, Smart Casual looks, dark](docs/screenshots/discover-1440-dark.webp) |
+
+On a phone:
+
+| Landing | Home | Studio | Discover |
+|---|---|---|---|
+| <img src="docs/screenshots/landing-390-light.webp" alt="Landing on a phone, light" width="180"> | <img src="docs/screenshots/home-390-light.webp" alt="Home on a phone, light" width="180"> | <img src="docs/screenshots/studio-390-light.webp" alt="A look in the Studio on a phone, light" width="180"> | <img src="docs/screenshots/discover-390-light.webp" alt="Discover on a phone, light" width="180"> |
+| <img src="docs/screenshots/landing-390-dark.webp" alt="Landing on a phone, dark" width="180"> | <img src="docs/screenshots/home-390-dark.webp" alt="Home on a phone, dark" width="180"> | <img src="docs/screenshots/studio-390-dark.webp" alt="A look in the Studio on a phone, dark" width="180"> | <img src="docs/screenshots/discover-390-dark.webp" alt="Discover on a phone, dark" width="180"> |
+
 ## What each feature uses
 
 | Feature | How it works now |
@@ -49,7 +67,7 @@ Accounts, profiles and wardrobe photos are stored in your browser (IndexedDB), a
 
 On phones and tablets the main screens (Home, Discover, Studio, Wardrobe, Chat, More) sit in a bottom tab bar; on wide screens they are in a top bar. Light and dark themes follow the system setting and can be switched in the app. Product photos are the real catalogue photos; shop links say "Search on Myntra" and open a search, because the listings are from 2011 to 2017 and prices or stock are not known.
 
-**Stored data.** The IndexedDB schema is at version 5. Version 2 gave accounts an optional unique email and profiles `email`, `preferences` (the onboarding answers) and `onboarding` (done or skipped). Version 3 adds two tables: `saved` (looks you saved, one per account and set of pieces) and `recent` (the last 12 looks you opened). Each row keeps the account id, the look (name, description, pieces, moodboard picture) and a time. Version 4 adds `feedback`: one row per like, dislike or "not interested" (account id, kind, look or piece, the pieces' photo, colour, type and brand, the look's style, a time), indexed by account and by account and look. Version 5 moves the wardrobe out of the profile into its own `wardrobe` table (one row per piece, keyed by piece id and indexed by account, with the photo stored as a JPEG `Blob` instead of a base64 string) and adds `wishlist` (account id, catalogue id, time; one row per account and piece). The upgrade decodes every old data-URL photo into a Blob byte for byte and keeps the piece id, so predictions, corrections and saved looks that point at a piece still find it; a photo that cannot be decoded is kept as it was. Upgrading from version 1, 2, 3 or 4 keeps every account, profile, wardrobe item, prediction, correction, saved and recent look (tested in `tests/dbService.test.ts` and `tests/wardrobe.test.ts`).
+**Stored data.** The IndexedDB schema is at version 6 (version 6 adds the sync `outbox`, see "Offline and install"). Version 2 gave accounts an optional unique email and profiles `email`, `preferences` (the onboarding answers) and `onboarding` (done or skipped). Version 3 adds two tables: `saved` (looks you saved, one per account and set of pieces) and `recent` (the last 12 looks you opened). Each row keeps the account id, the look (name, description, pieces, moodboard picture) and a time. Version 4 adds `feedback`: one row per like, dislike or "not interested" (account id, kind, look or piece, the pieces' photo, colour, type and brand, the look's style, a time), indexed by account and by account and look. Version 5 moves the wardrobe out of the profile into its own `wardrobe` table (one row per piece, keyed by piece id and indexed by account, with the photo stored as a JPEG `Blob` instead of a base64 string) and adds `wishlist` (account id, catalogue id, time; one row per account and piece). The upgrade decodes every old data-URL photo into a Blob byte for byte and keeps the piece id, so predictions, corrections and saved looks that point at a piece still find it; a photo that cannot be decoded is kept as it was. Upgrading from version 1, 2, 3 or 4 keeps every account, profile, wardrobe item, prediction, correction, saved and recent look (tested in `tests/dbService.test.ts` and `tests/wardrobe.test.ts`).
 
 **Your data.** "Download my data" saves a JSON file with your account name and email, profile, answers, Style DNA, wardrobe details (every field you filled in; not the photos), wishlist, saved looks, recently viewed looks and your likes, dislikes and hidden looks. It never contains the password hash or any photo. "Delete my account" removes the account, profile, wardrobe, wishlist, saved and recent looks, likes and hidden looks, wardrobe predictions and corrections for that account only, then signs you out. Guests get "Clear guest data", which does the same for the guest profile. "Clear likes and hidden looks" in Profile removes only the feedback.
 
@@ -166,7 +184,7 @@ The finder only knows the catalogue's types and colours and the written rules; i
 
 ## Architecture
 
-![Architecture: in the browser, the React app calls the style engine and FusionBot, which use the on-device models, and saves every change to IndexedDB with an outbox. For server accounts only, a sync client pushes the outbox to and pulls changes from the optional Fastify API, which keeps data in MongoDB, sessions, rate limits and an email queue in Redis, and wardrobe photos on a disk volume or an S3-compatible bucket; it sends reset emails over SMTP and, only with a key, asks Gemini to phrase what the engine found.](docs/architecture.svg)
+![Architecture: in the browser, the React PWA calls the style engine and FusionBot, which use the on-device models, and saves every change to IndexedDB with an outbox. For server accounts only, a sync client pushes the outbox to and pulls changes through Nginx, which serves the build and proxies /api to the optional Fastify API. The API keeps data in MongoDB, sessions, rate limits and an email queue in Redis, and wardrobe photos on a volume or an S3-compatible bucket; an email worker sends reset and verification emails over SMTP, and only with a key the API asks Gemini to phrase what the engine found. CI publishes the web and API images to GHCR on main; the Fly.io deploy stays dormant without its token.](docs/architecture.svg)
 
 | Path | Contents |
 |---|---|
@@ -201,7 +219,7 @@ npm run dev            # http://localhost:3000
 ```
 
 ```bash
-npm test               # Vitest: colour rule, classifier maths, style engine, chat, storage and schema v6, the sync outbox and drain, the API transport, pulls and the first sign-in move, offline copies and service worker routes, wardrobe migration and editing, wishlist, shop search and filters, Style this piece, gap finder, onboarding, personalisation, preferences, saved and recent looks, export and delete, catalogue, ranked lists, swaps, feedback, Discover categories (140 tests)
+npm test               # Vitest: colour rule, classifier maths, style engine, chat, storage and schema v6, the sync outbox and drain, the API transport, pulls and the first sign-in move, offline copies and service worker routes, wardrobe migration and editing, wishlist, shop search and filters, Style this piece, gap finder, onboarding, personalisation, preferences, saved and recent looks, export and delete, catalogue, ranked lists, swaps, feedback, Discover categories (164 tests)
 npm run lint           # TypeScript check
 npm run build          # production build in dist/, with the service worker (dist/sw.js)
 npx vite preview       # serve the build; the service worker only runs in a build, not in npm run dev
@@ -227,6 +245,28 @@ npm run dev                                      # second terminal: the app prox
 Without the API the app says "This device only" and works exactly as before.
 
 The models the app needs (about 47 MB) and the catalogue photos (1,904 photos, 14 MB) are in the repository, so nothing else is downloaded from anywhere but the app's own server. Retraining needs Python 3.12 and about 2.5 GB of raw data; see [DATASET.md](DATASET.md).
+
+## Testing
+
+| Suite | Command | What it covers |
+|---|---|---|
+| Unit | `npm test` | 164 Vitest tests over the engine, storage, sync and offline code (list under "Run it") |
+| Server | `npm --prefix server test` | 52 tests over auth, data, sync, uploads, cloud AI and email (see "Server tests") |
+| End to end | `npm run e2e` | 9 Playwright journeys in Chromium against the production build and the built API, 12 runs with the phone viewport |
+| Types | `npm run lint`, `npm --prefix server run lint` | `tsc --noEmit` |
+
+The end-to-end journeys (`e2e/`): a guest goes from the landing page through Discover to a product page that leads with the product's own photo, and wishlists it; a new server account signs up, answers the setup questions, sees looks on Home, then opens a look in the Studio, replaces a piece, compares two looks and saves one; a piece added from a photo (read by the on-device model) gets looks built around it; a second browser signed in to the same account sees the saved look, the wishlist piece and the wardrobe piece with its photo; a change made offline shows as waiting in Profile and syncs when the connection is back; "Forgot password" sends a reset email, the link from Mailpit sets a new password, and the old session is signed out; a deleted account can no longer log in; with the API unreachable, sign-up falls back to "This device only"; FusionBot answers a suggested prompt with looks inline and says it is answering on this device (no Gemini key). The guest, Studio and API-down journeys also run at a Pixel 7 viewport.
+
+They run against `vite build` plus `vite preview`, because the service worker only exists in a build. Accounts are created and deleted through the API; locators are roles and visible text, with no fixed waits. The API's per-IP rate limits (5 sign-ups an hour) would stop a suite that signs up several accounts, so the e2e API runs with `TRUST_PROXY=true` and each test sends its own `X-Forwarded-For` address.
+
+```bash
+docker compose -f docker-compose.dev.yml up -d   # MongoDB, Redis, Mailpit
+npm run build && npm --prefix server run build
+npx playwright install chromium                  # once
+npm run e2e                                      # starts the API on 4195 and the preview on 5195
+```
+
+Ports and URLs move with `E2E_PORT`, `E2E_API_PORT`, `E2E_MONGO_URL`, `E2E_REDIS_URL`, `E2E_SMTP_PORT` and `E2E_MAILPIT_URL` (see `playwright.config.ts`). The database is `ff_e2e`, separate from development data. Measured: the full suite takes about 25 s on an Apple Silicon Mac with 3 workers, and passed 48 of 48 runs with `--repeat-each=4`. CI runs it as the `e2e` job (MongoDB, Redis and Mailpit service containers, cached Chromium) and uploads the Playwright report when it fails.
 
 ## Offline and install
 
@@ -436,6 +476,10 @@ Speed: in Chrome on an Apple Silicon Mac, the first Stylist list takes 0.6 s (in
 - **Qwen2.5-0.5B-Instruct** (Alibaba), Apache-2.0; ONNX export by onnx-community. Not in the repository; downloaded by `npm run fetch-chat-model`.
 
 Versions and checksums: [DATASET.md](DATASET.md) and [ml/data_manifest.json](ml/data_manifest.json).
+
+The screenshots in `docs/screenshots/` are of this app and show catalogue photos from the Fashion Product Images dataset and the editorial photos credited above. The application code has no licence file; the datasets, models, photos and typefaces keep the licences listed here.
+
+See also [CHANGELOG.md](CHANGELOG.md), [SECURITY.md](SECURITY.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Limitations
 
