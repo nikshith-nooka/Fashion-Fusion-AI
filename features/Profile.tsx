@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useProfile } from '../contexts/ProfileContext';
+import { deleteAccount, exportUserData } from '../services/dbService';
 import { useToast } from '../components/Toast';
 import { STEPS } from './Onboarding';
-import { Button, Card, Chip, PageHeader } from '../components/ui';
-import { PencilIcon } from '../components/Icons';
+import { Button, Card, Chip, ConfirmDialog, PageHeader } from '../components/ui';
+import { DownloadIcon, PencilIcon, TrashIcon } from '../components/Icons';
 import { BUDGETS, CLIMATE_CHOICES, OCCASION_CHOICES, STYLE_CHOICES, answeredCount } from '../services/personalise';
 import { hexOf } from '../services/colour';
 import type { BodyProfile, Preferences } from '../types';
@@ -70,6 +71,59 @@ const Section: React.FC<{ step: (typeof STEPS)[number] }> = ({ step }) => {
         </div>
       )}
     </li>
+  );
+};
+
+/** Download, reset, delete: what this device keeps about you, under your control. */
+const YourData: React.FC = () => {
+  const { uid, username, resetPreferences } = useProfile();
+  const navigate = useNavigate();
+  const toast = useToast();
+  const [ask, setAsk] = useState<'reset' | 'delete' | null>(null);
+  const [busy, setBusy] = useState(false);
+  const guest = uid === 'guest';
+
+  const download = async () => {
+    try {
+      const data = await exportUserData(uid);
+      const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+      const a = Object.assign(document.createElement('a'), { href: url, download: `fashion-fusion-${username.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${data.exportedAt.slice(0, 10)}.json` });
+      a.click();
+      URL.revokeObjectURL(url);
+      toast('Your data is downloading');
+    } catch (e) { console.error(e); toast("Couldn't prepare your data. Try again.", 'error'); }
+  };
+  const run = async (fn: () => Promise<void>, done: string) => {
+    setBusy(true);
+    try { await fn(); toast(done); }
+    catch (e) { console.error(e); toast('Something went wrong. Try again.', 'error'); setBusy(false); setAsk(null); }
+  };
+
+  return (
+    <Card className="p-5 sm:p-6">
+      <h2 className="text-lg font-semibold">Your data</h2>
+      <p className="text-sm text-ink-2 mt-1">Everything is kept in this browser on this device. Nothing is sent anywhere.</p>
+      <div className="mt-5 space-y-3">
+        <Button variant="secondary" className="w-full" onClick={download}><DownloadIcon className="w-4 h-4" />Download my data</Button>
+        <Button variant="secondary" className="w-full" onClick={() => setAsk('reset')}>Clear my answers</Button>
+        <Button variant="danger" className="w-full" onClick={() => setAsk('delete')}><TrashIcon className="w-4 h-4" />{guest ? 'Clear guest data' : 'Delete my account'}</Button>
+      </div>
+      <p className="text-xs text-ink-3 mt-4">The download is a JSON file with your profile, answers, wardrobe details (not the photos), saved looks and recently viewed looks.</p>
+      {ask === 'reset' && (
+        <ConfirmDialog title="Clear your answers?" confirmLabel="Clear answers" busy={busy} onClose={() => setAsk(null)}
+          onConfirm={() => run(async () => { await resetPreferences(); navigate('/onboarding'); }, 'Answers cleared')}>
+          <p>This clears every setup answer (collection, styles, colours, sizes, brands, occasions and weather) and takes you back to setup, where you can skip any question.</p>
+          <p>Your wardrobe, Style DNA and saved looks stay.</p>
+        </ConfirmDialog>
+      )}
+      {ask === 'delete' && (
+        <ConfirmDialog title={guest ? 'Clear guest data?' : 'Delete your account?'} confirmLabel={guest ? 'Clear guest data' : 'Delete account'} danger busy={busy}
+          onClose={() => setAsk(null)} onConfirm={() => run(async () => { await deleteAccount(uid); navigate('/'); }, guest ? 'Guest data cleared' : 'Your account was deleted')}>
+          <p>{guest ? 'This removes the guest profile' : 'This removes your account, profile'}, answers, wardrobe photos, saved looks and recently viewed looks from this device, then signs you out.</p>
+          <p>It can't be undone. Download your data first if you want a copy.</p>
+        </ConfirmDialog>
+      )}
+    </Card>
   );
 };
 
@@ -149,6 +203,8 @@ export const Profile: React.FC<{ setView: (view: View) => void }> = ({ setView }
               </>
             )}
           </Card>
+
+          <YourData />
         </div>
       </div>
     </div>
