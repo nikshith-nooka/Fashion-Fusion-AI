@@ -4,6 +4,7 @@
 import { ARCHETYPES, ARCHETYPE_KEYS, type Archetype } from '../data/archetypes';
 import { CATALOG, generateOutfitsForMood, pieceFromCatalog, type CatalogItem, type GeneratedOutfit, type Rng, type Taste } from './styleEngine';
 import { hexOf } from './colour';
+import type { FeedbackModel } from './feedback';
 import type { BodyProfile, FashionCategory, Preferences, StyleDNA, UserProfile, WardrobeItem } from '../types';
 
 export const STYLE_CHOICES: { id: Archetype; label: string; blurb: string }[] = [
@@ -49,28 +50,22 @@ export const SHOE_SIZES = ['UK 3', 'UK 4', 'UK 5', 'UK 6', 'UK 7', 'UK 8', 'UK 9
 export const FITS: Preferences['fit'][] = ['Slim', 'Regular', 'Relaxed'];
 export const BUDGETS = ['Budget-friendly', 'Mid-range', 'Premium', 'Luxury'];
 
-// Brand names as they start the catalogue's product names (several are more than one word).
-const BRAND_NAMES = ['Nike', 'Fabindia', 'Puma', 'ADIDAS', 'Scullers', 'French Connection', 'Jealous 21', 'Indigo Nation', 'Arrow',
-  'Reid & Taylor', 'Van Heusen', 'Clarks', 'Wrangler', 'Peter England', 'Carlton London', 'Franco Leone', 'Mother Earth', 'Catwalk',
-  'Rocia', 'Avirate', 'Locomotive', 'Lee', 'Speedo', 'Allen Solly', 'Femella', 'Royal Diadem', 'Hush Puppies', 'Forever New',
-  'John Players', 'Park Avenue', 'Converse', 'Timberland', 'Fila', 'Titan'];
-
-const brandOf = (i: CatalogItem) => BRAND_NAMES.find(b => i.name.toLowerCase().startsWith(`${b.toLowerCase()} `));
 const lineOf = (c: FashionCategory) => (c === 'menswear' ? 'Men' : c === 'womenswear' ? 'Women' : undefined);
-const label = (b: string) => (b === 'ADIDAS' ? 'Adidas' : b);
 
-/** Brands that have pieces in the catalogue for this collection, most pieces first. */
-export function brandsInCatalog(category: FashionCategory = ''): { name: string; count: number }[] {
+/** Brands with the most pieces in the catalogue for this collection (brand comes from the product name). */
+export function brandsInCatalog(category: FashionCategory = '', limit = 36): { name: string; count: number }[] {
   const line = lineOf(category);
-  return BRAND_NAMES.map(b => ({ name: label(b), count: CATALOG.filter(i => brandOf(i) === b && (!line || i.gender === line)).length }))
-    .filter(b => b.count > 0).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  const count = new Map<string, number>();
+  for (const i of CATALOG) if (!line || i.gender === line) count.set(i.brand, (count.get(i.brand) ?? 0) + 1);
+  return [...count].map(([name, n]) => ({ name, count: n })).filter(b => b.count >= 5)
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)).slice(0, limit);
 }
 
 /** Catalogue pieces from the brands you picked, in your collection. */
 export function brandPicks(prefs: Preferences, n = 6): CatalogItem[] {
   const line = lineOf(prefs.category);
   const want = new Set(prefs.brands.map(b => b.toLowerCase()));
-  return CATALOG.filter(i => { const b = brandOf(i); return b && want.has(label(b).toLowerCase()) && (!line || i.gender === line); }).slice(0, n);
+  return CATALOG.filter(i => want.has(i.brand.toLowerCase()) && (!line || i.gender === line)).slice(0, n);
 }
 
 /** A catalogue photo that shows each style, from your collection when one is chosen. */
@@ -116,12 +111,13 @@ export function homeRequests(p: Preferences): { mood: string; occasion: string; 
  */
 export async function buildHomeLooks(
   p: Preferences, gender: UserProfile['gender'], wardrobe: WardrobeItem[], styleDNA?: StyleDNA, bodyProfile?: BodyProfile, rng?: Rng,
+  feedback?: FeedbackModel,
 ): Promise<(GeneratedOutfit & { label: string; occasion: string; mood: string })[]> {
   const used = new Set<string>();
   const looks = [];
   for (const r of homeRequests(p)) {
     const look = await generateOutfitsForMood(r.mood, r.occasion, gender, wardrobe.length > 0, wardrobe, styleDNA, bodyProfile, rng, used,
-      tasteFromPreferences(p));
+      tasteFromPreferences(p), feedback);
     look.pieces.forEach(x => used.add(x.image));
     looks.push({ ...withoutMoodQuote(look, r.mood), label: r.label, occasion: r.occasion, mood: r.mood });
   }
