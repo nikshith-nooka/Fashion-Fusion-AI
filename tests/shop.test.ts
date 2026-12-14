@@ -1,7 +1,7 @@
 // V2.3 shop: search and filters, similar pieces, the honest description, and looks built around one piece.
 import { describe, expect, it } from 'vitest';
-import { CATALOG, contextOf, ruleViolations } from '../services/outfits';
-import { describeItem, filterOptions, matchScore, searchCatalog, similarItems, styleThisPiece } from '../services/shop';
+import { CATALOG, contextOf, pieceFromCatalog, ruleViolations } from '../services/outfits';
+import { describeItem, filterOptions, matchScore, pieceFirst, searchCatalog, similarItems, styleThisPiece } from '../services/shop';
 
 const fields = (i: (typeof CATALOG)[number]) => `${i.name} ${i.brand} ${i.type} ${i.colour}`.toLowerCase().split(/[^a-z0-9]+/);
 
@@ -78,5 +78,17 @@ describe('product detail', () => {
       }
     }
     expect(looks).toBeGreaterThan(sample.length * 3);
+  });
+
+  it('the product page gallery leads with the piece itself, not the first piece of a matching look', async () => {
+    const belt = CATALOG.find(i => i.id === 18835)!; // Peter England Men Formal Brown Belt: its looks start with a shirt
+    const photo = pieceFromCatalog(belt).image;
+    const { looks } = await styleThisPiece(belt);
+    expect(looks[0].items[0].image).not.toBe(photo);
+    for (const l of looks) {
+      const items = pieceFirst(l.items, photo);
+      expect(items[0].image).toBe(photo);
+      expect(items.map(i => i.image).sort()).toEqual(l.items.map(i => i.image).sort());
+    }
   });
 });
