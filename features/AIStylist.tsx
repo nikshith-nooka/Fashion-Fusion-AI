@@ -1,15 +1,16 @@
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { OutfitCard } from '../components/OutfitCard';
 import { LoadingSpinner } from '../components/LoadingSpinner';
-import { generateOutfitsForMood, generateImageForOutfit } from '../services/geminiService';
+import { generateOutfitsForMood } from '../services/styleEngine';
+import { generateImageForOutfit } from '../services/collage';
 import { useProfile } from '../contexts/ProfileContext';
 import { useFeatureState } from '../contexts/FeatureStateContext';
 
 const occasions = ["", "Casual Hangout", "Date Night", "Office / Professional", "Formal Event", "Creative / Artsy", "Workout / Fitness", "Cozy Day In"];
 
 export const AIStylist: React.FC = () => {
-    const { styleDNA, bodyProfile, gender, wardrobe, username } = useProfile();
+    const { styleDNA, bodyProfile, gender, wardrobe } = useProfile();
     const { 
         stylistResult: outfit, 
         setStylistResult: setOutfit,
@@ -23,22 +24,12 @@ export const AIStylist: React.FC = () => {
     const [occasion, setOccasion] = useState<string>('');
     const [useWardrobe, setUseWardrobe] = useState<boolean>(false);
     const [loadingText, setLoadingText] = useState<string>('');
-    const [cooldown, setCooldown] = useState<number>(0);
-
-    useEffect(() => {
-        if (cooldown > 0) {
-            const timer = setTimeout(() => setCooldown(cooldown - 1), 1000);
-            return () => clearTimeout(timer);
-        }
-    }, [cooldown]);
 
     const handleGenerate = useCallback(async () => {
         if (!mood.trim() && !occasion) {
             setError('Please describe your mood or select an occasion!');
             return;
         }
-
-        console.log(`[MONITORING] AI Stylist: User '${username}' started generation. Mood: "${mood}", Occasion: "${occasion}", Use Wardrobe: ${useWardrobe}`);
 
         setIsLoading(true);
         setError(null);
@@ -48,29 +39,22 @@ export const AIStylist: React.FC = () => {
             setLoadingText('Generating your perfect look...');
             const outfitIdea = await generateOutfitsForMood(mood, occasion, gender, useWardrobe, wardrobe, styleDNA ?? undefined, bodyProfile ?? undefined);
             
-            if (!outfitIdea) {
-                throw new Error("The AI couldn't come up with an idea. Try a different prompt!");
-            }
-            
-            console.log(`[MONITORING] AI Stylist: Successfully generated outfit "${outfitIdea.name}" for user '${username}'`);
-
             setLoadingText('Creating your moodboard...');
-            const mainImageUrl = await generateImageForOutfit(outfitIdea.imagePrompt);
+            const { pieces, ...outfitData } = outfitIdea;
+            const mainImageUrl = await generateImageForOutfit(pieces);
             
-            setOutfit({ ...outfitIdea, imageUrl: mainImageUrl });
+            setOutfit({ ...outfitData, imageUrl: mainImageUrl });
 
         } catch (e: unknown) {
-            const errorMessage = e instanceof Error ? e.message : 'An unknown error occurred.';
-            console.error(`[MONITORING] AI Stylist: Error for user '${username}': ${errorMessage}`);
-            setError(errorMessage);
+            console.error(e);
+            setError(e instanceof Error && e.message.startsWith('We ') ? e.message : 'Something went wrong while styling that. Please try again.');
         } finally {
             setIsLoading(false);
             setLoadingText('');
-            setCooldown(30); // Start 30-second cooldown
         }
-    }, [mood, occasion, gender, useWardrobe, wardrobe, styleDNA, bodyProfile, setIsLoading, setError, setOutfit, username]);
+    }, [mood, occasion, gender, useWardrobe, wardrobe, styleDNA, bodyProfile, setIsLoading, setError, setOutfit]);
     
-    const isFormDisabled = isLoading || cooldown > 0;
+    const isFormDisabled = isLoading;
 
     return (
         <div className="w-full max-w-7xl mx-auto flex flex-col items-center">
@@ -113,7 +97,7 @@ export const AIStylist: React.FC = () => {
                     </div>
                     
                     <button onClick={handleGenerate} disabled={isFormDisabled} className="w-full py-4 bg-gradient-to-r from-fuchsia-600 to-pink-600 text-white font-semibold rounded-lg shadow-lg hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:scale-100 transition-transform duration-300 text-lg">
-                        {isLoading ? 'Fusing...' : cooldown > 0 ? `Please wait (${cooldown}s)` : 'Generate Outfit'}
+                        {isLoading ? 'Fusing...' : 'Generate Outfit'}
                     </button>
                 </div>
             </motion.div>
@@ -132,7 +116,7 @@ export const AIStylist: React.FC = () => {
 
             {!isLoading && outfit && (
               <div className="mt-16 w-full max-w-lg">
-                <h2 className="text-4xl font-bold text-center mb-8 font-syne tracking-tighter">Your AI-Curated Look</h2>
+                <h2 className="text-4xl font-bold text-center mb-8 font-syne tracking-tighter">Your Curated Look</h2>
                 <OutfitCard outfit={outfit} />
               </div>
             )}
