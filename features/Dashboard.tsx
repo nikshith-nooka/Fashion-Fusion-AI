@@ -6,11 +6,12 @@ import { useFeedback } from '../contexts/useFeedback';
 import { clearRecent, listRecent, listSaved } from '../services/dbService';
 import { LookStrip, LookThumb, SaveLookButton } from '../components/OutfitCard';
 import { useToast } from '../components/Toast';
-import { generateOutfitsForMood, pieceFromCatalog, shopUrl } from '../services/styleEngine';
+import { generateOutfitsForMood, pieceFromCatalog } from '../services/styleEngine';
+import { MyntraLink } from '../components/ProductCard';
 import { generateImageForOutfit } from '../services/collage';
 import { answeredCount, brandPicks, buildHomeLooks, moodFromPreferences, OCCASION_CHOICES, tasteFromPreferences, withoutMoodQuote } from '../services/personalise';
 import { Button, Card, ErrorNote, ProductImage, Skeleton, buttonClass } from '../components/ui';
-import { BookIcon, BookmarkIcon, ChatIcon, ClockIcon, ExternalIcon, HangerIcon, ShuffleIcon, SparkIcon, TrendIcon } from '../components/Icons';
+import { BookIcon, BookmarkIcon, ChatIcon, ClockIcon, HangerIcon, ShuffleIcon, SparkIcon, TrendIcon } from '../components/Icons';
 import type { View } from '../App';
 
 const greeting = () => {
@@ -216,9 +217,7 @@ export const Dashboard: React.FC<{ setView: (view: View) => void }> = ({ setView
               <li key={i.id}>
                 <ProductImage src={pieceFromCatalog(i).image} alt="" className="aspect-[3/4] rounded-card" />
                 <p className="text-sm font-medium mt-2 line-clamp-2">{i.name}</p>
-                <a href={shopUrl(i)} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline">
-                  Search on Myntra <ExternalIcon className="w-3 h-3" /><span className="sr-only">(opens in a new tab)</span>
-                </a>
+                <MyntraLink item={i} small className="mt-1 text-xs" />
               </li>
             ))}
           </ul>
