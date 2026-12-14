@@ -66,7 +66,7 @@ npm run dev            # http://localhost:3000
 ```
 
 ```bash
-npm test               # Vitest: colour rule, classifier maths, style engine, chat, storage, onboarding, personalisation (56 tests)
+npm test               # Vitest: colour rule, classifier maths, style engine, chat, storage, onboarding, personalisation (57 tests)
 npm run lint           # TypeScript check
 npm run build          # production build in dist/
 ```
