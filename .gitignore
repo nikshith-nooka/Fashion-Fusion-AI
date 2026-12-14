@@ -32,5 +32,9 @@ ml/data
 __pycache__
 .archify/
 
+# Playwright output (npm run e2e)
+playwright-report
+test-results
+
 # Optional chat model (npm run fetch-chat-model)
 public/models/qwen2.5-0.5b-instruct
