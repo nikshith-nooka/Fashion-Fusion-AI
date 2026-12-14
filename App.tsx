@@ -1,31 +1,34 @@
-import React, { useState, useEffect } from 'react';
-import { MotionConfig } from 'framer-motion';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
+import { MotionConfig, motion } from 'framer-motion';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { getCurrentUser, logout, onAuthChange } from './services/dbService';
-import { Sidebar, BottomTabs } from './components/Sidebar';
-import { Header } from './components/Header';
-import { Dashboard } from './features/Dashboard';
-import { AIStylist } from './features/AIStylist';
-import { FusionBot } from './features/FusionBot';
-import { TrendPulse } from './features/TrendPulse';
-import { StyleQuiz } from './features/StyleQuiz';
-import { DigitalWardrobe } from './features/DigitalWardrobe';
-import { Profile } from './features/Profile';
-import { FashionLibrary } from './features/FashionLibrary';
-import { Auth } from './features/Auth';
-import { AdminStats } from './features/AdminStats';
-import { Onboarding } from './features/Onboarding';
-import { More } from './features/More';
-import { Saved } from './features/Saved';
-import { Discover } from './features/Discover';
-import { Shop } from './features/Shop';
-import { Product } from './features/Product';
-import { Wishlist } from './features/Wishlist';
+import { TopBar, BottomTabs } from './components/Sidebar';
 import { ProfileProvider, useProfile } from './contexts/ProfileContext';
 import { FeatureStateProvider } from './contexts/FeatureStateContext';
 import { ToastProvider } from './components/Toast';
 import { LoadingSpinner } from './components/LoadingSpinner';
+import { pageIn } from './components/motion';
 import type { UserProfile } from './types';
+
+// Every screen is its own chunk, loaded when it is first opened.
+const named = <K extends string>(load: () => Promise<Record<K, React.ComponentType<any>>>, name: K) => lazy(() => load().then(m => ({ default: m[name] }))); // eslint-disable-line @typescript-eslint/no-explicit-any
+const Dashboard = named(() => import('./features/Dashboard'), 'Dashboard');
+const AIStylist = named(() => import('./features/AIStylist'), 'AIStylist');
+const FusionBot = named(() => import('./features/FusionBot'), 'FusionBot');
+const TrendPulse = named(() => import('./features/TrendPulse'), 'TrendPulse');
+const StyleQuiz = named(() => import('./features/StyleQuiz'), 'StyleQuiz');
+const DigitalWardrobe = named(() => import('./features/DigitalWardrobe'), 'DigitalWardrobe');
+const Profile = named(() => import('./features/Profile'), 'Profile');
+const FashionLibrary = named(() => import('./features/FashionLibrary'), 'FashionLibrary');
+const Auth = named(() => import('./features/Auth'), 'Auth');
+const AdminStats = named(() => import('./features/AdminStats'), 'AdminStats');
+const Onboarding = named(() => import('./features/Onboarding'), 'Onboarding');
+const More = named(() => import('./features/More'), 'More');
+const Saved = named(() => import('./features/Saved'), 'Saved');
+const Discover = named(() => import('./features/Discover'), 'Discover');
+const Shop = named(() => import('./features/Shop'), 'Shop');
+const Product = named(() => import('./features/Product'), 'Product');
+const Wishlist = named(() => import('./features/Wishlist'), 'Wishlist');
 
 export type View = 'dashboard' | 'stylist' | 'discover' | 'bot' | 'trends' | 'quiz' | 'wardrobe' | 'profile' | 'library' | 'admin' | 'onboarding' | 'more' | 'saved'
   | 'shop' | 'product' | 'wishlist';
@@ -38,10 +41,14 @@ export const PATHS: Record<View, string> = {
 };
 const viewOf = (path: string) => (/^\/shop\/\d+\/?$/.test(path) ? 'product'
   : (Object.keys(PATHS) as View[]).find(v => PATHS[v] === (path.replace(/\/+$/, '') || '/')));
+// Guests who came in through "Explore collections" can browse these before (or without) answering the setup questions.
+const OPEN_TO_GUESTS: View[] = ['discover', 'shop', 'product'];
+
+const ScreenFallback: React.FC = () => <div className="py-24"><LoadingSpinner text="Opening" /></div>;
 
 /** The signed-in app: navigation, the current screen, and the onboarding gate. */
 const Shell: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
-  const { username, onboarding } = useProfile();
+  const { uid, username, onboarding } = useProfile();
   const location = useLocation();
   const navigate = useNavigate();
   const activeView = viewOf(location.pathname);
@@ -51,8 +58,8 @@ const Shell: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
   useEffect(() => { window.scrollTo(0, 0); }, [location.pathname]);
 
   if (!activeView || (activeView === 'admin' && !isAdmin)) return <Navigate to="/" replace />;
-  if (!onboarding.done && activeView !== 'onboarding') return <Navigate to="/onboarding" replace />;
-  if (activeView === 'onboarding') return <Onboarding />;
+  if (!onboarding.done && activeView !== 'onboarding' && !(uid === 'guest' && OPEN_TO_GUESTS.includes(activeView))) return <Navigate to="/onboarding" replace />;
+  if (activeView === 'onboarding') return <Suspense fallback={<ScreenFallback />}><Onboarding /></Suspense>;
 
   const screens: Record<Exclude<View, 'onboarding'>, React.ReactNode> = {
     dashboard: <Dashboard setView={setActiveView} />, stylist: <AIStylist />, discover: <Discover />, bot: <FusionBot />, trends: <TrendPulse />,
@@ -62,16 +69,14 @@ const Shell: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
   };
 
   return (
-    <div className="flex min-h-full">
-      <Sidebar activeView={activeView} setActiveView={setActiveView} onLogout={onLogout} isAdmin={isAdmin} />
-      <div className="flex-1 min-w-0 flex flex-col">
-        <Header setView={setActiveView} />
-        <main id="main" className="flex-1">
-          <div className={`mx-auto w-full px-4 sm:px-6 lg:px-10 pt-6 md:pt-10 ${activeView === 'bot' ? 'max-w-4xl pb-20 md:pb-10' : 'max-w-6xl pb-28 md:pb-16'}`}>
-            {screens[activeView]}
-          </div>
-        </main>
-      </div>
+    <div className="min-h-dvh flex flex-col">
+      <TopBar activeView={activeView} setActiveView={setActiveView} />
+      <main id="main" className="flex-1">
+        <motion.div key={activeView === 'product' ? location.pathname : activeView} {...pageIn}
+          className={`mx-auto w-full px-5 sm:px-8 ${activeView === 'bot' ? 'max-w-5xl pt-4 lg:pt-8 pb-20 lg:pb-8' : activeView === 'dashboard' ? 'max-w-page pt-6 lg:pt-10 pb-32 lg:pb-24' : 'max-w-page pt-10 lg:pt-16 pb-32 lg:pb-24'}`}>
+          <Suspense fallback={<ScreenFallback />}>{screens[activeView]}</Suspense>
+        </motion.div>
+      </main>
       <BottomTabs activeView={activeView} setActiveView={setActiveView} />
     </div>
   );
@@ -98,11 +103,11 @@ const App: React.FC = () => {
   return (
     <MotionConfig reducedMotion="user">
       <ToastProvider>
-        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70] focus:bg-surface focus:px-4 focus:py-2 focus:rounded-ctl focus:shadow-pop">Skip to content</a>
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70] focus:bg-surface focus:px-4 focus:py-2 focus:shadow-pop">Skip to content</a>
         {authLoading ? (
-          <div className="h-full flex items-center justify-center"><LoadingSpinner text="Opening Fashion Fusion" /></div>
+          <div className="min-h-dvh flex items-center justify-center"><LoadingSpinner text="Opening Fashion Fusion" /></div>
         ) : !currentUser ? (
-          <Auth />
+          <Suspense fallback={<div className="min-h-dvh flex items-center justify-center"><LoadingSpinner text="Opening Fashion Fusion" /></div>}><Auth /></Suspense>
         ) : (
           <ProfileProvider key={currentUser.uid} userProfile={currentUser}>
             <FeatureStateProvider>
