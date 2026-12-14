@@ -1,311 +1,106 @@
-<div align="center">
+# Fashion Fusion
 
-# ✨ Fashion Fusion
+A personal stylist that runs entirely in your browser. It builds outfits for your mood and occasion, reads photos of your clothes into a digital wardrobe, works out your Style DNA, explains fashion styles, shows which styles people are reading about, and answers style questions in a chat.
 
-### *Next-Generation Multimodal AI Stylist, Digital Wardrobe & Trend Intelligence Platform*
+There is no API key, no cloud AI and no account server. Accounts, profiles and wardrobe photos are stored in your browser (IndexedDB). Every answer comes from a model that runs on your device, a real dataset, or a written rule.
 
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![React](https://img.shields.io/badge/React-18.3-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
-[![Vite](https://img.shields.io/badge/Vite-6.2-646C9A?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
-[![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-3.4-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
-[![Google GenAI SDK](https://img.shields.io/badge/Google_GenAI-1.12-4285F4?style=for-the-badge&logo=google&logoColor=white)](https://aistudio.google.com/)
-[![Firebase](https://img.shields.io/badge/Firebase-Auth_%26_Firestore-FFCA28?style=for-the-badge&logo=firebase&logoColor=black)](https://firebase.google.com/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
+## What each feature uses
 
-<p align="center">
-  <a href="#-key-features">Key Features</a> •
-  <a href="#-architecture--tech-stack">Architecture</a> •
-  <a href="#-quick-start">Quick Start</a> •
-  <a href="#-environment-variables">Configuration</a> •
-  <a href="#-ai-engines--models">AI Engines</a> •
-  <a href="#-project-structure">Project Structure</a> •
-  <a href="#-contributing">Contributing</a>
-</p>
+| Feature | How it works now |
+|---|---|
+| **AI Stylist** (outfits for a mood and occasion) | A rule-based planner picks slots for the occasion (top, bottom or dress, shoes, layer, accessory), then scores real catalogue items, or your own wardrobe, on occasion fit, the mood (sentence embeddings matched to 7 style archetypes, plus weather, colour and occasion words), your Style DNA palette and your body type. It tries the top 5 per slot in every combination and keeps the best, with colour harmony counted double. Same output as before: a name, a description, 3 to 5 items with descriptions and shop links. |
+| **Outfit picture** | No image generation. A moodboard is drawn from the real product photos of the chosen pieces (or your own photos when they come from your wardrobe). |
+| **Digital Wardrobe** (photo to name, category, colour) | A frozen DINOv2-small image model with two small classifiers trained here (category and garment type), plus a colour reader. If you correct an item, the correction is saved and can be exported to retrain the classifier. |
+| **Style DNA quiz** | 5 questions drawn from a bank of 10. Each answer points to one of 7 archetypes; the top two give the title ("Polished Romantic"), summary, traits and a 5-colour palette. |
+| **Fashion Library** | 37 styles with Wikipedia descriptions. Search by name, alias, or a description ("hiking clothes worn in the city" finds Gorpcore). A starter look is built from the catalogue. If nothing matches by name it says which style is the closest match. |
+| **Trend Pulse** | Ranked from Wikipedia page views of 10 style articles over the last 12 months, with the source links. |
+| **FusionBot** (chat) | Outfit requests go to the stylist, wardrobe and Style DNA questions are answered from your profile, "what is X" from the library, and everything else from 53 written style notes found by sentence similarity. Off-topic questions get a polite "not my area". Optionally, a small local language model (Qwen2.5-0.5B-Instruct) rewords the notes into a reply. |
+| **Accounts, profile, admin** | Local accounts (PBKDF2-hashed passwords) or guest mode. The admin view lists the accounts on this device and exports wardrobe corrections. |
 
-</div>
+Every screen has its own address (`/stylist`, `/library`, `/bot`, `/trends`, `/wardrobe`, `/profile`, `/quiz`, `/admin`), and the look, layout, colours and dark mode are the same as the original app.
 
----
+## Architecture
 
-## 🌟 Overview
+![Architecture: the React app in the browser calls the style engine, the wardrobe reader and FusionBot, which use MiniLM embeddings, the bundled data and IndexedDB. An offline ML pipeline on the developer machine downloads open datasets, trains the classifier and ships the heads and catalogue; exported wardrobe corrections feed back into it.](docs/architecture.svg)
 
-**Fashion Fusion** is an intelligent personal styling ecosystem that synthesizes state-of-the-art multimodal generative AI, dynamic real-time web trend analysis, and cloud wardrobe management. 
+| Path | Contents |
+|---|---|
+| `features/`, `components/`, `contexts/` | Screens and UI (React 18, TypeScript, Tailwind, framer-motion) |
+| `services/styleEngine.ts` | Outfits, quiz, Style DNA, library search, trends |
+| `services/garments.ts`, `services/colour.ts` | Wardrobe photo reader: DINOv2 features, classifier heads, colour rule, pairing rule |
+| `services/chat.ts`, `services/localChatModel.ts` | FusionBot: intents, note retrieval, optional local model |
+| `services/textModel.ts` | MiniLM sentence embeddings (mood, library search, chat) |
+| `services/collage.ts` | Outfit moodboard from real photos |
+| `services/dbService.ts` | Accounts, profiles, wardrobe photos, predictions and corrections in IndexedDB (Dexie) |
+| `data/` | Catalogue (289 items), styles, trends, quiz, archetypes, style notes |
+| `public/models/` | DINOv2-small and MiniLM (int8 ONNX), the trained heads |
+| `ml/`, `scripts/` | Offline pipeline: download, prepare, extract features, train, evaluate, build data |
 
-By analyzing your personal mood, target occasion, body silhouette, and existing closet items, Fashion Fusion delivers hyper-personalized outfits paired with photorealistic AI-generated moodboards and shoppable recommendations.
+## Run it
 
-### 💡 Why Fashion Fusion?
+Requirements: Node 20+.
 
-* **Context-Aware Styling**: Outfits aren't generic templates — they are dynamically composed based on your mood, body shape, and personal Style DNA.
-* **Photorealistic Visualizations**: See the vision before you wear it, powered by **Google Imagen 3**.
-* **Wardrobe-First Recommendations**: Upload photos of your clothes; computer vision categorizes them so the stylist builds outfits using garments you already own.
-* **Live Market Trend Grounding**: Harnesses Google Search Grounding to curate what's genuinely trending right now in high fashion and streetwear.
-* **E-Commerce Localization**: Generates shoppable item links tailored for leading fashion retailers (Myntra, Ajio, Amazon, Flipkart).
-
----
-
-## 🚀 Key Features
-
-### 1. 🎨 AI Personal Stylist
-* **Multimodal Outfit Synthesis**: Generates curated looks combining tops, bottoms, outerwear, footwear, and accessories.
-* **Mood & Occasion Engine**: Select emotional vibes (e.g., *Confident, Euphoric, Moody, Minimalist, Chill*) and occasions (e.g., *Date Night, Music Festival, Casual Friday*).
-* **Wardrobe Integration Toggle**: Seamlessly mix existing pieces from your digital wardrobe with complementary new items.
-* **Flattering Cut Tailoring**: Informs silhouette suggestions based on body profile geometry (*Hourglass, Pear, Apple, Rectangle, Inverted Triangle*).
-
-### 2. 🖼️ Studio Moodboard Generator
-* **Editorial-Grade AI Visuals**: Translates outfit compositions into descriptive visual prompts rendered at a high-fashion portrait aspect ratio (3:4) via **Imagen 3**.
-* **Download & Share**: Inspect textures, styling layers, lighting, and model aesthetics directly inside the outfit card.
-
-### 3. 👗 Computer Vision Digital Wardrobe
-* **Instant Garment Recognition**: Upload a photo of your clothes; **Gemini 2.5 Flash** visually analyzes the image, automatically extracting:
-  * Garment classification (*Tops, Bottoms, Outerwear, Dresses, Footwear, Accessories*)
-  * Primary and accent color identification
-  * Precise stylistic descriptions
-* **Cloud Asset Persistence**: Wardrobe photos and metadata sync securely to **Firebase Storage** and **Cloud Firestore**.
-
-### 4. 🧬 Style DNA & Interactive Personality Quiz
-* **5-Question Lifestyle & Aesthetic Assessment**: Fun, dynamic quiz assessing your aesthetic tastes, coffee orders, travel preferences, and vibes.
-* **Dynamic Archetype Profile**: Computes your signature Style DNA (e.g., *Urban Minimalist, Bohemian Wanderer, Cyber Grunge*) complete with summary traits.
-* **Personalized 5-Color Swatch Palette**: Generates exact hex color palettes that complement your aesthetic profile.
-
-### 5. 💬 FusionBot Conversational Stylist
-* **Real-Time Streaming Chat**: Fast, streaming conversational guidance for second opinions, event outfit vetting, and fashion tips.
-* **Witty & Fashion-Forward Persona**: Combines high-taste critique with encouraging styling advice.
-
-### 6. 📈 Real-Time Trend Pulse
-* **Google Search-Grounded Discovery**: Live trend queries retrieved with real-time web grounding via Gemini Tools.
-* **Verified Source Citations**: Includes direct clickable citation links to reputable fashion publishers and trend forecasts.
-
-### 7. 📚 Fashion Library & Encyclopedia
-* **Curated Style Codex**: Search and explore iconic subcultures, aesthetics, and fashion movements (*Cottagecore, Dark Academia, Streetwear, Old Money, Avant-Garde*).
-* **Historical & Cultural Context**: Deep dive into origins, philosophy, and defining silhouettes.
-* **Instant Curated Shoppable Capsule**: Automatically builds a shoppable starter pack for any style query.
-
-### 8. 🔐 Authentication & Profile Sync
-* **Dual Auth Options**: Secure Email/Password or One-Click Google OAuth Sign-In.
-* **Real-Time Profile Storage**: Persistent sync for Style DNA, body profiles, and wardrobe collections across sessions.
-* **Admin Analytics Telemetry**: Built-in administration view for platform engagement insights.
-
----
-
-## 🏗️ Architecture & Tech Stack
-
-```mermaid
-graph TD
-    User([User Device]) -->|Interacts| UI[React 18 + Tailwind CSS + Framer Motion]
-    
-    subgraph Frontend Layer
-        UI --> State[Context API: ProfileContext & FeatureStateContext]
-        State --> Router[Dynamic View Router]
-    end
-    
-    subgraph AI Services Layer [Google GenAI SDK v1.12]
-        Router -->|Outfit & Quiz Generation| G_Flash[Gemini 2.5 Flash]
-        Router -->|Garment Image Analysis| G_Vision[Gemini 2.5 Flash Multimodal]
-        Router -->|Live Trends & Library| G_Search[Gemini 2.5 Flash + Google Search Grounding]
-        Router -->|Moodboard Generation| G_Imagen[Imagen 3.0 Image Generation]
-        Router -->|Streaming Chatbot| G_Chat[Gemini 2.5 Flash Chat Stream]
-    end
-    
-    subgraph Cloud Persistence Layer [Firebase]
-        Router -->|Auth & Token Exchange| F_Auth[Firebase Auth]
-        Router -->|Profile & Wardrobe Metadata| F_DB[Cloud Firestore]
-        Router -->|Wardrobe Image Blobs| F_Storage[Firebase Cloud Storage]
-    end
-```
-
-### 💻 Technologies Used
-
-| Domain | Technology | Description |
-| :--- | :--- | :--- |
-| **Frontend Framework** | [React 18.3](https://react.dev/) | Component-driven UI architecture |
-| **Language** | [TypeScript 5.8](https://www.typescriptlang.org/) | Full type safety and strict schema validation |
-| **Build Tool** | [Vite 6.2](https://vitejs.dev/) | Sub-second HMR and optimized production bundles |
-| **Styling & Design** | [Tailwind CSS](https://tailwindcss.com/) + [Syne & Poppins Fonts](https://fonts.google.com/) | Cyber-chic modern styling with dark mode support |
-| **Animations** | [Framer Motion 11.2](https://www.framer.com/motion/) | Smooth view transitions, stagger effects, and tactile micro-interactions |
-| **Core AI Engine** | [@google/genai 1.12](https://www.npmjs.com/package/@google/genai) | Official Google GenAI SDK for Gemini 2.5 Flash & Imagen 3 |
-| **Visual AI** | `imagen-3.0-generate-002` | Generates photorealistic high-resolution fashion editorial imagery |
-| **Multimodal Vision** | `gemini-2.5-flash` | Analyzes uploaded clothing photography into structured JSON schema |
-| **Web Grounding** | Google Search Tool integration | Live real-time trend pulse queries with citation metadata |
-| **Backend & Auth** | [Firebase 10.x / 13.x](https://firebase.google.com/) | Authentication, Firestore NoSQL DB, and Cloud Storage |
-
----
-
-## 📁 Project Structure
-
-```
-fashion-fusion/
-├── components/                  # Reusable UI components
-│   ├── Footer.tsx               # Application footer with branding
-│   ├── Header.tsx               # Navigation bar, user greeting & theme toggles
-│   ├── LoadingSpinner.tsx       # Animated custom spinner
-│   ├── MoodInput.tsx            # Interactive chip selector for moods & occasions
-│   ├── Navigation.tsx           # Mobile & desktop navigation elements
-│   ├── OutfitCard.tsx           # Curated outfit display with shoppable items & moodboard
-│   ├── Sidebar.tsx              # Primary collapsible navigation sidebar
-│   └── tabs/                    # Tabbed subviews for modular feature panels
-│       ├── ChatbotTab.tsx
-│       ├── StylistTab.tsx
-│       ├── TrendsTab.tsx
-│       └── WardrobeTab.tsx
-├── contexts/                    # Global React Context providers
-│   ├── FeatureStateContext.tsx  # Caches active generation results across tab navigation
-│   ├── ProfileContext.tsx       # User profile, Style DNA & wardrobe state
-│   └── ThemeContext.tsx         # Dark/Light mode theme state
-├── features/                    # Core application views & business logic
-│   ├── AIStylist.tsx            # Main outfit generation cockpit
-│   ├── AdminStats.tsx           # Platform analytics & admin controls
-│   ├── Auth.tsx                 # Login & Registration with Email & Google OAuth
-│   ├── Dashboard.tsx            # Personalized hub & quick actions
-│   ├── DigitalWardrobe.tsx      # Closet manager with vision upload
-│   ├── FashionLibrary.tsx       # Encyclopedia with grounded style deep dives
-│   ├── FusionBot.tsx            # Conversational streaming AI assistant
-│   ├── Profile.tsx              # User preferences, DNA badge & body profile
-│   ├── StyleQuiz.tsx            # Interactive 5-step Style DNA questionnaire
-│   └── TrendPulse.tsx           # Real-time search-grounded trend feed
-├── services/                    # External API & Database integration layers
-│   ├── dbService.ts             # Firestore operations, Auth helpers & Storage uploads
-│   └── geminiService.ts         # Gemini 2.5 Flash, Imagen 3, & Vision integrations
-├── types.ts                     # TypeScript interfaces and data models
-├── firebase.ts                  # Firebase app initialization & service exports
-├── vite.config.ts               # Vite configuration with env variable proxy
-├── tsconfig.json                # TypeScript compiler configuration
-├── package.json                 # Dependencies and build scripts
-└── .env.example                 # Environment configuration template
-```
-
----
-
-## ⚡ Quick Start
-
-### Prerequisites
-Make sure you have the following installed on your machine:
-* **Node.js**: v18.0.0 or later (v20+ recommended)
-* **npm** or **bun** / **yarn** / **pnpm**
-* A **Google Gemini API Key** from [Google AI Studio](https://aistudio.google.com/)
-
-### 1. Clone the Repository
-```bash
-git clone https://github.com/your-username/fashion-fusion.git
-cd fashion-fusion
-```
-
-### 2. Install Dependencies
 ```bash
 npm install
+npm run dev            # http://localhost:3000
 ```
 
-### 3. Configure Environment Variables
-Copy the sample environment file:
 ```bash
-cp .env.example .env.local
+npm test               # Vitest: colour rule, classifier maths, style engine, chat, storage (46 tests)
+npm run lint           # TypeScript check
+npm run build          # production build in dist/
 ```
 
-Open `.env.local` and insert your Gemini API Key:
-```env
-GEMINI_API_KEY=your_actual_gemini_api_key_here
-```
+Optional chat model (about 1 GB download, then offline):
 
-### 4. Run Development Server
 ```bash
-npm run dev
+npm run fetch-chat-model
 ```
 
-The application will start at `http://localhost:3000`.
+The models the app needs (about 47 MB) and the catalogue photos (2.6 MB) are in the repository, so nothing else is downloaded. Retraining needs Python 3.12 and about 2.5 GB of raw data; see [DATASET.md](DATASET.md).
 
-### 5. Build for Production
-To create an optimized production build:
-```bash
-npm run build
-npm run preview
-```
+## Results
 
----
+**Wardrobe photo reader**, held-out test sets, scored once. Details in [MODEL_CARD_WARDROBE.md](MODEL_CARD_WARDROBE.md).
 
-## ⚙️ Environment Variables
+| Test set | Photos | Category accuracy | Category macro-F1 | Garment type accuracy |
+|---|---|---|---|---|
+| Product photos (Myntra) | 1,941 | 0.980 | 0.945 | 0.893 |
+| Phone photos of real clothes | 672 | 0.960 | 0.913 | 0.925 |
 
-| Variable | Description | Required | Source |
-| :--- | :--- | :---: | :--- |
-| `GEMINI_API_KEY` | Google Gemini API Key for LLM and image generation | **Yes** | [Google AI Studio](https://aistudio.google.com/) |
-| `VITE_FIREBASE_API_KEY` | Firebase Web API Key *(Optional if using default config)* | Optional | Firebase Console |
-| `VITE_FIREBASE_PROJECT_ID` | Firebase Project Identifier | Optional | Firebase Console |
-| `VITE_FIREBASE_STORAGE_BUCKET`| Firebase Cloud Storage bucket domain | Optional | Firebase Console |
+Validation (used to choose settings): category macro-F1 0.936, type macro-F1 0.876. Below 0.55 confidence the item is filed as "Unknown"; 99.4 % of test photos get a category, and 97.7 % of those are right.
 
-> **Note**: Vite forwards `GEMINI_API_KEY` into `process.env.API_KEY` at compile time via `vite.config.ts`.
+**Colour reader** (rule): 38.9 % exact colour name and 50.4 % same colour family on 1,906 test photos. This is the weakest part. Dark navy, charcoal and brown are often read as black.
 
----
+**FusionBot note retrieval**: on 36 reworded style questions, the right note came first 88.9 % of the time and in the top 3 97.2 % of the time. 2 of the 36 were wrongly turned away as off-topic; all 10 off-topic questions were turned away. The questions were written by the same person as the notes, so treat this as a sanity check. Details in [MODEL_CARD_CHAT.md](MODEL_CARD_CHAT.md).
 
-## 🧠 AI Engines & Models
+**Speed** (headless Chrome, Apple Silicon Mac): first outfit about 3 s (loading the text model), then well under a second; wardrobe photo about 2 s for the first, 0.45 s after.
 
-Fashion Fusion leverages Google's frontier models via the unified `@google/genai` TypeScript SDK:
+## Rules (not models)
 
-```typescript
-import { GoogleGenAI } from "@google/genai";
+- **Colour pairing:** neutrals go with everything (score 1). Same colour family 0.8, neighbouring hues (within 60°) 0.75, complementary hues (150° to 210° apart) 0.65, anything else 0.2. Each bright colour family beyond two costs 0.3.
+- **Occasions:** each occasion allows certain catalogue usages and bans some types (no flip-flops or track pants at the office, sportswear only at the gym), and sets how often a dress or a layer is suggested.
+- **Body type:** a few common styling rules per body shape (for example, Pear: brighter tops, darker bottoms, skirts over leggings).
+- **One catalogue line per look:** outfits and starter looks never mix the men's and women's lines. With no gender set, one line is picked per look.
+- **Trends:** momentum = mean monthly readers of the last 3 months / the 9 months before; rank = momentum x log10(monthly readers).
 
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
-```
+## Data sources and licences
 
-### 1. Structured Outfit Curation (`gemini-2.5-flash`)
-Employs strict JSON Schema enforcement (`responseSchema`) to guarantee structured JSON output containing:
-- Complete look names & atmospheric description
-- Specific clothing items with titles, rationale, and localized retailer links
-- Comprehensive image generation prompt for Imagen 3
+- **Fashion Product Images (Small)** by Param Aggarwal, MIT, via the 384x512 re-export by benitomartin. Myntra product listings 2011 to 2017. Used for training and for the 289-item catalogue.
+- **Clothing dataset** by Alexey Grigorev, CC0 1.0. Used for training and the real-photo test set.
+- **Wikipedia** article extracts, CC BY-SA 4.0, credited on each style with a link.
+- **Wikimedia page views**, CC0.
+- **DINOv2-small** (Meta), Apache-2.0; ONNX export by onnx-community.
+- **all-MiniLM-L6-v2** (sentence-transformers), Apache-2.0; ONNX export by Xenova.
+- **Qwen2.5-0.5B-Instruct** (Alibaba), Apache-2.0; ONNX export by onnx-community. Not in the repository; downloaded by `npm run fetch-chat-model`.
 
-### 2. Studio Moodboard Generation (`imagen-3.0-generate-002`)
-- **Aspect Ratio**: 3:4 (Portrait fashion editorial)
-- **Output**: Base64 JPEG rendered directly inside the responsive UI
+Versions and checksums: [DATASET.md](DATASET.md) and [ml/data_manifest.json](ml/data_manifest.json).
 
-### 3. Clothing Vision Extraction (`gemini-2.5-flash` Multimodal)
-- Uploaded clothing photos are encoded as `inlineData` Base64 parts.
-- The model classifies items by category (*Tops, Bottoms, Outerwear, Footwear, etc.*) and detects dominant color palettes.
+## Limitations
 
-### 4. Real-time Search Grounding (`gemini-2.5-flash` + `googleSearch`)
-- Trend and Fashion Library queries utilize the search tool:
-  ```typescript
-  config: {
-    tools: [{ googleSearch: {} }],
-  }
-  ```
-- Extracts grounding metadata and displays authentic verified source links in the UI.
-
----
-
-## 🔒 Security & Privacy
-
-* **Strict Schema Validation**: Prompts are constrained with schema enforcement to prevent prompt injection and malformed responses.
-* **Protected User Storage**: Cloud Firestore and Firebase Storage are segmented by individual authenticated user IDs (`uid`).
-* **Environment Integrity**: Secrets are isolated via environment variables and excluded from version control via `.gitignore`.
-
----
-
-## 🤝 Contributing
-
-Contributions make the open-source community an inspiring place to learn, create, and build. Any contributions you make are **greatly appreciated**.
-
-1. **Fork the Project**
-2. **Create your Feature Branch** (`git checkout -b feature/AmazingFeature`)
-3. **Commit your Changes** (`git commit -m 'feat: Add some AmazingFeature'`)
-4. **Push to the Branch** (`git push origin feature/AmazingFeature`)
-5. **Open a Pull Request**
-
-### Code Style Guidelines
-- Use TypeScript with explicit types (avoid `any` where possible).
-- Utilize Tailwind utility classes for styling.
-- Keep components modular and single-responsibility.
-
----
-
-## 📄 License
-
-Distributed under the **MIT License**. See `LICENSE` for more information.
-
----
-
-## 💖 Acknowledgments
-
-* [Google AI Studio](https://aistudio.google.com/) for Gemini 2.5 Flash and Imagen 3
-* [Firebase](https://firebase.google.com/) for effortless Authentication & Firestore database
-* [Tailwind CSS](https://tailwindcss.com/) & [Framer Motion](https://www.framer.com/motion/) for modern design and animation tooling
-* [Google Fonts](https://fonts.google.com/) for Syne & Poppins typefaces
-
-<div align="center">
-  <sub>Crafted with passion for the intersection of artificial intelligence and personal style.</sub>
-</div>
+- **Narrower than a large cloud model.** The stylist can only suggest the 289 catalogue items or your own clothes, and only the occasions, moods and colours its rules know. FusionBot only knows its 53 notes, the styles and your profile; it cannot discuss a brand, a celebrity look or a current event. A large cloud model could do all of these, and write more varied text.
+- **No new pictures.** Outfit images are collages of real product photos, not a styled photo of a person wearing the look.
+- **Colour names are often wrong** on dark and very light items (see above), and the classifier knows 35 garment types.
+- **Dated catalogue.** Listings are from an Indian retailer, 2011 to 2017. "Buy Now" opens a Myntra search for the product name; the exact item may no longer be sold.
+- **Trends are about attention, not sales.** All 10 tracked style articles were read less this year than earlier, so the ranking shows which styles held attention best.
+- **Data stays on one device.** There is no sync between devices, and clearing the browser's site data deletes accounts and wardrobes.
