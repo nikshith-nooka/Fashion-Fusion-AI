@@ -6,7 +6,7 @@ Outputs: public/models/garment-heads.json   the two heads the app loads
 
 Two heads share the same 768 features:
   category  6 classes, trained on every photo (both datasets)
-  type      33 garment types, trained on photos that have a type (the clothing dataset's Pants/Shoes/Outwear don't)
+  type      35 garment types, trained on photos that have a type (the clothing dataset's Pants/Shoes/Outwear don't)
 Each is StandardScaler + multinomial logistic regression. The scaler is folded into the weights, so the app
 only computes W.x + b and a softmax (services/garments.ts). C is chosen on val by macro-F1; the test split is
 scored once, after that choice, and never used for anything else.
