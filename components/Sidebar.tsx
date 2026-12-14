@@ -2,12 +2,13 @@ import React from 'react';
 import { useTheme } from '../contexts/ThemeContext';
 import { useProfile } from '../contexts/ProfileContext';
 import type { View } from '../App';
-import { BookIcon, ChatIcon, HangerIcon, HomeIcon, LogoutIcon, MoonIcon, MoreIcon, ShieldIcon, SparkIcon, SunIcon, TrendIcon, UserIcon } from './Icons';
+import { BookIcon, BookmarkIcon, ChatIcon, HangerIcon, HomeIcon, LogoutIcon, MoonIcon, MoreIcon, ShieldIcon, SparkIcon, SunIcon, TrendIcon, UserIcon } from './Icons';
 
 export const NAV: { view: View; label: string; Icon: React.FC<{ className?: string }> }[] = [
   { view: 'dashboard', label: 'Home', Icon: HomeIcon },
   { view: 'stylist', label: 'Stylist', Icon: SparkIcon },
   { view: 'wardrobe', label: 'Wardrobe', Icon: HangerIcon },
+  { view: 'saved', label: 'Saved', Icon: BookmarkIcon },
   { view: 'bot', label: 'FusionBot', Icon: ChatIcon },
   { view: 'library', label: 'Style library', Icon: BookIcon },
   { view: 'trends', label: 'Trend Pulse', Icon: TrendIcon },
@@ -70,7 +71,7 @@ const TABS: { view: View; label: string; Icon: React.FC<{ className?: string }> 
   { view: 'bot', label: 'Chat', Icon: ChatIcon },
   { view: 'more', label: 'More', Icon: MoreIcon },
 ];
-const UNDER_MORE: View[] = ['more', 'library', 'trends', 'profile', 'quiz', 'admin'];
+const UNDER_MORE: View[] = ['more', 'saved', 'library', 'trends', 'profile', 'quiz', 'admin'];
 
 export const BottomTabs: React.FC<{ activeView: View; setActiveView: (view: View) => void }> = ({ activeView, setActiveView }) => (
   <nav aria-label="Main" className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-surface/95 backdrop-blur border-t border-line pb-[env(safe-area-inset-bottom)]">
