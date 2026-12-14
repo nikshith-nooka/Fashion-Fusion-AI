@@ -19,21 +19,21 @@ export const More: React.FC<{ isAdmin: boolean; onLogout: () => void }> = ({ isA
     { to: '/profile', label: 'Profile', hint: 'Your answers, sizes and preferences', Icon: UserIcon },
     ...(isAdmin ? [{ to: '/admin', label: 'Admin', hint: 'Accounts on this device', Icon: ShieldIcon }] : []),
   ];
-  const row = 'w-full flex items-center gap-4 px-4 py-3.5 text-left hover:bg-sunk transition-colors';
+  const row = 'w-full flex items-center gap-4 px-1 py-4 min-h-14 text-left can-hover:hover:bg-sunk transition-colors';
   return (
     <div>
       <PageHeader title="More" />
-      <ul className="rounded-card bg-surface border border-line divide-y divide-line overflow-hidden">
+      <ul className="border-y border-line divide-y divide-line">
         {links.map(({ to, label, hint, Icon }) => (
           <li key={to}>
             <button onClick={() => navigate(to)} className={row}>
-              <Icon className="w-5 h-5 text-accent" />
-              <span><span className="block font-semibold">{label}</span><span className="block text-sm text-ink-3">{hint}</span></span>
+              <Icon className="w-5 h-5 text-ink-2" />
+              <span><span className="block display text-xl">{label}</span><span className="block text-sm text-ink-3">{hint}</span></span>
             </button>
           </li>
         ))}
       </ul>
-      <ul className="mt-6 rounded-card bg-surface border border-line divide-y divide-line overflow-hidden">
+      <ul className="mt-6 border-y border-line divide-y divide-line">
         <li><button onClick={toggleTheme} className={row}>{theme === 'light' ? <MoonIcon className="w-5 h-5 text-ink-2" /> : <SunIcon className="w-5 h-5 text-ink-2" />}<span className="font-semibold">{theme === 'light' ? 'Dark mode' : 'Light mode'}</span></button></li>
         <li><button onClick={onLogout} className={row}><LogoutIcon className="w-5 h-5 text-ink-2" /><span className="font-semibold">Log out</span></button></li>
       </ul>
