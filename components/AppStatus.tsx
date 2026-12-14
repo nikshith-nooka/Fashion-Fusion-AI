@@ -1,4 +1,4 @@
-// The offline indicator and the "new version" prompt, in the atelier style: square ink tag above the tab bar on phones. A new version never reloads the page by itself: it waits for Refresh.
+// The offline indicator and the "new version" prompt, in the atelier style: square ink tag under the top bar on phones, clear of the chat box and tab bar. A new version never reloads the page by itself: it waits for Refresh.
 import React from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { useOnline } from '../contexts/usePwa';
@@ -16,7 +16,7 @@ export const AppStatus: React.FC = () => {
   return (
     <>
       {!online && (
-        <p role="status" className="fixed z-[55] left-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] lg:left-auto lg:bottom-6 lg:right-6 flex items-center gap-2 h-8 px-3.5 rounded-ctl bg-ink text-bg text-xs tracking-[0.04em] shadow-lift">
+        <p role="status" className="fixed z-[55] right-4 top-[calc(4.75rem+env(safe-area-inset-top))] lg:top-auto lg:bottom-6 lg:right-6 flex items-center gap-2 h-8 px-3.5 rounded-ctl bg-ink text-bg text-xs tracking-[0.04em] shadow-lift">
           <span className="w-1.5 h-1.5 rounded-full bg-selvedge" aria-hidden="true" />Offline<span className="sr-only">. Everything on this device still works.</span>
         </p>
       )}
