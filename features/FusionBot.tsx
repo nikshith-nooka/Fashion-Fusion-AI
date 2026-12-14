@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { startChat, sendMessageStream, type ChatSession } from '../services/chat';
 import { useProfile } from '../contexts/ProfileContext';
+import { useCloudAI } from '../services/cloudAI';
 import { ChatIcon, SendIcon } from '../components/Icons';
 import type { ChatMessage } from '../types';
 
@@ -13,6 +14,7 @@ export const FusionBot: React.FC = () => {
     const [messages, setMessages] = useState<ChatMessage[]>([]);
     const [input, setInput] = useState('');
     const [isLoading, setIsLoading] = useState(false);
+    const cloud = useCloudAI(isLoading);
     const listRef = useRef<HTMLDivElement | null>(null);
     const inputRef = useRef<HTMLTextAreaElement | null>(null);
 
@@ -70,7 +72,7 @@ export const FusionBot: React.FC = () => {
                 <span className="w-9 h-9 rounded-full bg-accent text-on-accent flex items-center justify-center"><ChatIcon className="w-5 h-5" /></span>
                 <div>
                     <h1 className="font-semibold leading-tight">FusionBot</h1>
-                    <p className="text-xs text-ink-3">Style answers from your profile and our style notes</p>
+                    <p className="text-xs text-ink-3">Style answers from your profile and our style notes · {cloud ? 'Cloud AI: connected' : 'Answering on this device'}</p>
                 </div>
             </div>
             <div ref={listRef} className="flex-1 overflow-y-auto px-4 sm:px-6 py-6 space-y-4" role="log" aria-live="polite" aria-label="Conversation">
