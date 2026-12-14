@@ -21,7 +21,11 @@ const hashes = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => `'sh
 writeFileSync('csp-hashes.conf', `set $csp_script_hashes "${hashes.join(' ')}";\n`);
 JS
 
-FROM nginxinc/nginx-unprivileged:1.28-alpine
+FROM nginxinc/nginx-unprivileged:1.31-alpine
+# Alpine fixes published after the base image was built (Trivy fails the build on fixable HIGH and CRITICAL findings).
+USER root
+RUN apk upgrade --no-cache
+USER 101
 # Templates in /etc/nginx/templates get ${API_UPSTREAM} and the other env values filled in at start (see deploy/nginx.conf.template).
 ENV API_UPSTREAM=http://api:4000 TRUSTED_PROXY=127.0.0.1 TRUSTED_PROXY6=::1
 COPY deploy/nginx.conf.template /etc/nginx/templates/default.conf.template
