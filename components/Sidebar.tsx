@@ -2,14 +2,16 @@ import React from 'react';
 import { useTheme } from '../contexts/ThemeContext';
 import { useProfile } from '../contexts/ProfileContext';
 import type { View } from '../App';
-import { BookIcon, BookmarkIcon, ChatIcon, CompassIcon, HangerIcon, HomeIcon, LogoutIcon, MoonIcon, MoreIcon, ShieldIcon, SparkIcon, SunIcon, TrendIcon, UserIcon } from './Icons';
+import { BagIcon, BookIcon, BookmarkIcon, ChatIcon, CompassIcon, HangerIcon, HeartIcon, HomeIcon, LogoutIcon, MoonIcon, MoreIcon, ShieldIcon, SparkIcon, SunIcon, TrendIcon, UserIcon } from './Icons';
 
 export const NAV: { view: View; label: string; Icon: React.FC<{ className?: string }> }[] = [
   { view: 'dashboard', label: 'Home', Icon: HomeIcon },
   { view: 'stylist', label: 'Stylist', Icon: SparkIcon },
   { view: 'discover', label: 'Discover', Icon: CompassIcon },
+  { view: 'shop', label: 'Shop', Icon: BagIcon },
   { view: 'wardrobe', label: 'Wardrobe', Icon: HangerIcon },
   { view: 'saved', label: 'Saved', Icon: BookmarkIcon },
+  { view: 'wishlist', label: 'Wishlist', Icon: HeartIcon },
   { view: 'bot', label: 'FusionBot', Icon: ChatIcon },
   { view: 'library', label: 'Style library', Icon: BookIcon },
   { view: 'trends', label: 'Trend Pulse', Icon: TrendIcon },
@@ -30,6 +32,7 @@ const itemClass = (active: boolean) =>
 export const Sidebar: React.FC<{ activeView: View; setActiveView: (view: View) => void; onLogout: () => void; isAdmin: boolean }> = ({ activeView, setActiveView, onLogout, isAdmin }) => {
   const { theme, toggleTheme } = useTheme();
   const { username, email } = useProfile();
+  const here = (view: View) => activeView === view || (view === 'shop' && activeView === 'product');
   return (
     <div className="hidden md:block w-60 shrink-0 border-r border-line bg-surface">
     <nav aria-label="Main" className="flex flex-col h-screen sticky top-0 px-3 py-6">
@@ -37,8 +40,8 @@ export const Sidebar: React.FC<{ activeView: View; setActiveView: (view: View) =
       <ul className="space-y-0.5">
         {NAV.map(({ view, label, Icon }) => (
           <li key={view}>
-            <button onClick={() => setActiveView(view)} aria-current={activeView === view ? 'page' : undefined} className={itemClass(activeView === view)}>
-              <Icon className={`w-5 h-5 ${activeView === view ? 'text-accent' : ''}`} />{label}
+            <button onClick={() => setActiveView(view)} aria-current={here(view) ? 'page' : undefined} className={itemClass(here(view))}>
+              <Icon className={`w-5 h-5 ${here(view) ? 'text-accent' : ''}`} />{label}
             </button>
           </li>
         ))}
@@ -72,7 +75,7 @@ const TABS: { view: View; label: string; Icon: React.FC<{ className?: string }> 
   { view: 'wardrobe', label: 'Wardrobe', Icon: HangerIcon },
   { view: 'more', label: 'More', Icon: MoreIcon },
 ];
-const UNDER_MORE: View[] = ['more', 'bot', 'saved', 'library', 'trends', 'profile', 'quiz', 'admin'];
+const UNDER_MORE: View[] = ['more', 'bot', 'saved', 'library', 'trends', 'profile', 'quiz', 'admin', 'shop', 'product', 'wishlist'];
 
 export const BottomTabs: React.FC<{ activeView: View; setActiveView: (view: View) => void }> = ({ activeView, setActiveView }) => (
   <nav aria-label="Main" className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-surface/95 backdrop-blur border-t border-line pb-[env(safe-area-inset-bottom)]">
