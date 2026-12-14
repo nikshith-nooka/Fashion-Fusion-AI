@@ -62,7 +62,7 @@ Every variable is listed with a comment in [`.env.example`](../.env.example) (pr
 | `deploy.yml` | after `Images` succeeds for a push to main | check: none; deploy: `contents: read` | Skipped (with a notice, not a failure) until the `FLY_API_TOKEN` secret exists; then `flyctl deploy` of the API and the web front with the images of that commit |
 | `dependabot.yml` | weekly | | npm (root and `server/`), GitHub Actions and Dockerfiles; minor and patch bumps grouped into one PR each |
 
-The Trivy results are printed in the job log rather than uploaded as SARIF to code scanning: that would need `security-events: write`, which is not available to PRs from forks anyway, and the failing job already blocks a vulnerable image. The API image drops npm and corepack from the runtime stage, which removed every finding (all of them were in npm's own bundled packages).
+The Trivy results are printed in the job log rather than uploaded as SARIF to code scanning: that would need `security-events: write`, which is not available to PRs from forks anyway, and the failing job already blocks a vulnerable image. Both runtime stages run `apk upgrade`, so Alpine fixes published after a base image was built are included. The API image also drops npm and corepack, which removed every finding it had (all were in npm's own bundled packages). The web image uses nginx mainline (1.31): the stable 1.30 image ships an nginx with CRITICAL fixes that are only in a newer package from nginx.org, and `apk upgrade` can't replace that package. Measured on 15 December 2026: no fixable HIGH or CRITICAL findings in either image. Image sizes (`docker image inspect`): web 97 MB (most of it the 47 MB of models and 14 MB of catalogue photos), API 89 MB.
 
 ## Fly.io
 
