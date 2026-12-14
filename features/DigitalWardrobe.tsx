@@ -1,96 +1,102 @@
-import React, { useState, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useState, useRef, useEffect } from 'react';
 import { useProfile } from '../contexts/ProfileContext';
 import { analyzeClothingImage } from '../services/garments';
 import { savePrediction, recordCorrection } from '../services/dbService';
-import { COLOURS } from '../services/colour';
+import { COLOURS, hexOf } from '../services/colour';
+import { useToast } from '../components/Toast';
+import { Button, Chip, EmptyState, ErrorNote, Field, PageHeader, fieldClass } from '../components/ui';
+import { CameraIcon, HangerIcon, PencilIcon, TrashIcon } from '../components/Icons';
 import type { WardrobeItem } from '../types';
 
 const CATEGORIES: WardrobeItem['category'][] = ['Tops', 'Bottoms', 'Dresses', 'Outerwear', 'Footwear', 'Accessory', 'Unknown'];
-const fieldClass = "w-full p-3 text-gray-900 dark:text-gray-100 bg-gray-200/50 dark:bg-black/20 border-2 border-gray-300 dark:border-white/10 rounded-lg focus:ring-2 focus:ring-fuchsia-500 focus:border-fuchsia-500 transition-all duration-300";
+const label = (c: WardrobeItem['category']) => (c === 'Unknown' ? 'Not sure' : c === 'Accessory' ? 'Accessories' : c);
 
-// Fix a name, category or colour. Fixes are kept so the wardrobe scanner can learn from them.
+// Fix a name, category or colour. Fixes are kept so the wardrobe reader can learn from them.
+// A native <dialog>: focus stays inside, Escape closes it.
 const EditItemDialog: React.FC<{ item: WardrobeItem; onSave: (patch: Pick<WardrobeItem, 'name' | 'category' | 'color'>) => void; onClose: () => void }> = ({ item, onSave, onClose }) => {
+    const ref = useRef<HTMLDialogElement>(null);
     const [name, setName] = useState(item.name);
     const [category, setCategory] = useState(item.category);
     const [color, setColor] = useState(item.color);
     const colours = COLOURS.some(c => c.name === item.color) ? COLOURS.map(c => c.name) : [item.color, ...COLOURS.map(c => c.name)];
+    useEffect(() => { ref.current?.showModal(); }, []);
     return (
-        <motion.div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
-            <motion.form
-                className="w-full max-w-md bg-white dark:bg-gray-900 border border-gray-300 dark:border-white/10 p-6 rounded-2xl shadow-2xl space-y-4"
-                initial={{ scale: 0.95 }} animate={{ scale: 1 }}
-                onClick={e => e.stopPropagation()}
-                onSubmit={e => { e.preventDefault(); if (name.trim()) onSave({ name: name.trim(), category, color }); }}
-            >
-                <h3 className="font-syne text-2xl font-bold tracking-tight">Edit item</h3>
-                <div>
-                    <label className="text-sm font-bold text-gray-500 dark:text-gray-400 block mb-2">Name</label>
-                    <input value={name} onChange={e => setName(e.target.value)} className={fieldClass} required />
-                </div>
-                <div className="grid grid-cols-2 gap-3">
+        <dialog ref={ref} onClose={onClose} onClick={e => { if (e.target === ref.current) onClose(); }}
+            className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-card bg-surface text-ink p-0 shadow-pop backdrop:bg-ink/40">
+            <form className="p-6 space-y-5" onSubmit={e => { e.preventDefault(); if (name.trim()) onSave({ name: name.trim(), category, color }); }}>
+                <div className="flex gap-4 items-center">
+                    <img src={item.imageUrl} alt="" className="w-16 h-16 rounded-ctl object-cover" />
                     <div>
-                        <label className="text-sm font-bold text-gray-500 dark:text-gray-400 block mb-2">Category</label>
-                        <select value={category} onChange={e => setCategory(e.target.value as WardrobeItem['category'])} className={fieldClass}>
-                            {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
-                        </select>
+                        <h2 className="text-lg font-semibold">Edit item</h2>
+                        <p className="text-sm text-ink-3">Fix anything we read wrong.</p>
                     </div>
-                    <div>
-                        <label className="text-sm font-bold text-gray-500 dark:text-gray-400 block mb-2">Colour</label>
-                        <select value={color} onChange={e => setColor(e.target.value)} className={fieldClass}>
+                </div>
+                <Field label="Name">{p => <input {...p} value={name} onChange={e => setName(e.target.value)} className={fieldClass} required />}</Field>
+                <div className="grid grid-cols-2 gap-3">
+                    <Field label="Category">{p => (
+                        <select {...p} value={category} onChange={e => setCategory(e.target.value as WardrobeItem['category'])} className={fieldClass}>
+                            {CATEGORIES.map(c => <option key={c} value={c}>{label(c)}</option>)}
+                        </select>
+                    )}</Field>
+                    <Field label="Colour">{p => (
+                        <select {...p} value={color} onChange={e => setColor(e.target.value)} className={fieldClass}>
                             {colours.map(c => <option key={c} value={c}>{c}</option>)}
                         </select>
-                    </div>
+                    )}</Field>
                 </div>
-                <div className="flex gap-3 pt-2">
-                    <button type="button" onClick={onClose} className="flex-1 py-3 bg-gray-200 text-gray-800 dark:bg-white/10 dark:text-white font-semibold rounded-lg hover:bg-gray-300 dark:hover:bg-white/20 transition-colors">Cancel</button>
-                    <button type="submit" className="flex-1 py-3 bg-gradient-to-r from-fuchsia-600 to-pink-600 text-white font-semibold rounded-lg shadow-lg hover:scale-105 transition-transform">Save</button>
+                <div className="flex gap-3 pt-1">
+                    <Button variant="secondary" className="flex-1" onClick={onClose}>Cancel</Button>
+                    <Button type="submit" className="flex-1" disabled={!name.trim()}>Save</Button>
                 </div>
-            </motion.form>
-        </motion.div>
+            </form>
+        </dialog>
     );
 };
 
-const WardrobeItemCard: React.FC<{ item: WardrobeItem, onRemove: (id: string) => void, onEdit: (item: WardrobeItem) => void }> = ({ item, onRemove, onEdit }) => {
-    return (
-        <motion.div
-            layout
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.8 }}
-            className="bg-white/60 dark:bg-black/20 backdrop-blur-xl border border-gray-300 dark:border-white/10 rounded-2xl overflow-hidden group relative"
-        >
-            <img src={item.imageUrl} alt={item.name} className="w-full h-56 object-cover" />
-            <div className="p-4">
-                <h4 className="font-bold truncate text-gray-900 dark:text-white">{item.name}</h4>
-                <p className="text-sm text-gray-500 dark:text-gray-400">{item.category}</p>
+const WardrobeItemCard: React.FC<{ item: WardrobeItem; onRemove: (item: WardrobeItem) => void; onEdit: (item: WardrobeItem) => void }> = ({ item, onRemove, onEdit }) => (
+    <li className="rounded-card bg-surface border border-line overflow-hidden flex flex-col">
+        <img src={item.imageUrl} alt={item.name} loading="lazy" decoding="async" className="w-full aspect-[4/5] object-cover bg-tile" />
+        <div className="p-3 flex-1 flex flex-col">
+            <p className="font-semibold text-sm leading-snug line-clamp-2">{item.name}</p>
+            <p className="text-xs text-ink-3 mt-1 flex items-center gap-1.5">
+                <span className="w-3 h-3 rounded-full border border-ink/15" style={{ backgroundColor: hexOf(item.color) }} />{item.color}, {label(item.category).toLowerCase()}
+            </p>
+            <div className="flex gap-1 mt-auto pt-3 -ml-1.5">
+                <button onClick={() => onEdit(item)} aria-label={`Edit ${item.name}`} className="w-9 h-9 rounded-ctl flex items-center justify-center text-ink-2 hover:text-ink hover:bg-sunk"><PencilIcon className="w-4 h-4" /></button>
+                <button onClick={() => onRemove(item)} aria-label={`Remove ${item.name}`} className="w-9 h-9 rounded-ctl flex items-center justify-center text-ink-2 hover:text-danger hover:bg-danger-soft"><TrashIcon className="w-4 h-4" /></button>
             </div>
-            <button onClick={() => onEdit(item)} aria-label={`Edit ${item.name}`} className="absolute top-2 left-2 w-8 h-8 bg-black/50 rounded-full text-white opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity flex items-center justify-center">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" className="w-4 h-4"><path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" /></svg>
-            </button>
-            <button onClick={() => onRemove(item.id)} aria-label={`Remove ${item.name}`} className="absolute top-2 right-2 w-8 h-8 bg-black/50 rounded-full text-white opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity flex items-center justify-center">&times;</button>
-        </motion.div>
-    );
-};
+        </div>
+    </li>
+);
 
 export const DigitalWardrobe: React.FC = () => {
     const { uid, wardrobe, addWardrobeItem, updateWardrobeItem, removeWardrobeItem } = useProfile();
+    const toast = useToast();
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [editing, setEditing] = useState<WardrobeItem | null>(null);
+    const [filter, setFilter] = useState<WardrobeItem['category'] | ''>('');
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const present = CATEGORIES.filter(c => wardrobe.some(i => i.category === c));
+    const shown = filter ? wardrobe.filter(i => i.category === filter) : wardrobe;
 
     const handleSaveEdit = async (patch: Pick<WardrobeItem, 'name' | 'category' | 'color'>) => {
         if (!editing) return;
         updateWardrobeItem(editing.id, patch);
         await recordCorrection(editing.id, patch);
         setEditing(null);
+        toast('Item updated');
     };
-    const fileInputRef = useRef<HTMLInputElement>(null);
+
+    const handleRemove = (item: WardrobeItem) => {
+        removeWardrobeItem(item.id);
+        toast(`Removed ${item.name}`);
+        if (filter && wardrobe.filter(i => i.category === filter).length <= 1) setFilter('');
+    };
 
     const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (!file) return;
-
         setIsLoading(true);
         setError(null);
         try {
@@ -98,56 +104,59 @@ export const DigitalWardrobe: React.FC = () => {
             const { type, features, ...itemData } = await analyzeClothingImage(file);
             const id = await addWardrobeItem(itemData, file);
             await savePrediction({ itemId: id, uid, features, predicted: { ...itemData, type } });
-        } catch (e: any) {
-            console.error(e);
-            setError("We couldn't read that photo. Try a clear picture of one item.");
+            setFilter('');
+            toast(`Added ${itemData.name}`);
+        } catch (err) {
+            console.error(err);
+            setError("We couldn't read that photo. Try a clear, well-lit picture of one item.");
         } finally {
             setIsLoading(false);
-            // Reset file input
-            if(fileInputRef.current) fileInputRef.current.value = "";
+            if (fileInputRef.current) fileInputRef.current.value = '';
         }
     };
-    
-    return (
-        <div className="w-full max-w-7xl mx-auto">
-            <div className="text-center">
-                <h2 className="text-4xl font-bold font-syne tracking-tighter mb-2">Digital Wardrobe</h2>
-                <p className="text-lg text-gray-500 dark:text-gray-400 mb-8">Scan your closet. Build your digital collection.</p>
-            </div>
-            
-            <div className="bg-white/60 dark:bg-black/20 backdrop-blur-xl border border-gray-300 dark:border-white/10 p-6 rounded-2xl shadow-lg flex items-center justify-between">
-                <p className="text-gray-600 dark:text-gray-300">You have {wardrobe.length} item(s) in your wardrobe.</p>
-                <input type="file" accept="image/*" ref={fileInputRef} onChange={handleFileChange} className="hidden" />
-                <button 
-                    onClick={() => fileInputRef.current?.click()}
-                    disabled={isLoading}
-                    className="px-6 py-2 bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-semibold rounded-lg shadow-lg hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed transition-transform"
-                >
-                    {isLoading ? "Analyzing..." : "Add Item"}
-                </button>
-            </div>
 
-            {error && <p className="text-red-600 dark:text-red-400 text-center mt-4">{error}</p>}
-            
-            <AnimatePresence>
-                {wardrobe.length > 0 ? (
-                    <motion.div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6 mt-8">
-                        {wardrobe.map(item => (
-                            <WardrobeItemCard key={item.id} item={item} onRemove={removeWardrobeItem} onEdit={setEditing} />
-                        ))}
-                    </motion.div>
-                ) : (
-                    <div className="text-center py-20">
-                         <div className="w-24 h-24 mx-auto text-gray-400 dark:text-gray-600">
-                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" /></svg>
+    const addButton = (
+        <Button onClick={() => fileInputRef.current?.click()} disabled={isLoading}>
+            <CameraIcon className="w-5 h-5" />{isLoading ? 'Reading photo…' : 'Add a piece'}
+        </Button>
+    );
+
+    return (
+        <div>
+            <PageHeader title="Wardrobe" intro="Add a photo of a piece and we sort it by type and colour. The Stylist can then build looks from what you own." actions={wardrobe.length > 0 ? addButton : undefined} />
+            <input type="file" accept="image/*" ref={fileInputRef} onChange={handleFileChange} className="sr-only" tabIndex={-1} aria-hidden="true" />
+
+            {error && <div className="mb-6"><ErrorNote>{error}</ErrorNote></div>}
+
+            {wardrobe.length === 0 && !isLoading ? (
+                <EmptyState icon={<HangerIcon />} title="Your wardrobe is empty" action={addButton}>
+                    Photograph one piece at a time on a plain background. We name it, sort it and pick out its colour. Photos stay on this device.
+                </EmptyState>
+            ) : (
+                <>
+                    {present.length > 1 && (
+                        <div className="flex flex-wrap gap-2 mb-6" role="group" aria-label="Show category">
+                            <Chip selected={!filter} onClick={() => setFilter('')}>All <span className="num text-xs opacity-70">{wardrobe.length}</span></Chip>
+                            {present.map(c => (
+                                <Chip key={c} selected={filter === c} onClick={() => setFilter(filter === c ? '' : c)}>
+                                    {label(c)} <span className="num text-xs opacity-70">{wardrobe.filter(i => i.category === c).length}</span>
+                                </Chip>
+                            ))}
                         </div>
-                        <p className="text-gray-500 mt-4">Your wardrobe is empty. Add your first item!</p>
-                    </div>
-                )}
-            </AnimatePresence>
-            <AnimatePresence>
-                {editing && <EditItemDialog item={editing} onSave={handleSaveEdit} onClose={() => setEditing(null)} />}
-            </AnimatePresence>
+                    )}
+                    <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+                        {isLoading && (
+                            <li className="rounded-card border border-line overflow-hidden" aria-hidden="true">
+                                <div className="skeleton aspect-[4/5]" />
+                                <div className="p-3 space-y-2"><div className="skeleton h-4 w-3/4 rounded" /><div className="skeleton h-3 w-1/2 rounded" /></div>
+                            </li>
+                        )}
+                        {shown.map(item => <WardrobeItemCard key={item.id} item={item} onRemove={handleRemove} onEdit={setEditing} />)}
+                    </ul>
+                    {isLoading && <p role="status" className="sr-only">Reading your photo</p>}
+                </>
+            )}
+            {editing && <EditItemDialog item={editing} onSave={handleSaveEdit} onClose={() => setEditing(null)} />}
         </div>
     );
 };
