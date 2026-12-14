@@ -1,0 +1,1366 @@
+{
+ "meta": {
+  "fetched": "2026-12-14",
+  "licence": "Descriptions: Wikipedia, CC BY-SA 4.0. Other fields: written for Fashion Fusion.",
+  "count": 37
+ },
+ "styles": [
+  {
+   "styleName": "Y2K",
+   "aliases": [
+    "y2k",
+    "2000s fashion",
+    "noughties"
+   ],
+   "archetype": "eclectic",
+   "keyElements": [
+    "Low-rise jeans",
+    "Baby tees and crop tops",
+    "Tinted sunglasses",
+    "Metallic and pastel colours",
+    "Mini skirts",
+    "Chunky sneakers"
+   ],
+   "types": [
+    "Top",
+    "Jeans",
+    "Skirt",
+    "Casual Shoes",
+    "Sunglasses"
+   ],
+   "colours": [
+    "Pink",
+    "Silver",
+    "Lavender",
+    "Blue",
+    "White"
+   ],
+   "trend": true,
+   "description": "Y2K is an internet aesthetic based around products, styles, and fashion of the late 1990s and early 2000s. These styles were preceded by the Memphis Design aesthetic of the mid-1980s to mid-1990s, and were succeeded by the Frutiger Aero aesthetic of the mid-2000s to early-2010s. The name Y2K is derived from an abbreviation coined by programmer David Eddy for the year 2000 and its potential computer errors. The Y2K aesthetic can include synthetic or metallic materials, inflatable furniture, and computer interfaces of the dotcom era.\n\nAs the Y2K term gained more mainstream usage in the 2020s, it began to be used more broadly to encompass 2000s fashion aesthetics, with the term Cybercore being occasionally used as a synonym for the original retrofuturistic aesthetic.",
+   "source": {
+    "title": "Y2K aesthetic",
+    "uri": "https://en.wikipedia.org/wiki/Y2K_aesthetic",
+    "revid": 1390160522
+   }
+  },
+  {
+   "styleName": "Cottagecore",
+   "aliases": [
+    "cottage core",
+    "cottage"
+   ],
+   "archetype": "bohemian",
+   "keyElements": [
+    "Flowy floral dresses",
+    "Puff sleeves",
+    "Natural fabrics like linen and cotton",
+    "Soft earthy and pastel colours",
+    "Straw bags and flats"
+   ],
+   "types": [
+    "Dress",
+    "Top",
+    "Skirt",
+    "Flats",
+    "Handbag"
+   ],
+   "colours": [
+    "Cream",
+    "Green",
+    "Peach",
+    "Beige",
+    "White"
+   ],
+   "trend": true,
+   "description": "Cottagecore is an internet aesthetic and subculture centred on rural way of life. The aesthetic centres on traditional and vernacular architecture, clothing, interior design and crafts. Cottagecore was first named on Tumblr in 2018 and is related to similar internet aesthetics including goblincore and dark academia. A subculture of Millennials and Generation Z, cottagecore developed as a response to economic pressures faced by young people; the aesthetic emphasises sustainability, agrarianism and slow living.\n\nIn British English, the term cottage typically denotes a small, cosy building. During English Feudalism, cottages housed cotters (peasant labourers), who served their manorial lord. The term now describes many kinds of small houses of rustic or traditional style. Cottages are often associated with cottage gardens, which prioritise informal design and a mixture of ornamental and edible plants. Cottages are associated with non-urban landscapes, though the aesthetics of cottages and cottage gardens may be evoked in rural houses or in more urban environments.",
+   "source": {
+    "title": "Cottagecore",
+    "uri": "https://en.wikipedia.org/wiki/Cottagecore",
+    "revid": 1386331187
+   }
+  },
+  {
+   "styleName": "Gorpcore",
+   "aliases": [
+    "gorp core",
+    "outdoor fashion",
+    "hiking style",
+    "outdoor gear as streetwear",
+    "hiking clothes in the city",
+    "trail wear"
+   ],
+   "archetype": "streetwear",
+   "keyElements": [
+    "Technical shell and puffer jackets",
+    "Fleece layers",
+    "Trail and hiking shoes",
+    "Cargo and track pants",
+    "Backpacks and caps"
+   ],
+   "types": [
+    "Jacket",
+    "T-Shirt",
+    "Track Pants",
+    "Sports Shoes",
+    "Backpack"
+   ],
+   "colours": [
+    "Olive",
+    "Black",
+    "Grey",
+    "Orange",
+    "Khaki"
+   ],
+   "trend": true,
+   "description": "Gorpcore is a fashion trend in which outerwear typically designed for outdoor recreation is worn as streetwear. It has been described as \"wearing functional outdoor wear in an urban, trendy style\". This includes technical garments such as puffer jackets, hiking boots and fleeces, and brands such as The North Face, Patagonia and Arc'teryx. While the trend has a practical basis, it has also been embraced for its stylish appeal, with celebrities incorporating outdoor gear into everyday outfits. Coined in 2017, gorpcore emerged as a popular trend in the 2020s; some analysts suggest that the COVID-19 pandemic in part influenced this.",
+   "source": {
+    "title": "Gorpcore",
+    "uri": "https://en.wikipedia.org/wiki/Gorpcore",
+    "revid": 1387917922
+   }
+  },
+  {
+   "styleName": "Grandmillennial",
+   "aliases": [
+    "grand millennial",
+    "granny chic"
+   ],
+   "archetype": "vintage",
+   "keyElements": [
+    "Cardigans and knit vests",
+    "Pleated skirts",
+    "Florals and chintz prints",
+    "Pearls and brooches",
+    "Loafers and Mary Janes"
+   ],
+   "types": [
+    "Sweater",
+    "Skirt",
+    "Shirt",
+    "Flats",
+    "Necklace"
+   ],
+   "colours": [
+    "Cream",
+    "Pink",
+    "Green",
+    "Navy Blue",
+    "Beige"
+   ],
+   "trend": true,
+   "description": "Grandmillennial style is a playful take on what a well-dressed grandmother might wear, adopted by people in their twenties and thirties. It started as an interior-design term around 2019 and moved into fashion through social media.\n\nThink cardigans and knit vests, pleated or midi skirts, floral and chintz prints, pearls, and loafers or Mary Janes. The appeal is comfort and charm: pieces that feel cosy and a little old-fashioned, worn with a modern fit.",
+   "source": null
+  },
+  {
+   "styleName": "Normcore",
+   "aliases": [
+    "norm core"
+   ],
+   "archetype": "minimalist",
+   "keyElements": [
+    "Plain tees and sweatshirts",
+    "Straight-leg jeans",
+    "Simple sneakers",
+    "Unbranded basics",
+    "Comfort over statement"
+   ],
+   "types": [
+    "T-Shirt",
+    "Sweatshirt",
+    "Jeans",
+    "Casual Shoes",
+    "Watch"
+   ],
+   "colours": [
+    "Grey",
+    "Blue",
+    "White",
+    "Navy Blue",
+    "Black"
+   ],
+   "trend": true,
+   "description": "Normcore is a  unisex fashion trend characterized by unpretentious, average-looking clothing. Normcore fashion includes jeans, T-shirts, sweats, button-downs, and sneakers.",
+   "source": {
+    "title": "Normcore",
+    "uri": "https://en.wikipedia.org/wiki/Normcore",
+    "revid": 1388366540
+   }
+  },
+  {
+   "styleName": "Athleisure",
+   "aliases": [
+    "sporty",
+    "athletic wear",
+    "gym to street"
+   ],
+   "archetype": "streetwear",
+   "keyElements": [
+    "Leggings and joggers",
+    "Sweatshirts and hoodies",
+    "Performance sneakers",
+    "Technical fabrics",
+    "Caps and backpacks"
+   ],
+   "types": [
+    "Sweatshirt",
+    "Track Pants",
+    "Leggings",
+    "Sports Shoes",
+    "Cap"
+   ],
+   "colours": [
+    "Black",
+    "Grey",
+    "White",
+    "Navy Blue",
+    "Pink"
+   ],
+   "trend": true,
+   "description": "Athleisure is a hybrid style of athletic clothing typically worn as everyday wear. The word is a portmanteau combining the words \"athletic\" and \"leisure\". Athleisure outfits can include tracksuits, sports jackets, hoodies, yoga pants, tights, sneakers, flats, Birkenstocks, uggs, leggings and shorts that look like athletic wear or pair well with it. Characterized as \"fashionable, dressed-up sweats and exercise clothing\", athleisure grew during the mid-2010s, from the popularity of yoga pants that emerged throughout the mid to late 2000s. The athleisure trend entails casual clothing options that give women the option to incorporate athletic clothing as part of their everyday attire, irrespective of their actual engagement in physical activities.\n\nAthleisure is a contemporary fashion industry movement, enabled by scientific development and growth of advanced and cutting-edge textile materials and technical fabrics and fibers which allow modern activewear to be more durable, breathable, lightweight, stretchy, versatile, comfortable, and fashionable. Since the mid-2010s, it is also recognized as a retail clothing category.",
+   "source": {
+    "title": "Athleisure",
+    "uri": "https://en.wikipedia.org/wiki/Athleisure",
+    "revid": 1386504556
+   }
+  },
+  {
+   "styleName": "Boho-Chic",
+   "aliases": [
+    "boho",
+    "bohemian",
+    "bohemian chic",
+    "boho chic"
+   ],
+   "archetype": "bohemian",
+   "keyElements": [
+    "Flowing maxi skirts and dresses",
+    "Peasant blouses",
+    "Earthy tones and prints",
+    "Layered jewellery",
+    "Sandals and fringed bags"
+   ],
+   "types": [
+    "Dress",
+    "Top",
+    "Skirt",
+    "Sandals",
+    "Earrings"
+   ],
+   "colours": [
+    "Brown",
+    "Mustard",
+    "Rust",
+    "Cream",
+    "Olive"
+   ],
+   "trend": false,
+   "description": "Boho-chic is a style of fashion drawing on various bohemian and hippie influences, which, at its height in late 2005 was associated particularly with actress Sienna Miller, model Kate Moss in the United Kingdom and actress/businesswoman Mary-Kate Olsen in the United States. It has been seen since the early 1990s and, although appearing to wane from time to time, has repeatedly re-surfaced in varying guises. Many elements of boho-chic became popular in the late 1960s and some date back much further, being associated, for example, with pre-Raphaelite women of the mid-to-late 19th century.\n\nLuxe grunge (also known as luxe bohemian) may be a synonym; a chicer updated grunge-boho collection with an unkempt approach to wardrobe. First motivated by Seattle's groundbreaking rock scene in the 1990s – the modern update contains all the mainstays of yesterday's grunge (flannel, plaid, layers and leg warmers) alongside today's sophisticated pieces, including capes, shawls and jackets. Grunge elements featured strongly in fashion collections in Autumn 2006, including styles referred to \"cocktail grunge\" and \"modern goth\". Lisa Armstrong, fashion editor of the London Times, referred to Patrick Lichfield's iconic 1969 photograph of Talitha Getty on a Marrakesh roof-top as \"typif[ying] the luxe bohemian look\"",
+   "source": {
+    "title": "Boho-chic",
+    "uri": "https://en.wikipedia.org/wiki/Boho-chic",
+    "revid": 1391087728
+   }
+  },
+  {
+   "styleName": "Preppy",
+   "aliases": [
+    "prep",
+    "ivy league",
+    "ivy style"
+   ],
+   "archetype": "classic",
+   "keyElements": [
+    "Oxford shirts and polos",
+    "Chinos",
+    "Knit sweaters over shirts",
+    "Blazers",
+    "Loafers and boat shoes"
+   ],
+   "types": [
+    "Shirt",
+    "Sweater",
+    "Trousers",
+    "Blazer",
+    "Formal Shoes"
+   ],
+   "colours": [
+    "Navy Blue",
+    "White",
+    "Beige",
+    "Green",
+    "Red"
+   ],
+   "trend": false,
+   "description": "Preppy (also spelled as preppie, or prep) is an American subculture associated with the alumni of college-preparatory schools in the Northeastern United States. The term, which is an abbreviation of \"preparatory\", is used to denote a person seen as characteristic of a student or alumnus of these schools. Characteristics of preppy individuals include a particular subcultural speech, vocabulary, dress, overall behavior, mannerisms and etiquette reflective of an upper class and old money upbringing.",
+   "source": {
+    "title": "Preppy",
+    "uri": "https://en.wikipedia.org/wiki/Preppy",
+    "revid": 1388840363
+   }
+  },
+  {
+   "styleName": "Streetwear",
+   "aliases": [
+    "street style",
+    "street wear",
+    "hypebeast",
+    "urban"
+   ],
+   "archetype": "streetwear",
+   "keyElements": [
+    "Graphic tees and hoodies",
+    "Relaxed jeans or track pants",
+    "Statement sneakers",
+    "Caps and beanies",
+    "Logos and limited drops"
+   ],
+   "types": [
+    "Sweatshirt",
+    "T-Shirt",
+    "Jeans",
+    "Casual Shoes",
+    "Cap"
+   ],
+   "colours": [
+    "Black",
+    "White",
+    "Red",
+    "Grey",
+    "Olive"
+   ],
+   "trend": false,
+   "description": "Streetwear is a style of casual clothing that gained global popularity in the 1990s. Emerging from African-American culture in New York, it evolved to incorporate elements of sportswear, punk, Californian surf culture, skateboarding, 1980s nostalgia, and Japanese street fashion. Streetwear is seen as an aspect of African American culture and fashion, and is associated with African American musical traditions, particularly RnB and hip-hop.\n\nStreetwear is commonly linked to exclusivity, as many brands limit production through artificial scarcity to drive demand. This has led to practices such as limited edition releases and resale markets. In the 21st century, streetwear intersected with haute couture, as luxury fashion houses adopted streetwear influences, while streetwear brands incorporated aspects of high fashion including runway presentation, designer collaborations, and premium branding.",
+   "source": {
+    "title": "Streetwear",
+    "uri": "https://en.wikipedia.org/wiki/Streetwear",
+    "revid": 1390278082
+   }
+  },
+  {
+   "styleName": "Grunge",
+   "aliases": [
+    "grunge",
+    "90s grunge"
+   ],
+   "archetype": "vintage",
+   "keyElements": [
+    "Flannel shirts",
+    "Ripped jeans",
+    "Band tees",
+    "Combat boots",
+    "Layered, worn-in pieces"
+   ],
+   "types": [
+    "Shirt",
+    "T-Shirt",
+    "Jeans",
+    "Casual Shoes",
+    "Belt"
+   ],
+   "colours": [
+    "Black",
+    "Maroon",
+    "Grey",
+    "Olive",
+    "Brown"
+   ],
+   "trend": false,
+   "description": "Grunge fashion refers to the clothing, accessories and hairstyles of the grunge music genre. This subculture emerged in mid-1980s Seattle, and had reached wide popularity by the mid 1990s. Grunge fashion is characterized by durable or hardy thrift store clothing, often worn in a loose, androgynous manner to de-emphasize the silhouette. The style was popularized by music bands Alice in Chains, Nirvana, Soundgarden and Pearl Jam.",
+   "source": {
+    "title": "Grunge (fashion)",
+    "uri": "https://en.wikipedia.org/wiki/Grunge_(fashion)",
+    "revid": 1385444822
+   }
+  },
+  {
+   "styleName": "Punk",
+   "aliases": [
+    "punk",
+    "punk rock style"
+   ],
+   "archetype": "eclectic",
+   "keyElements": [
+    "Leather jackets",
+    "Tartan and plaid",
+    "Studs and safety pins",
+    "Ripped tees",
+    "Heavy boots"
+   ],
+   "types": [
+    "Jacket",
+    "T-Shirt",
+    "Jeans",
+    "Casual Shoes",
+    "Belt"
+   ],
+   "colours": [
+    "Black",
+    "Red",
+    "Grey",
+    "White",
+    "Silver"
+   ],
+   "trend": false,
+   "description": "Punk fashion is the clothing, hairstyles, cosmetics, jewellery, and body modifications of the punk counterculture. Punk fashion varies widely, ranging from Vivienne Westwood designs to styles modeled on bands like the Exploited to the dressed-down look of North American hardcore. The distinct social dress of other subcultures and art movements, including glam rock, skinheads, greasers, and mods have influenced punk fashion. Punk fashion has likewise influenced the styles of these groups, as well as those of popular culture. Many punks use clothing as a way of making a statement.\n\nThe early, pre-fame work of designer Vivienne Westwood helped pioneer the look of early British punk with her scene-establishing clothing shops Sex and Seditionaries in the mid-1970s, co-run with Malcolm McLaren who managed the Sex Pistols. Westwood was asked by then-partner McLaren to outfit the Sex Pistols, and Westwood's designs found a canvas on Johnny Rotten and Sid Vicious. Her early work with Sex and the Sex Pistols helped to establish her as one of the most influential British designers of the 20th century.\n\nPunk fashion has long been commercialized, with fashion designers like Zandra Rhodes, Thierry Mugler, Jean Paul Gaultier, Stephen Sprouse, and Anna Sui using punk elements in their production and the first punk-influenced fashion spreads appearing in mainstream fashion magazines as early as 1976.",
+   "source": {
+    "title": "Punk fashion",
+    "uri": "https://en.wikipedia.org/wiki/Punk_fashion",
+    "revid": 1384846053
+   }
+  },
+  {
+   "styleName": "Goth",
+   "aliases": [
+    "goth",
+    "gothic fashion",
+    "gothic"
+   ],
+   "archetype": "glam",
+   "keyElements": [
+    "All-black outfits",
+    "Lace and velvet",
+    "Silver jewellery",
+    "Platform boots",
+    "Dramatic makeup"
+   ],
+   "types": [
+    "Dress",
+    "Top",
+    "Skirt",
+    "Heels",
+    "Necklace"
+   ],
+   "colours": [
+    "Black",
+    "Burgundy",
+    "Purple",
+    "Silver",
+    "Maroon"
+   ],
+   "trend": false,
+   "description": "Goth is a music-based subculture that emerged from nightclubs such as the F Club and Batcave in the United Kingdom during the early 1980s, as well as gothic rock, a genre that evolved from British post-punk. The goth subculture is mainly centered around fashion, music festivals, clubs, and organized meetings.\n\nStyles of dress within the subculture draw on glam rock, punk, new wave, new romantics and from the fashion of earlier periods such as the Victorian, Edwardian, and Belle Époque eras. The style most often includes dark (usually solid black) attire, dark makeup, and black hair. The subculture also drew inspiration from literary and cinematic gothic traditions, including German Expressionism and classic horror films (from Universal Monsters to Hammer horror), with a flair for theatricality and camp.\n\nIn the 1990s and 2000s, the goth subculture entered mainstream awareness, with its visual style and fashion influencing various aesthetic variants such as cybergoth and mall goth, while facing public moral panic, with media often linking it to deviance and self-harm. The subculture further developed on early social networking sites such as MySpace and Pure Volume. During the 2010s and 2020s, goth fashion internet aesthetics such as Health Goth and Whimsigoth emerged.",
+   "source": {
+    "title": "Goth subculture",
+    "uri": "https://en.wikipedia.org/wiki/Goth_subculture",
+    "revid": 1390229433
+   }
+  },
+  {
+   "styleName": "Hipster",
+   "aliases": [
+    "hipster",
+    "indie style"
+   ],
+   "archetype": "eclectic",
+   "keyElements": [
+    "Thrifted and vintage finds",
+    "Slim jeans",
+    "Plaid shirts",
+    "Thick-rimmed glasses",
+    "Canvas sneakers"
+   ],
+   "types": [
+    "Shirt",
+    "Jeans",
+    "Sweater",
+    "Casual Shoes",
+    "Backpack"
+   ],
+   "colours": [
+    "Mustard",
+    "Brown",
+    "Olive",
+    "Navy Blue",
+    "Maroon"
+   ],
+   "trend": false,
+   "description": "The 21st-century hipster is a subculture (sometimes called hipsterism) typically associated with urban millennials. The subculture is characterized by alternative fashion, lifestyle, and music. Hipster values are defined by claims to authenticity and uniqueness, but tend to lack authenticity and conform to a collective style. The subculture embodies a particular ethic of consumption that seeks to commodify the idea of rebellion or counterculture. Members of the subculture typically do not self-identify as hipsters, and the word hipster is often used as a pejorative for someone who is pretentious or overly concerned with appearing trendy.\n\nThe subculture is often associated with indie and alternative music. In the United States and Canada, it is mostly associated with perceived upper-middle-class white  young adults who gentrify urban areas.\n\nThe term hipster in its present usage first appeared in the 1990s and became widely used in the late 2000s and early 2010s, being derived from the earlier hipster movements of the 1940s. Hipster culture became a \"global phenomenon\" in the early-mid 2010s, before largely fading from the mainstream around 2016–2018. In the 2020s, the hipster aesthetic has experienced a revival among Gen Z as a piece of nostalgia for late-2000s and early-2010s fashion styles.",
+   "source": {
+    "title": "Hipster (contemporary subculture)",
+    "uri": "https://en.wikipedia.org/wiki/Hipster_(contemporary_subculture)",
+    "revid": 1391397187
+   }
+  },
+  {
+   "styleName": "Dark Academia",
+   "aliases": [
+    "dark academia",
+    "academia"
+   ],
+   "archetype": "vintage",
+   "keyElements": [
+    "Tweed blazers",
+    "Turtlenecks and knits",
+    "Pleated trousers and skirts",
+    "Oxfords and loafers",
+    "Deep browns and greens"
+   ],
+   "types": [
+    "Blazer",
+    "Sweater",
+    "Trousers",
+    "Formal Shoes",
+    "Watch"
+   ],
+   "colours": [
+    "Brown",
+    "Coffee Brown",
+    "Olive",
+    "Maroon",
+    "Cream"
+   ],
+   "trend": true,
+   "description": "Dark academia is a literary internet aesthetic and subculture concerned with higher education, the arts, and literature, or an idealised version thereof. The aesthetic centres on traditional educational clothing, interior design, activities such as writing and poetry, ancient art, and classic literature, as well as classical Greek and Collegiate Gothic architecture. The trend emerged on social media site Tumblr in the mid-2010s, before being popularised by adolescents and young adults in the late 2010s and early 2020s, particularly during the COVID-19 pandemic.",
+   "source": {
+    "title": "Dark academia",
+    "uri": "https://en.wikipedia.org/wiki/Dark_academia",
+    "revid": 1390071810
+   }
+  },
+  {
+   "styleName": "Old Money",
+   "aliases": [
+    "old money",
+    "quiet luxury",
+    "stealth wealth"
+   ],
+   "archetype": "classic",
+   "keyElements": [
+    "Cashmere knits",
+    "Tailored trousers",
+    "Polo and oxford shirts",
+    "No visible logos",
+    "Loafers and simple watches"
+   ],
+   "types": [
+    "Sweater",
+    "Shirt",
+    "Trousers",
+    "Formal Shoes",
+    "Watch"
+   ],
+   "colours": [
+    "Beige",
+    "Cream",
+    "Navy Blue",
+    "White",
+    "Brown"
+   ],
+   "trend": true,
+   "description": "Quiet luxury is an aesthetic of dress and consumption characterized by understated elegance, high-quality materials and timeless styling, with no visible logos or other open markers of wealth. It is sometimes equated with \"stealth wealth\", \"old money style\", or \"silent luxury\", though usage may differ. Stealth wealth implies hiding money, whereas quiet luxury signals it discreetly. Quiet luxury style has been traced to the emergence of capitalist classes of Europe and America in the late 18th and early 19th centuries, who set themselves apart from courtly display through sober clothing, architecture and interiors. Streamlined, practical designs by Donna Karan and Miuccia Prada gave it a further form in the 1990s. The term became widespread in the 2020s, when conspicuous consumption lost acceptability in some affluent circles, while social media and television series like Succession brought the look to a wider audience.",
+   "source": {
+    "title": "Quiet luxury",
+    "uri": "https://en.wikipedia.org/wiki/Quiet_luxury",
+    "revid": 1390699591
+   }
+  },
+  {
+   "styleName": "Coquette",
+   "aliases": [
+    "coquette",
+    "coquette aesthetic",
+    "bows"
+   ],
+   "archetype": "glam",
+   "keyElements": [
+    "Bows and ribbons",
+    "Lace and ruffles",
+    "Soft pinks and whites",
+    "Mary Janes and ballet flats",
+    "Pearls"
+   ],
+   "types": [
+    "Top",
+    "Skirt",
+    "Dress",
+    "Flats",
+    "Necklace"
+   ],
+   "colours": [
+    "Pink",
+    "White",
+    "Cream",
+    "Red",
+    "Peach"
+   ],
+   "trend": true,
+   "description": "Coquette aesthetic is a 2020s Gen Z fashion trend that is characterized by a mix of sweet, romantic, and sometimes playful elements that focus on femininity through the use of clothes with lace, flounces, pastel colors, and bows. It often draws inspiration from historical periods, such as the Victorian era and the 1950s–'60s, with a modern twist.",
+   "source": {
+    "title": "Coquette aesthetic",
+    "uri": "https://en.wikipedia.org/wiki/Coquette_aesthetic",
+    "revid": 1385050337
+   }
+  },
+  {
+   "styleName": "Balletcore",
+   "aliases": [
+    "ballet core",
+    "ballet"
+   ],
+   "archetype": "minimalist",
+   "keyElements": [
+    "Ballet flats",
+    "Wrap tops and bodysuits",
+    "Tulle and soft skirts",
+    "Leg warmers",
+    "Blush and neutral tones"
+   ],
+   "types": [
+    "Top",
+    "Skirt",
+    "Leggings",
+    "Flats",
+    "Scarf"
+   ],
+   "colours": [
+    "Pink",
+    "Peach",
+    "White",
+    "Black",
+    "Beige"
+   ],
+   "trend": true,
+   "description": "Throughout its history, the costume of ballet has influenced and been influenced by fashion. Ballet-specific clothing used in productions and during practice, such as ballet flats, ballerina skirts, legwarmers, and leotards have been elements of fashion trends. Ballet costume itself has adapted aesthetically over the years, incorporating contemporary fashion trends while also updating fabrics and materials to allow for greater freedom of movement for the dancers. The classic ballerina costume with a tutu and pointe shoes debuted in the 1830s. Ballet costume is marked by the innovation in lightweight materials such as tulle, chiffon, and organza.\n\nIn the early 20th century, productions by the Russian ballet company Ballets Russes had a large influence on fashion design in Paris. Designers incorporated ballet-inspired themes in their creations. Designers that have been influenced by ballet include Christian Dior, Elsa Schiaparelli, Paul Poiret, Coco Chanel, Jacques Fath, Jeanne Lanvin, Madeleine Vionnet, Molly Goddard, and Simone Rocha.",
+   "source": {
+    "title": "Ballet and fashion",
+    "uri": "https://en.wikipedia.org/wiki/Ballet_and_fashion",
+    "revid": 1386782753
+   }
+  },
+  {
+   "styleName": "Barbiecore",
+   "aliases": [
+    "barbie core",
+    "barbie",
+    "hot pink"
+   ],
+   "archetype": "glam",
+   "keyElements": [
+    "Head-to-toe hot pink",
+    "Mini dresses",
+    "Platform heels",
+    "Playful accessories",
+    "Retro 60s shapes"
+   ],
+   "types": [
+    "Dress",
+    "Top",
+    "Skirt",
+    "Heels",
+    "Handbag"
+   ],
+   "colours": [
+    "Pink",
+    "Magenta",
+    "White",
+    "Silver",
+    "Lavender"
+   ],
+   "trend": true,
+   "description": "Barbiecore is a fashion trend built around the look of the Barbie doll: hot pink worn head to toe, playful mini dresses, platform heels and bright accessories. It grew from runway collections in 2022 and peaked around the release of the Barbie film in July 2023.\n\nThe style leans on 1960s shapes and saturated colour, and is less about one exact outfit than about confident, cheerful, unapologetically pink dressing.",
+   "source": null
+  },
+  {
+   "styleName": "Kawaii",
+   "aliases": [
+    "kawaii",
+    "cute style"
+   ],
+   "archetype": "eclectic",
+   "keyElements": [
+    "Pastel colours",
+    "Cartoon prints",
+    "Oversized cardigans",
+    "Hair clips and bows",
+    "Platform shoes"
+   ],
+   "types": [
+    "Top",
+    "Skirt",
+    "Sweater",
+    "Casual Shoes",
+    "Backpack"
+   ],
+   "colours": [
+    "Pink",
+    "Lavender",
+    "Yellow",
+    "White",
+    "Sea Green"
+   ],
+   "trend": false,
+   "description": "Kawaii (Japanese: かわいい or 可愛い, [kawaiꜜi]; 'cute' or 'pretty') is a Japanese cultural phenomenon which emphasizes cuteness, childlike innocence, charm, and simplicity. Kawaii culture began to flourish in the 1970s, driven by youth culture and the rise of cute characters in manga and anime (comics and animation) and merchandise, exemplified by the creation of Hello Kitty by Sanrio in 1974. The kawaii aesthetic is characterized by soft or pastel (usually pink, blue, and white) colors, rounded shapes, and features which evoke vulnerability, such as big eyes and small mouths, and has become a prominent aspect of Japanese popular culture, influencing entertainment (including toys and idols), fashion (such as Lolita fashion), advertising, and product design.",
+   "source": {
+    "title": "Kawaii",
+    "uri": "https://en.wikipedia.org/wiki/Kawaii",
+    "revid": 1390964668
+   }
+  },
+  {
+   "styleName": "Harajuku",
+   "aliases": [
+    "harajuku",
+    "japanese street fashion"
+   ],
+   "archetype": "eclectic",
+   "keyElements": [
+    "Bold layering",
+    "Mixed prints and colours",
+    "Statement accessories",
+    "Platform shoes",
+    "Personal, rule-free styling"
+   ],
+   "types": [
+    "T-Shirt",
+    "Skirt",
+    "Jacket",
+    "Casual Shoes",
+    "Backpack"
+   ],
+   "colours": [
+    "Multi",
+    "Pink",
+    "Yellow",
+    "Black",
+    "Blue"
+   ],
+   "trend": false,
+   "description": "Harajuku (原宿; [haɾa(d)ʑɯkɯ] ) is a district in Shibuya, Tokyo. Harajuku is the common name given to a geographic area spreading from Harajuku Station to Omotesando, corresponding on official maps of Shibuya ward as Jingūmae 1 chōme to 4 chōme. In popular reference, Harajuku also encompasses many smaller backstreets such as Takeshita Street and Cat Street spreading from Sendagaya in the north to Shibuya in the south.\n\nHarajuku is known internationally as a center of Japanese youth culture and fashion. Shopping and dining options include many small, youth-oriented, independent boutiques and cafés, but the neighborhood also attracts many larger international chain stores with high-end luxury merchandisers extensively represented along Omotesando.\n\nHarajuku Station on the East Japan Railway (JR East) Yamanote Line and Meiji-jingumae 'Harajuku' Station served by the Tokyo Metro Chiyoda Line and Tokyo Metro Fukutoshin Line also act as gateways to local attractions such as the Meiji Shrine, Yoyogi Park and Yoyogi National Gymnasium, making Harajuku and its environs one of the most popular destinations in Tokyo for both domestic and international tourists.",
+   "source": {
+    "title": "Harajuku",
+    "uri": "https://en.wikipedia.org/wiki/Harajuku",
+    "revid": 1384299835
+   }
+  },
+  {
+   "styleName": "Indo-Western",
+   "aliases": [
+    "indo western",
+    "fusion wear",
+    "indo-western",
+    "bollywood chic"
+   ],
+   "archetype": "eclectic",
+   "keyElements": [
+    "Kurtas with jeans or trousers",
+    "Dhoti pants",
+    "Nehru jackets",
+    "Embroidered tops",
+    "Juttis and kolhapuris"
+   ],
+   "types": [
+    "Kurta",
+    "Jeans",
+    "Jacket",
+    "Sandals",
+    "Earrings"
+   ],
+   "colours": [
+    "Mustard",
+    "Maroon",
+    "White",
+    "Teal",
+    "Gold"
+   ],
+   "trend": false,
+   "description": "Indo-Western clothing is the fusion of Western and South Asian fashion.",
+   "source": {
+    "title": "Indo-Western clothing",
+    "uri": "https://en.wikipedia.org/wiki/Indo-Western_clothing",
+    "revid": 1383735951
+   }
+  },
+  {
+   "styleName": "Saree",
+   "aliases": [
+    "saree",
+    "sari"
+   ],
+   "archetype": "classic",
+   "keyElements": [
+    "A draped length of fabric, usually 5 to 9 yards",
+    "A fitted blouse",
+    "Silk, cotton, chiffon or georgette",
+    "Regional weaves like Banarasi and Kanjeevaram",
+    "Statement earrings"
+   ],
+   "types": [
+    "Saree",
+    "Heels",
+    "Earrings",
+    "Handbag"
+   ],
+   "colours": [
+    "Maroon",
+    "Gold",
+    "Red",
+    "Green",
+    "Pink"
+   ],
+   "trend": false,
+   "description": "A sari (Hindi: [saːɽiː]; sometimes also saree, sharee, or sadi) is a draped cloth and women's garment in the Indian subcontinent. It consists of an un-stitched stretch of woven fabric arranged over the body as a dress, with one end attached to the waist, while the other end rests over one shoulder as a stole, sometimes baring a part of the midriff. It may vary from 4.5 to 9 yards (4.1 to 8.2 metres) in length, and 24 to 47 inches (60 to 120 centimetres) in breadth, and is a form of traditional clothing.\n\nThere are various names and styles of sari manufacture and draping, the most common being the Nivi style. The sari is worn with a fitted bodice also called a choli (ravike or kuppasa in southern India, choli in northern India, and cholo in Nepal) and a petticoat called ghagra, parkar, or ul-pavadai.\n\nIt remains fashionable in the Indian subcontinent and is also considered formal attire in the countries of the region.",
+   "source": {
+    "title": "Sari",
+    "uri": "https://en.wikipedia.org/wiki/Sari",
+    "revid": 1390398246
+   }
+  },
+  {
+   "styleName": "Kurta",
+   "aliases": [
+    "kurta",
+    "kurti",
+    "kurta pyjama"
+   ],
+   "archetype": "classic",
+   "keyElements": [
+    "A long tunic shirt",
+    "Churidar, pyjama or jeans",
+    "Cotton for day, silk for festive",
+    "Nehru jacket layer",
+    "Juttis or kolhapuris"
+   ],
+   "types": [
+    "Kurta",
+    "Trousers",
+    "Jacket",
+    "Sandals",
+    "Watch"
+   ],
+   "colours": [
+    "White",
+    "Cream",
+    "Blue",
+    "Mustard",
+    "Maroon"
+   ],
+   "trend": false,
+   "description": "A kurta  is a loose collarless shirt or tunic worn in many regions of South Asia, and now also worn around the world. Tracing its roots to Central Asian nomadic tunics, or upper body garments, of the late-ancient- or early-medieval era, the kurta has evolved stylistically over the centuries, especially in South Asia, as a garment for everyday wear as well as for formal occasions.\n\nThe kurta is traditionally made of cotton or silk. It is worn plain or with embroidered decoration, such as chikan; and it can be loose or tight in the torso, typically falling either just above or somewhere below the knees of the wearer. The front and back of a traditional kurta are made of rectangular pieces, and its side-seams are left open at the bottom, up to varying lengths, to enable ease of movement.\n\nThe sleeves of a traditional kurta fall to the wrist without narrowing, the ends hemmed but not cuffed; the kurta can be worn by both men and women; it is traditionally collarless, though standing collars are increasingly popular. Kurtas are traditionally worn over ordinary pajamas, loose shalwars, or churidars. Among urban youth, kurtas are being increasingly worn over jeans, not only in South Asia, but also in the South Asian diaspora, both the recently established, and the longstanding. Young women and girls in urban areas are increasingly wearing kurtis, which are short hip-length kurtas, with jeans or leggings, in addition to more traditional lower-body garments.",
+   "source": {
+    "title": "Kurta",
+    "uri": "https://en.wikipedia.org/wiki/Kurta",
+    "revid": 1369395567
+   }
+  },
+  {
+   "styleName": "Salwar Kameez",
+   "aliases": [
+    "salwar",
+    "salwar suit",
+    "churidar"
+   ],
+   "archetype": "classic",
+   "keyElements": [
+    "Kameez tunic",
+    "Salwar or churidar trousers",
+    "Dupatta scarf",
+    "Embroidery and prints",
+    "Flats or juttis"
+   ],
+   "types": [
+    "Kurta",
+    "Leggings",
+    "Scarf",
+    "Flats",
+    "Earrings"
+   ],
+   "colours": [
+    "Pink",
+    "Teal",
+    "Yellow",
+    "White",
+    "Maroon"
+   ],
+   "trend": false,
+   "description": "Shalwar kameez (also salwar kameez and less commonly shalwar qameez) is a traditional combination dress worn by men and women in South Asia, and Central Asia.\n\nShalwars are trousers which are atypically wide at the waist and narrow to a cuffed bottom. They are held up by a drawstring or elastic belt, which causes them to become pleated around the waist. The trousers can be wide and baggy, or they can be cut quite narrow, on the bias. Shalwars have been traditionally worn in a wide region which includes Eastern Europe, West Asia, Central Asia, and South Asia. The kameez is a long shirt or tunic. The side seams are left open below the waist-line (the opening known as the chaak), which gives the wearer greater freedom of movement. The kameez is usually cut straight and flat; older kameez use traditional cuts; modern kameez are more likely to have European-inspired set-in sleeves. The kameez may have a European-style collar, a Mandarin collar, or it may be collarless; in the latter case, its design as a women's garment is similar to a kurta. The combination garment is sometimes called salwar kurta, salwar suit, or Punjabi suit.\n\nThe shalwar and kameez were introduced into South Asia by arriving Muslims in the north in the 13th century: at first worn by Muslim women, their use gradually spread, making them a regional style, especially in the historical Punjab region. The shalwar-kameez is widely-worn by men and women in Pakistan, and is the country's national dress. It is also widely worn by men and women in Afghanistan, and some men in the Punjab region of India, and which it has been adopted since medieval times by women throughout India, and more generally in South Asia.",
+   "source": {
+    "title": "Shalwar kameez",
+    "uri": "https://en.wikipedia.org/wiki/Shalwar_kameez",
+    "revid": 1388213981
+   }
+  },
+  {
+   "styleName": "Lehenga",
+   "aliases": [
+    "lehenga",
+    "lehenga choli",
+    "ghagra",
+    "bridal wear",
+    "indian wedding outfit"
+   ],
+   "archetype": "glam",
+   "keyElements": [
+    "A long flared skirt",
+    "A cropped choli blouse",
+    "A dupatta",
+    "Heavy embroidery and mirror work",
+    "Festive jewellery"
+   ],
+   "types": [
+    "Skirt",
+    "Top",
+    "Scarf",
+    "Heels",
+    "Earrings"
+   ],
+   "colours": [
+    "Red",
+    "Maroon",
+    "Gold",
+    "Pink",
+    "Green"
+   ],
+   "trend": false,
+   "description": "The lehenga, lehnga or langa (also known as a ghagra, chaniyo, paro, paavada, or lacha) is a form of ankle-length skirt from the Indian subcontinent. Different patterns and styles of traditional embroidery are used to decorate lehenga. Gota patti embroidery is often used for festivals and weddings. The lehenga is worn as the lower portion of a ghagra choli or langa voni. Ghagra is also used to refer to the half slip or petticoat, a skirt worn as an undergarment below the sari.\n\nThe lehenga is a traditional Indian garment that became especially popular in 16th-century northern India.",
+   "source": {
+    "title": "Lehenga",
+    "uri": "https://en.wikipedia.org/wiki/Lehenga",
+    "revid": 1387838046
+   }
+  },
+  {
+   "styleName": "Sherwani",
+   "aliases": [
+    "sherwani",
+    "achkan",
+    "groom wear",
+    "wedding sherwani"
+   ],
+   "archetype": "classic",
+   "keyElements": [
+    "A long tailored coat",
+    "Churidar or dhoti",
+    "Rich brocade or silk",
+    "A stole or safa",
+    "Mojaris"
+   ],
+   "types": [
+    "Kurta",
+    "Trousers",
+    "Scarf",
+    "Formal Shoes"
+   ],
+   "colours": [
+    "Cream",
+    "Gold",
+    "Maroon",
+    "Beige",
+    "Navy Blue"
+   ],
+   "trend": false,
+   "description": "A sherwani  is a long-sleeved outer coat worn by men in South Asia. Like the Western frock coat, it is fitted, with some waist suppression; it falls below the knees and is buttoned down the front. It can be collarless, have a shirt-style collar, or a stand-up collar in the style of the Mandarin collar.\n\nIt evolved on the Indian subcontinent in the 19th century as a result of the outer garment of the late Mughal period, the angarkha—itself evolved from the Persian cape, balaba—being given a western style with a button-down front.",
+   "source": {
+    "title": "Sherwani",
+    "uri": "https://en.wikipedia.org/wiki/Sherwani",
+    "revid": 1389407346
+   }
+  },
+  {
+   "styleName": "Business Casual",
+   "aliases": [
+    "office wear",
+    "smart office",
+    "workwear office"
+   ],
+   "archetype": "classic",
+   "keyElements": [
+    "Collared shirts and blouses",
+    "Chinos or tailored trousers",
+    "Optional blazer",
+    "Loafers or neat flats",
+    "A simple watch and belt"
+   ],
+   "types": [
+    "Shirt",
+    "Trousers",
+    "Blazer",
+    "Formal Shoes",
+    "Belt"
+   ],
+   "colours": [
+    "Navy Blue",
+    "White",
+    "Grey",
+    "Beige",
+    "Blue"
+   ],
+   "trend": false,
+   "description": "Business casual is an ambiguously defined Western dress code that is a form of smart casual wear for business purposes, replacing traditional business wear (\"informal wear\") for white-collar workplaces. For men this consists of some components of a business suit, typically a dress shirt and trousers, but without a matching suit jacket, and with neck ties optional. A coordinating (not matching) sport coat or blazer may be worn, or omitted; a sweater or vest may be worn instead. For women, the same components can be worn (dress shirt, trousers, optional coat etc.), though usually in a female style, like a blouse for a shirt. A dress or skirt may be worn instead, generally at or just above the knee. There is significant variation; see § Definition.\n\nAcceptance of business casual in the United States was preceded by Casual Fridays which originated in California in the 1990s, in turn inspired by the Hawaiian 1960s casual custom of Aloha Friday. The designation of particular clothing pieces as \"business casual\" may be contentious.",
+   "source": {
+    "title": "Business casual",
+    "uri": "https://en.wikipedia.org/wiki/Business_casual",
+    "revid": 1380836086
+   }
+  },
+  {
+   "styleName": "Smart Casual",
+   "aliases": [
+    "smart casual",
+    "dressy casual"
+   ],
+   "archetype": "classic",
+   "keyElements": [
+    "Neat shirts or knitwear",
+    "Dark jeans or chinos",
+    "An unstructured blazer",
+    "Clean leather sneakers or loafers",
+    "Minimal accessories"
+   ],
+   "types": [
+    "Shirt",
+    "Jeans",
+    "Blazer",
+    "Casual Shoes",
+    "Watch"
+   ],
+   "colours": [
+    "Navy Blue",
+    "White",
+    "Beige",
+    "Olive",
+    "Brown"
+   ],
+   "trend": false,
+   "description": "Smart casual is an ambiguously defined Western dress code that is generally considered casual wear but with smart (in the sense of \"well dressed\") components of a proper lounge suit from traditional informal wear. For men, this interpretation typically includes a dress shirt, necktie, trousers, and dress shoes, possibly worn with an odd-coloured blazer or a sports coat.\n\nSmart casual formed as a dress code in the 20th century, originally designating a lounge suit of unconventional colour and less heavy and thus more casual fabric, possibly with more casual cut and details. As the one-coloured lounge suit came to define informal wear, thus uneven colours became associated with smart casual. The definition of smart casual and business casual thus became virtually undistinguishable from the 1950s, implying a more casual suit than the traditional, usual dark suit in heavy cloth.\n\nSince the counterculture of the 1960s in the Western world, different Western cultures and events can have varying expectations of the dress code, especially with regard to necktie, and in warmer climates sometimes even with regard to a jacket at all. Therefore, the designation of certain clothing pieces as smart casual is disputed, as is its distinction, if any, from business casual.",
+   "source": {
+    "title": "Smart casual",
+    "uri": "https://en.wikipedia.org/wiki/Smart_casual",
+    "revid": 1385943237
+   }
+  },
+  {
+   "styleName": "Black Tie",
+   "aliases": [
+    "black tie",
+    "formal wear",
+    "tuxedo",
+    "evening wear"
+   ],
+   "archetype": "glam",
+   "keyElements": [
+    "Dinner jacket or tuxedo",
+    "Floor-length gowns",
+    "Bow tie",
+    "Patent or polished shoes",
+    "Fine jewellery"
+   ],
+   "types": [
+    "Blazer",
+    "Shirt",
+    "Trousers",
+    "Formal Shoes",
+    "Tie"
+   ],
+   "colours": [
+    "Black",
+    "White",
+    "Silver",
+    "Gold",
+    "Navy Blue"
+   ],
+   "trend": false,
+   "description": "Black tie is a half-dress Western dress code for evening events, originating in British and North American conventions for attire in the 19th century. In British English, the dress code is often referred to synecdochically by its principal element for men, the dinner suit or dinner jacket. In American English, the equivalent term tuxedo (or tux) is common. The dinner suit is a black, midnight blue, or white two- or three-piece suit, distinguished by satin or grosgrain jacket lapels and similar stripes along the outseam of the trousers. It is worn with a white dress shirt with standing or turndown collar and link cuffs, a black bow tie, sometimes an evening waistcoat or a cummerbund, and black patent leather dress shoes or court pumps. Accessories may include a semi-formal homburg, bowler, or boater hat. In Britain, some individuals may rebel from the formal dress code by wearing coloured socks or a bow tie that is not black, such as red. For women, an evening gown or other fashionable evening attire may be worn.\n\nThe first dinner jacket is traditionally traced to 1865 on the then Prince of Wales, later King Edward VII (1841–1910). The late 19th century saw gradual introduction of the lounge jacket without tails as a less formal and more comfortable leisure alternative to the  frock coat. In many non-English languages, a dinner jacket is known as a \"smoking\". In American English, its synonym \"tuxedo\" was derived from the village of Tuxedo Park in New York State, where it was introduced in 1886 following the example of Europeans. Following the counterculture of the 1960s, black tie has increasingly replaced white tie for more formal settings in the United States, along with cultures influenced by American culture.\n\nTraditionally worn only for events after 6 p.m., black tie is less formal than white tie, but more formal than informal or business dress. As semi-formal, black tie is worn for dinner parties (public, fraternities, private) and sometimes even to balls and weddings, although etiquette experts discourage wearing of black tie for weddings. Traditional semi-formal day wear equivalent is black lounge suit. Supplementary semi-formal alternatives may be accepted for black tie: mess dress uniform, religious clothing (such as cassock), folk costumes (such as highland dress), etc.",
+   "source": {
+    "title": "Black tie",
+    "uri": "https://en.wikipedia.org/wiki/Black_tie",
+    "revid": 1390290494
+   }
+  },
+  {
+   "styleName": "Vintage",
+   "aliases": [
+    "vintage",
+    "thrift",
+    "retro clothing"
+   ],
+   "archetype": "vintage",
+   "keyElements": [
+    "Clothes 20+ years old",
+    "High-waisted cuts",
+    "Classic prints like polka dots and plaid",
+    "Quality natural fabrics",
+    "Statement thrifted pieces"
+   ],
+   "types": [
+    "Shirt",
+    "Skirt",
+    "Jeans",
+    "Formal Shoes",
+    "Sunglasses"
+   ],
+   "colours": [
+    "Mustard",
+    "Brown",
+    "Maroon",
+    "Cream",
+    "Navy Blue"
+   ],
+   "trend": false,
+   "description": "Vintage clothing is clothing that originates from a previous era. The term vintage clothing can also be applied in reference to second-hand retail outlets, e.g. in \"vintage clothing store\". The concept originated during World War I as a response to textile shortages. Vintage dressing encompasses choosing accessories, mixing vintage garments with new, as well as creating an ensemble of various styles and periods. Vintage clothes typically sell at low prices for high-end name brands.\n\nVintage clothing can be found in cities at local boutiques or local charities, or on the internet through digital second-hand shopping websites. Vintage fashion has seen a reemergence in popularity within the 21st century due to increased prevalence of vintage pieces in the media and among celebrities, as well as consumer interests in sustainability and slow fashion.",
+   "source": {
+    "title": "Vintage clothing",
+    "uri": "https://en.wikipedia.org/wiki/Vintage_clothing",
+    "revid": 1391293888
+   }
+  },
+  {
+   "styleName": "Mod",
+   "aliases": [
+    "mod",
+    "mods",
+    "60s mod"
+   ],
+   "archetype": "vintage",
+   "keyElements": [
+    "Slim tailored suits",
+    "Shift dresses",
+    "Bold geometric prints",
+    "Chelsea boots",
+    "Parka coats"
+   ],
+   "types": [
+    "Blazer",
+    "Dress",
+    "Trousers",
+    "Formal Shoes",
+    "Sunglasses"
+   ],
+   "colours": [
+    "Black",
+    "White",
+    "Red",
+    "Navy Blue",
+    "Yellow"
+   ],
+   "trend": false,
+   "description": "Mod, from the word modernist, is a subculture that began in the late 1950s London and spread throughout Great Britain, eventually influencing fashions and trends in other countries. It continues today on a smaller scale. Focused on music and fashion, the subculture has its roots in a small group of stylish London-based young men and women in the late 1950s who were termed modernists because they listened to modern jazz.\n\nElements of the mod subculture include fashion (often tailor-made suits) and music (including soul, rhythm and blues and ska, but mainly jazz). Mods rode motor scooters, usually Lambrettas or Vespas. In the mid-1960s, members of the subculture listened to pop groups with rhythm and blues (R&B) influences, such as the Who and Small Faces. The original mod scene was associated with amphetamine-fuelled all-night jazz dancing at clubs.\n\nDuring the early to mid-1960s, as the mod movement grew and spread throughout Britain, certain elements of the mod scene became engaged in well-publicised clashes with members of a rival subculture, the rockers. The conflict between mods and rockers led sociologist Stanley Cohen to use the term \"moral panic\" in his study about the two youth subcultures, in which he examined media coverage of the mod and rocker riots in the 1960s.",
+   "source": {
+    "title": "Mod (subculture)",
+    "uri": "https://en.wikipedia.org/wiki/Mod_(subculture)",
+    "revid": 1390599077
+   }
+  },
+  {
+   "styleName": "Hippie",
+   "aliases": [
+    "hippie",
+    "hippy",
+    "70s"
+   ],
+   "archetype": "bohemian",
+   "keyElements": [
+    "Bell-bottoms",
+    "Tie-dye",
+    "Fringe and suede",
+    "Peasant blouses",
+    "Headbands and beads"
+   ],
+   "types": [
+    "Top",
+    "Jeans",
+    "Dress",
+    "Sandals",
+    "Necklace"
+   ],
+   "colours": [
+    "Multi",
+    "Orange",
+    "Brown",
+    "Yellow",
+    "Mustard"
+   ],
+   "trend": false,
+   "description": "A hippie (also spelled hippy in British English) is a subculture associated with the counterculture of the mid-1960s to early 1970s. It originated as a youth subculture that began in the United States and spread to different countries around the world. The word hippie came from hipster and was used to describe beatniks who moved into New York City's Greenwich Village, San Francisco's Haight-Ashbury district, Los Angeles' Laurel Canyon, and Chicago's Old Town community. The term hippie was used in print by San Francisco writer Michael Fallon, helping popularize use of the term in the media, although the tag was seen elsewhere earlier.\n\nThe origins of the terms hip and hep are uncertain. By the 1940s, both had become part of African American jive slang and meant \"sophisticated; currently fashionable; fully up-to-date\". The Beats adopted the term hip, and early hippies adopted the language and countercultural values of the Beat Generation. Hippies created their own communities, listened to psychedelic music, embraced the sexual revolution, and many used drugs such as marijuana and LSD to explore altered states of consciousness.\n\nIn 1967, the Human Be-In in Golden Gate Park, San Francisco, and the Monterey International Pop Festival popularized hippie culture, leading to the Summer of Love on the West Coast of the United States, and the 1969 Woodstock Festival on the East Coast. Hippies in Mexico, known as jipitecas, formed La Onda (the Wave) and gathered at Avándaro, while in New Zealand, nomadic housetruckers practiced alternative lifestyles and promoted sustainable energy at Nambassa. In the United Kingdom in 1970, many gathered at the gigantic third Isle of Wight Festival with a crowd of around 400,000 people. In later years, mobile \"peace convoys\" of New Age travellers made summer pilgrimages to free music festivals at Stonehenge and elsewhere. In Australia, hippies gathered at Nimbin for the 1973 Aquarius Festival and the annual Cannabis Law Reform Rally or MardiGrass. \"Piedra Roja Festival\", a major hippie event in Chile, was held in 1970. Hippie and psychedelic culture influenced 1960s to mid 1970s teenager and youth culture in Iron Curtain countries in Eastern Europe (see Mánička).",
+   "source": {
+    "title": "Hippie",
+    "uri": "https://en.wikipedia.org/wiki/Hippie",
+    "revid": 1390144307
+   }
+  },
+  {
+   "styleName": "Workwear",
+   "aliases": [
+    "workwear",
+    "utility",
+    "utility wear"
+   ],
+   "archetype": "streetwear",
+   "keyElements": [
+    "Chore jackets",
+    "Carpenter and cargo pants",
+    "Heavy canvas and denim",
+    "Work boots",
+    "Beanies"
+   ],
+   "types": [
+    "Jacket",
+    "Shirt",
+    "Jeans",
+    "Casual Shoes",
+    "Cap"
+   ],
+   "colours": [
+    "Khaki",
+    "Brown",
+    "Olive",
+    "Navy Blue",
+    "Rust"
+   ],
+   "trend": false,
+   "description": "Workwear is clothing worn for work, especially work that involves manual labour. Often those employed within trade industries elect to be outfitted in workwear because it is built to provide durability and safety.\n\nThe workwear clothing industry is growing and consumers have numerous retailers to choose from. Chains that have made a commitment to the $1 billion and rising workwear business report steady 6 percent to 8 percent annual gains in men's workwear.\n\nIn the United Kingdom, if workwear is provided to an employee without a logo, it may be subject to income tax being levied on the employee for a \"payment in kind\". However, if company clothing is provided with logos on then the employee may be entitled to a tax rebate to help pay for the upkeep.",
+   "source": {
+    "title": "Workwear",
+    "uri": "https://en.wikipedia.org/wiki/Workwear",
+    "revid": 1387575160
+   }
+  },
+  {
+   "styleName": "Minimalist",
+   "aliases": [
+    "minimal",
+    "minimalist",
+    "capsule wardrobe",
+    "scandi"
+   ],
+   "archetype": "minimalist",
+   "keyElements": [
+    "A small set of versatile basics",
+    "Neutral colours",
+    "Clean lines and simple cuts",
+    "Quality fabrics",
+    "Few, subtle accessories"
+   ],
+   "types": [
+    "T-Shirt",
+    "Trousers",
+    "Shirt",
+    "Flats",
+    "Watch"
+   ],
+   "colours": [
+    "Black",
+    "White",
+    "Grey",
+    "Beige",
+    "Navy Blue"
+   ],
+   "trend": false,
+   "description": "A capsule wardrobe is a minimalist collection of clothes that can be put together in different ways to cover a variety of outfits and occasions. The aim is to have an outfit suitable for any occasion without owning excessive items of clothing. This is usually achieved by buying what are considered to be \"key\" or \"staple\" items in coordinating colours. It has been the subject of several popular television series and appears widely in British and American fashion media.\n\nCapsule wardrobes appeared in American publications as early as the 1940s as small collections of garments designed to be worn together which harmonize in color and line. Susie Faux, owner of London boutique \"Wardrobe\", revived the term in the 1970s. According to Faux, a capsule wardrobe is a collection of a few essential items of clothing that do not go out of fashion, such as skirts, trousers, and coats, which can then be augmented with seasonal pieces. American designer Donna Karan popularised the idea in 1985, when she released an influential capsule collection of seven interchangeable work-wear pieces.",
+   "source": {
+    "title": "Capsule wardrobe",
+    "uri": "https://en.wikipedia.org/wiki/Capsule_wardrobe",
+    "revid": 1376991966
+   }
+  },
+  {
+   "styleName": "Androgynous",
+   "aliases": [
+    "androgynous",
+    "gender-neutral",
+    "unisex style"
+   ],
+   "archetype": "minimalist",
+   "keyElements": [
+    "Oversized tailoring",
+    "Straight-cut trousers",
+    "Button-down shirts",
+    "Loafers and boots",
+    "A neutral palette"
+   ],
+   "types": [
+    "Shirt",
+    "Blazer",
+    "Trousers",
+    "Formal Shoes",
+    "Watch"
+   ],
+   "colours": [
+    "Black",
+    "White",
+    "Grey",
+    "Navy Blue",
+    "Beige"
+   ],
+   "trend": false,
+   "description": "Androgyny is the possession of both masculine and feminine characteristics.\n\nWhen androgyny refers to mixed biological sex characteristics in humans, it often refers to conditions in which characteristics of both sexes are expressed in a single individual. These are known as intersex people, or those who are born with congenital variations that complicate assigning their sex at birth, as they do not correspond entirely to the male or female sexes. Both intersex and non-intersex people can exhibit a mixture of male and female sex traits such as hormone levels, type of internal and external genitalia, and the appearance of secondary sex characteristics.\n\nOn the other hand, when androgyny is used to refer to physical traits, it often refers to a person whose biological sex may be ambiguous at a glance because of their mixture of male and female characteristics. Because androgyny encompasses additional meanings related to gender identity and gender expression that are distinct from biological sex, today the word androgynous is rarely used to formally describe mixed biological sex characteristics in humans.",
+   "source": {
+    "title": "Androgyny",
+    "uri": "https://en.wikipedia.org/wiki/Androgyny",
+    "revid": 1388428081
+   }
+  },
+  {
+   "styleName": "Lolita",
+   "aliases": [
+    "lolita"
+   ],
+   "archetype": "glam",
+   "keyElements": [
+    "Knee-length bell-shaped skirts",
+    "Petticoats",
+    "Lace, ruffles and bows",
+    "Blouses with Peter Pan collars",
+    "Mary Jane shoes"
+   ],
+   "types": [
+    "Dress",
+    "Top",
+    "Skirt",
+    "Flats",
+    "Handbag"
+   ],
+   "colours": [
+    "Pink",
+    "White",
+    "Black",
+    "Lavender",
+    "Cream"
+   ],
+   "trend": false,
+   "description": "Lolita fashion (ロリータ・ファッション, rorīta fasshon) is a fashion subculture from Japan influenced by Victorian clothing and styles from the Rococo period. A distinctive property of Lolita fashion is the aesthetic of cuteness. This clothing subculture can be categorized into three main substyles: gothic, classic, and sweet. Many other substyles such as sailor, country, hime (princess), guro (grotesque), qi and wa (based on traditional Chinese and Japanese dress, respectively), punk, shiro (white), kuro (black), aristocrat, and steampunk Lolita also exist. This style evolved into a widely followed subculture in Japan and other countries in the 1990s and 2000s, although its popularity has waned in Japan as of the 2010s as alternative fashions fell in popularity.",
+   "source": {
+    "title": "Lolita fashion",
+    "uri": "https://en.wikipedia.org/wiki/Lolita_fashion",
+    "revid": 1389168806
+   }
+  },
+  {
+   "styleName": "Western",
+   "aliases": [
+    "cowboy",
+    "western",
+    "cowboycore",
+    "coastal cowgirl"
+   ],
+   "archetype": "vintage",
+   "keyElements": [
+    "Denim on denim",
+    "Cowboy boots",
+    "Snap-button shirts",
+    "Fringe and suede",
+    "Wide-brim hats and big belt buckles"
+   ],
+   "types": [
+    "Shirt",
+    "Jeans",
+    "Jacket",
+    "Casual Shoes",
+    "Belt"
+   ],
+   "colours": [
+    "Blue",
+    "Brown",
+    "Tan",
+    "White",
+    "Rust"
+   ],
+   "trend": true,
+   "description": "Western wear is a category of men's and women's clothing which derives its unique style from the clothes worn in the 19th century Wild West. It ranges from accurate historical reproductions of American frontier clothing to the stylized garments popularized by Western film and television or singing cowboys such as Gene Autry and Roy Rogers in the 1940s and 1950s. It continues to be a prominent style in the West and Southwestern United States, as well as among people associated with country music or Western lifestyles, for example the various Western or Regional Mexican styles. Western wear typically incorporates one or more of the following: Western shirts with pearl snap fasteners and vaquero design accents, blue jeans, cowboy hat, a leather belt, and cowboy boots.",
+   "source": {
+    "title": "Western wear",
+    "uri": "https://en.wikipedia.org/wiki/Western_wear",
+    "revid": 1389520668
+   }
+  }
+ ]
+}
