@@ -314,7 +314,7 @@ export const Dashboard: React.FC<{ setView: (view: View) => void }> = ({ setView
                   <ProductImage src={pieceFromCatalog(i).image} alt="" className="aspect-[3/4] bg-tile" />
                   <span className="block text-sm mt-2 line-clamp-2 group-hover:underline">{i.name}</span>
                 </Link>
-                                <MyntraLink item={i} small className="mt-1 text-xs" />
+                <MyntraLink item={i} small className="mt-1 text-xs" />
               </li>
             ))}
           </ul>
