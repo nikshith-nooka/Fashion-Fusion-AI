@@ -1,4 +1,5 @@
 import React, { createContext, useState, useContext, ReactNode, useEffect, useCallback, useRef } from 'react';
+import * as store from '../services/dbService';
 import { categoryFor, emptyPreferences, genderFor, saveUserProfile, uploadWardrobeImage } from '../services/dbService';
 import type { StyleDNA, BodyProfile, Preferences, UserProfile, WardrobeItemData } from '../types';
 
@@ -11,9 +12,10 @@ interface ProfileContextType extends UserProfile {
   finishOnboarding: (skipped: boolean) => Promise<void>;
   /** Clears every onboarding answer and opens setup again. Wardrobe, Style DNA and saved looks stay. */
   resetPreferences: () => Promise<void>;
-  addWardrobeItem: (itemData: Omit<WardrobeItemData, 'id' | 'imageUrl'>, imageFile: File) => Promise<string>;
-  updateWardrobeItem: (id: string, patch: Partial<Omit<WardrobeItemData, 'id' | 'imageUrl'>>) => void;
-  removeWardrobeItem: (id: string) => void;
+  /** Adds a piece; with a photo it is shrunk and stored as a Blob on this device. Returns the new item. */
+  addWardrobeItem: (itemData: Omit<WardrobeItemData, 'id' | 'imageUrl'>, imageFile?: Blob) => Promise<WardrobeItemData>;
+  updateWardrobeItem: (id: string, patch: Partial<Omit<WardrobeItemData, 'id' | 'imageUrl'>>) => Promise<void>;
+  removeWardrobeItems: (ids: string[]) => Promise<void>;
 }
 
 const ProfileContext = createContext<ProfileContextType | undefined>(undefined);
@@ -33,6 +35,11 @@ export const ProfileProvider: React.FC<{ children: ReactNode, userProfile: UserP
     setProfile(next);
     await saveUserProfile(next);
   }, []);
+  // The wardrobe has its own table; this only updates what the screens show.
+  const setWardrobe = useCallback((wardrobe: WardrobeItemData[]) => {
+    latest.current = { ...latest.current, wardrobe };
+    setProfile(latest.current);
+  }, []);
 
   const value: ProfileContextType = {
     ...profile,
@@ -43,14 +50,18 @@ export const ProfileProvider: React.FC<{ children: ReactNode, userProfile: UserP
     finishOnboarding: skipped => update({ onboarding: { done: true, ...(skipped ? { skipped: true } : {}) } }),
     resetPreferences: () => update({ preferences: emptyPreferences(), gender: '', onboarding: { done: false } }),
     addWardrobeItem: async (itemData, imageFile) => {
-      // The photo is stored with the profile on this device.
-      const imageUrl = await uploadWardrobeImage(imageFile);
-      const newItem: WardrobeItemData = { id: Date.now().toString(), ...itemData, imageUrl };
-      await update({ wardrobe: [...latest.current.wardrobe, newItem] });
-      return newItem.id;
+      const item = await store.addWardrobeItem(latest.current.uid, itemData, imageFile && await uploadWardrobeImage(imageFile));
+      setWardrobe([...latest.current.wardrobe, item]);
+      return item;
     },
-    updateWardrobeItem: (id, patch) => void update({ wardrobe: latest.current.wardrobe.map(item => (item.id === id ? { ...item, ...patch } : item)) }),
-    removeWardrobeItem: id => void update({ wardrobe: latest.current.wardrobe.filter(item => item.id !== id) }),
+    updateWardrobeItem: async (id, patch) => {
+      const item = await store.updateWardrobeItem(id, patch);
+      if (item) setWardrobe(latest.current.wardrobe.map(i => (i.id === id ? item : i)));
+    },
+    removeWardrobeItems: async ids => {
+      await store.deleteWardrobeItems(ids);
+      setWardrobe(latest.current.wardrobe.filter(i => !ids.includes(i.id)));
+    },
   };
 
   return <ProfileContext.Provider value={value}>{children}</ProfileContext.Provider>;
