@@ -1,0 +1,17 @@
+{
+ "fpi384/train-00000-of-00005.parquet": "64893545e204a3883295baf47d1dd460e0377ff2d0953248dd08d9c0407939e9",
+ "fpi384/train-00001-of-00005.parquet": "79d72e8b6ad9175966d97d96b14e8d7558528c473b6959b6429fafc98501a23b",
+ "fpi384/train-00002-of-00005.parquet": "08b4e7ae8297c89971546a319c2de3ab139a5ab239c403df8d9c7b7836da3b49",
+ "fpi384/train-00003-of-00005.parquet": "64dd667280067dc130d7cc566def2cafec98c8d987a4034796261240d49d9138",
+ "fpi384/train-00004-of-00005.parquet": "b309db462e429d5d98d8188051dd19ba24bb91c7c0f2d42cd548395ca36f6021",
+ "clothing-dataset@": "7ed86a9cc56763b6acb35e41cb35184e43a5d218",
+ "clothing-dataset/images.csv": "35f08c1442351037b262cc7398368c9cacfb6d8e6a013780f7f2211ab856cb34",
+ "models/dinov2-small/config.json": "50965b6c1dc4a9e38af8b5e8736cf059e56aa60d9047c2aef05f7e134371d02a",
+ "models/dinov2-small/preprocessor_config.json": "14e780d86fa1861f8751f868d7f45425b5feb55c38ca26f152ca5097ab30f828",
+ "models/dinov2-small/onnx/model_quantized.onnx": "c179f8f7f592449c4c1bca4cd124a7538021428c5ffb89afde9503935b197efb",
+ "models/minilm/config.json": "7135149f7cffa1a573466c6e4d8423ed73b62fd2332c575bf738a0d033f70df7",
+ "models/minilm/tokenizer.json": "da0e79933b9ed51798a3ae27893d3c5fa4a201126cef75586296df9b4d2c62a0",
+ "models/minilm/tokenizer_config.json": "9261e7d79b44c8195c1cada2b453e55b00aeb81e907a6664974b4d7776172ab3",
+ "models/minilm/special_tokens_map.json": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3",
+ "models/minilm/onnx/model_quantized.onnx": "afdb6f1a0e45b715d0bb9b11772f032c399babd23bfc31fed1c170afc848bdb1"
+}
