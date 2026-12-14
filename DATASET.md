@@ -58,6 +58,21 @@ This is the closer match to what people upload, so it has its own row in the tes
 
 `ml/fetch_trends.py` downloads monthly page views (human readers, all platforms) for the 10 styles marked as trends. Momentum is the mean of the last 3 months divided by the mean of the 9 months before. The app ranks by momentum times log10(monthly readers) and shows the top 5. All 10 styles have momentum below 1 in this window: general readership of these articles fell. The ranking is about relative interest, not proof that a style is growing.
 
+## Editorial photographs
+
+Six photos for the landing page, onboarding and empty states, downloaded on 2026-12-14 from Wikimedia Commons through its public API (HTTPS, generic client name), checked for licence, then resized and re-encoded (AVIF and WebP at two or three widths, plus one JPEG fallback). They live in `public/editorial/`, 3.2 MB in all. Nothing is hotlinked.
+
+| File prefix | Commons file | Author | Licence | Original size | Bytes in repo (all variants) |
+|---|---|---|---|---|---|
+| `night-city` | [Moscow girl (53171626181).jpg](https://commons.wikimedia.org/wiki/File:Moscow_girl_(53171626181).jpg) | kishjar? from Moscow, Russia (Flickr username) | CC BY 2.0 | 4016 x 6016 | 338,117 |
+| `saree` | [Ishita - Kolkata 2014-08-25 7517.JPG](https://commons.wikimedia.org/wiki/File:Ishita_-_Kolkata_2014-08-25_7517.JPG) | Biswarup Ganguly | CC BY 3.0 | 3636 x 4989 | 535,240 |
+| `hero-street` | [Leather Pants (25832516650).jpg](https://commons.wikimedia.org/wiki/File:Leather_Pants_(25832516650).jpg) | Billie Grace Ward from New York, USA | CC BY 2.0 | 3779 x 2524 | 536,974 |
+| `studio-rail` | [Clothes rack.jpg](https://commons.wikimedia.org/wiki/File:Clothes_rack.jpg) | UNIFORM Studio | CC BY 2.0 | 2400 x 1541 | 235,142 |
+| `lace-detail` | [Gold Short Jacket by Sybil Connolly - Panel Detail.jpg](https://commons.wikimedia.org/wiki/File:Gold_Short_Jacket_by_Sybil_Connolly_-_Panel_Detail.jpg) | Hunt Museum and Eamonn O'Mahony | CC0 | 4928 x 3280 | 837,898 |
+| `atelier-jacket` | [Gold Short Jacket by Sybil Connolly.jpg](https://commons.wikimedia.org/wiki/File:Gold_Short_Jacket_by_Sybil_Connolly.jpg) | Hunt Museum and Eamonn O'Mahony | CC0 | 3280 x 4928 | 771,264 |
+
+Changes: resized; `studio-rail` is cropped to the top 85.5% to remove an empty table edge; `hero-street` is only shown as a bottom-cropped strip. CC BY credits are on the landing page footer and in the README.
+
 ## Rebuilding
 
 ```bash
