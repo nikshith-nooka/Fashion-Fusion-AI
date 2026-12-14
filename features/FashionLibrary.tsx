@@ -1,7 +1,8 @@
 import React, { useRef, useState } from 'react';
 import { getFashionStyleInfo, STYLES } from '../services/styleEngine';
 import { useProfile } from '../contexts/ProfileContext';
-import { Button, ErrorNote, PageHeader, ProductImage, ShopNote, Skeleton, fieldClass } from '../components/ui';
+import { Button, ErrorNote, PageHeader, ProductImage, ShopNote, Skeleton, WebLinkNote, fieldClass } from '../components/ui';
+import { MyntraLink } from '../components/ProductCard';
 import { ExternalIcon, SearchIcon } from '../components/Icons';
 import type { FashionStyleInfo } from '../types';
 
@@ -73,7 +74,7 @@ export const FashionLibrary: React.FC = () => {
                                 </ul>
                                 {result.sources.map(s => (
                                     <a key={s.uri} href={s.uri} target="_blank" rel="noopener noreferrer" className="mt-8 inline-flex items-center gap-1.5 text-sm text-ink-2 hover:text-ink underline">
-                                        {s.title} <ExternalIcon className="w-3.5 h-3.5" /><span className="sr-only">(opens in a new tab)</span>
+                                        {s.title} <ExternalIcon className="w-3.5 h-3.5" /><WebLinkNote />
                                     </a>
                                 ))}
                             </div>
@@ -84,9 +85,7 @@ export const FashionLibrary: React.FC = () => {
                                         <li key={i}>
                                             {item.image && <ProductImage src={item.image} alt="" className="aspect-[3/4] rounded-card" />}
                                             <p className="text-sm font-medium mt-2 line-clamp-2">{item.name}</p>
-                                            <a href={item.purchaseUrl} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline">
-                                                Search on Myntra <ExternalIcon className="w-3 h-3" /><span className="sr-only">(opens in a new tab)</span>
-                                            </a>
+                                            <MyntraLink href={item.purchaseUrl} small className="mt-1 text-xs" />
                                         </li>
                                     ))}
                                 </ul>
