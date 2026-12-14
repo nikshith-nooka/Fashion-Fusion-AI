@@ -100,6 +100,11 @@ export async function styleThisPiece(item: CatalogItem, base: OutfitRequest = {}
   return { label: '', looks: [], req: base };
 }
 
+/** A look's pieces with the given photo first, so a collage shows that piece as its large lead frame. */
+export function pieceFirst<T extends { image?: string }>(items: T[], image: string): T[] {
+  return [...items.filter(i => i.image === image), ...items.filter(i => i.image !== image)];
+}
+
 /** The design without its colour: "Nike Men Blue T-shirt" -> "nike men t-shirt". */
 const designOf = (i: CatalogItem) => i.name.toLowerCase().replace(i.colour.toLowerCase(), '').replace(/\s+/g, ' ').trim();
 
