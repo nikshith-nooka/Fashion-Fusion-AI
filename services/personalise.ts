@@ -30,6 +30,8 @@ export const OCCASION_CHOICES: { id: string; label: string; occasion: string; mo
   { id: 'creative', label: 'Gallery and creative days', occasion: 'Creative / Artsy' },
   { id: 'gym', label: 'Gym and sport', occasion: 'Workout / Fitness' },
   { id: 'home', label: 'Days at home', occasion: 'Cozy Day In' },
+  { id: 'college', label: 'College and campus', occasion: 'Casual Hangout' },
+  { id: 'travel', label: 'Travel days', occasion: 'Casual Hangout' },
 ];
 
 /** `seasons` are the catalogue seasons that suit the climate; rain has no season of its own, its mood word does the work. */
