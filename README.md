@@ -1,6 +1,6 @@
 # Fashion Fusion
 
-A personal stylist that runs entirely in your browser. It builds ranked lists of outfits for your mood and occasion, lets you browse looks by style in Discover, reads photos of your clothes into a digital wardrobe, works out your Style DNA, explains fashion styles, shows which styles people are reading about, and answers style questions in a chat.
+A personal stylist that runs entirely in your browser. It builds ranked lists of outfits for your mood and occasion, lets you browse looks by style in Discover, lets you search the catalogue and style any piece in it, reads photos of your clothes into a digital wardrobe, finds the pieces your wardrobe is missing, works out your Style DNA, explains fashion styles, shows which styles people are reading about, and answers style questions in a chat.
 
 There is no API key, no cloud AI and no account server. Accounts, profiles and wardrobe photos are stored in your browser (IndexedDB). Every answer comes from a model that runs on your device, a real dataset, or a written rule.
 
@@ -10,8 +10,13 @@ There is no API key, no cloud AI and no account server. Accounts, profiles and w
 |---|---|
 | **AI Stylist** (outfits for a mood and occasion) | A rule-based engine scores 1,904 real catalogue items, or your own wardrobe, on occasion fit, the mood (sentence embeddings matched to 7 style archetypes, plus weather, colour and occasion words), your Style DNA palette, your body type, your profile answers and your likes and dislikes. It builds every valid combination of the best pieces, scores each look (pieces plus colour harmony), and returns a ranked, varied list of up to 24 looks (see "How looks are ranked"). Each look has its photos, colour palette, style, occasion, season, a "why it works" list and shop links. Open one to swap a piece, try a piece in another colour, like, dislike, save or hide it. |
 | **Discover** | 13 categories (Casual, Formal, Business Casual, Streetwear, Traditional, Partywear, Sportswear, Minimalist, Smart Casual, Winterwear, Summerwear, Date Night, Wedding & Events), each a set of catalogue rules, with filters for style, colour, occasion and weather and a "use my wardrobe" switch. Same engine and look view as the Stylist. |
+| **Shop** (search the catalogue) | Text search over name, brand, type and colour (every word you type must start a word in one of them; a type or colour match ranks above a brand or name match), filters for line, category, type, colour, brand, use and season, each showing how many pieces it would leave, sort by best match or name, 24 pieces at a time with lazy-loaded photos. The catalogue is a sample of Myntra listings from 2011 to 2017, and the screen says so. |
+| **Product page** | The photo and every field the catalogue has (brand, category, type, colour, line, use, season), a plain description written only from those fields, "Add to wishlist", "Search on Myntra", "Style this piece" (ranked looks built around the piece, with the piece in every look) and "Similar pieces" (same line and type, same colour first, then colours of the same family, then brand, use and season). Every catalogue piece in a look links here. |
+| **Wishlist** | Pieces you want to remember, stored per account in IndexedDB. |
 | **Outfit picture** | No image generation. A moodboard is drawn from the real product photos of the chosen pieces (or your own photos when they come from your wardrobe). |
-| **Digital Wardrobe** (photo to name, category, colour) | A frozen DINOv2-small image model with two small classifiers trained here (category and garment type), plus a colour reader. If you correct an item, the correction is saved and can be exported to retrain the classifier. |
+| **Digital Wardrobe** (photo to name, category, colour) | A frozen DINOv2-small image model with two small classifiers trained here (category and garment type), plus a colour reader. After a photo is read you check the category, type and colour; any change is saved as a correction that can be exported to retrain the classifier. You can also add a piece without a photo. Each piece has category, type, colour, size, brand, seasons, notes, a favourite mark and a "ready to wear" switch: pieces that are not ready (in the wash, lent out) are left out of every look. Search, filter, select and delete in bulk. |
+| **Outfits from my wardrobe** | The same engine with only your ready-to-wear pieces, per occasion. "Complete with shop pieces" fills the slots your wardrobe cannot. Looks made only of your pieces are labelled "Your wardrobe" and can be saved; Saved looks can show only those. |
+| **What's missing** (gap finder) | Counts the complete outfits your ready-to-wear pieces make for the occasions you pick, then tries every catalogue type and colour you do not own yet and reports how many new complete outfits each would add, with catalogue examples and "Search on Myntra". See "How the gap finder counts". |
 | **Style DNA quiz** | 5 questions drawn from a bank of 10. Each answer points to one of 7 archetypes; the top two give the title ("Polished Romantic"), summary, traits and a 5-colour palette. |
 | **Fashion Library** | 37 styles with Wikipedia descriptions. Search by name, alias, or a description ("hiking clothes worn in the city" finds Gorpcore). A starter look is built from the catalogue. If nothing matches by name it says which style is the closest match. |
 | **Trend Pulse** | Ranked from Wikipedia page views of 10 style articles over the last 12 months, with the source links. |
@@ -29,20 +34,23 @@ There is no API key, no cloud AI and no account server. Accounts, profiles and w
 | Stylist | `/stylist` | A ranked list of looks for a mood and occasion, from the catalogue or your wardrobe: 12 cards, "Show 12 more looks" and "New looks" (a fresh list that repeats none of the current one). Open a card for the full look: swap any piece (up to 8 ranked options), another colour of a piece, save, like, dislike, show similar, not interested (the look) or not for me (a piece, which is swapped out at once). Every look you open goes to "Recently viewed" |
 | Discover | `/discover?c=casual` | The 13 categories as chips, filters (style, colour, occasion, weather, use my wardrobe), 24 ranked looks per category with the same look view. A note says why there is no budget filter |
 | Saved looks | `/saved` | Every look you saved with its photos, newest first. Open one in the Stylist again or remove it |
-| Wardrobe | `/wardrobe` | Add photos of your clothes; edit or remove each item |
+| Shop | `/shop?q=navy+shirt&line=Men` | Search, seven filters, sort, "Show 24 more". Search and filters live in the address, so a search can be bookmarked |
+| Product | `/shop/14780` | One catalogue piece: details, description, wishlist, Search on Myntra, Style this piece, Similar pieces |
+| Wishlist | `/wishlist` | Saved pieces with Search on Myntra and Remove |
+| Wardrobe | `/wardrobe`, `?tab=looks`, `?tab=missing` | My pieces (add from a photo or without one, edit, favourite, ready to wear, search, filter, bulk delete), My outfits, What's missing |
 | FusionBot | `/bot` | Style questions in a chat |
 | Style library | `/library` | Look up a style and get a starter look |
 | Trend Pulse | `/trends` | Styles ranked by how much people read about them |
 | Style DNA quiz | `/quiz` | Five questions, a style name and a palette |
 | Profile | `/profile` | Every onboarding answer, editable in place, plus body shape, account, Style DNA and "Your data": download my data (JSON), clear my answers, delete my account (guests: clear guest data) |
-| More | `/more` | On phones: saved looks, FusionBot and the other screens that are not in the bottom tab bar, theme and log out |
+| More | `/more` | On phones: shop, wishlist, saved looks, FusionBot and the other screens that are not in the bottom tab bar, theme and log out |
 | Admin | `/admin` | Accounts on this device and wardrobe corrections export (admin account only) |
 
 On phones the main screens (Home, Stylist, Discover, Wardrobe, More) sit in a bottom tab bar; on wider screens they are in a sidebar. Light and dark themes follow the system setting and can be switched in the app. Product photos are the real catalogue photos; shop links say "Search on Myntra" and open a search, because the listings are from 2011 to 2017 and prices or stock are not known.
 
-**Stored data.** The IndexedDB schema is at version 4. Version 2 gave accounts an optional unique email and profiles `email`, `preferences` (the onboarding answers) and `onboarding` (done or skipped). Version 3 adds two tables: `saved` (looks you saved, one per account and set of pieces) and `recent` (the last 12 looks you opened). Each row keeps the account id, the look (name, description, pieces, moodboard picture) and a time. Version 4 adds `feedback`: one row per like, dislike or "not interested" (account id, kind, look or piece, the pieces' photo, colour, type and brand, the look's style, a time), indexed by account and by account and look. Upgrading from version 1, 2 or 3 keeps every account, profile, wardrobe item, prediction, correction, saved and recent look (tested in `tests/dbService.test.ts`).
+**Stored data.** The IndexedDB schema is at version 5. Version 2 gave accounts an optional unique email and profiles `email`, `preferences` (the onboarding answers) and `onboarding` (done or skipped). Version 3 adds two tables: `saved` (looks you saved, one per account and set of pieces) and `recent` (the last 12 looks you opened). Each row keeps the account id, the look (name, description, pieces, moodboard picture) and a time. Version 4 adds `feedback`: one row per like, dislike or "not interested" (account id, kind, look or piece, the pieces' photo, colour, type and brand, the look's style, a time), indexed by account and by account and look. Version 5 moves the wardrobe out of the profile into its own `wardrobe` table (one row per piece, keyed by piece id and indexed by account, with the photo stored as a JPEG `Blob` instead of a base64 string) and adds `wishlist` (account id, catalogue id, time; one row per account and piece). The upgrade decodes every old data-URL photo into a Blob byte for byte and keeps the piece id, so predictions, corrections and saved looks that point at a piece still find it; a photo that cannot be decoded is kept as it was. Upgrading from version 1, 2, 3 or 4 keeps every account, profile, wardrobe item, prediction, correction, saved and recent look (tested in `tests/dbService.test.ts` and `tests/wardrobe.test.ts`).
 
-**Your data.** "Download my data" saves a JSON file with your account name and email, profile, answers, Style DNA, wardrobe details (name, category, colour; not the photos), saved looks, recently viewed looks and your likes, dislikes and hidden looks. It never contains the password hash or any photo. "Delete my account" removes the account, profile, saved and recent looks, likes and hidden looks, wardrobe predictions and corrections for that account only, then signs you out. Guests get "Clear guest data", which does the same for the guest profile. "Clear likes and hidden looks" in Profile removes only the feedback.
+**Your data.** "Download my data" saves a JSON file with your account name and email, profile, answers, Style DNA, wardrobe details (every field you filled in; not the photos), wishlist, saved looks, recently viewed looks and your likes, dislikes and hidden looks. It never contains the password hash or any photo. "Delete my account" removes the account, profile, wardrobe, wishlist, saved and recent looks, likes and hidden looks, wardrobe predictions and corrections for that account only, then signs you out. Guests get "Clear guest data", which does the same for the guest profile. "Clear likes and hidden looks" in Profile removes only the feedback.
 
 ## How your answers change your looks
 
@@ -119,6 +127,14 @@ Each category is a set of rules over the catalogue's usage, season, garment type
 
 Filters: style (adds weight to that archetype), colour (every look has a piece in that colour), occasion (adds that occasion's bans), weather (warm = spring and summer garments, cold = autumn and winter; the dataset tags very few garments with winter alone, so single seasons would leave most categories empty). There is no budget filter because the listings have no prices. A filter combination with no valid look (Winterwear in warm weather) shows "No looks match these filters" and a button to clear them.
 
+## How the gap finder counts
+
+A complete outfit is a top with a bottom (or a dress, for occasions that allow one) plus a pair of shoes, that breaks none of the outfit rules and has no colour pair that clashes (pairing score below 0.5). The finder counts these for each occasion you pick, using only your ready-to-wear pieces in those categories. Then, for each catalogue type and colour you do not own (owned pieces count even when they are not ready to wear), it adds that one piece and counts again. The gain is the difference. One colour per type is shown (the one with the biggest gain), and only gains above zero.
+
+Measured in the browser on a 7-piece men's wardrobe (white shirt, navy blue T-shirt, blue sweater, black trousers, brown casual shoes, black formal shoes, and blue jeans marked "in the wash") for Casual, Office and Date night: **13 complete outfits now** (Casual 3, Date night 6, Office 4). Top suggestions: grey trousers +13 (3 / 6 / 4), navy blue jeans +9, navy blue shorts +9, black sandals +8, black casual shoes +8, brown formal shoes +5. The counts are checked against a brute-force count on a fixture in `tests/gaps.test.ts`.
+
+The finder only knows the catalogue's types and colours and the written rules; it does not know your budget, sizes or what is in stock, and each suggestion is a search on Myntra, not a product page.
+
 ## Architecture
 
 ![Architecture: the React app in the browser calls the style engine, the wardrobe reader and FusionBot, which use MiniLM embeddings, the bundled data and IndexedDB. An offline ML pipeline on the developer machine downloads open datasets, trains the classifier and ships the heads and catalogue; exported wardrobe corrections feed back into it.](docs/architecture.svg)
@@ -133,7 +149,9 @@ Filters: style (adds weight to that archetype), colour (every look has a piece i
 | `services/chat.ts`, `services/localChatModel.ts` | FusionBot: intents, note retrieval, optional local model |
 | `services/textModel.ts` | MiniLM sentence embeddings (mood, library search, chat) |
 | `services/collage.ts` | Outfit moodboard from real photos |
-| `services/dbService.ts` | Accounts, profiles, wardrobe photos, saved and recent looks, feedback, predictions and corrections in IndexedDB (Dexie); export and delete |
+| `services/shop.ts` | Shop search, filters, sort, product description, similar pieces, Style this piece |
+| `services/gaps.ts` | Gap finder: complete-outfit count and the gain from each missing piece |
+| `services/dbService.ts` | Accounts, profiles, wardrobe pieces and photos (Blobs), wishlist, saved and recent looks, feedback, predictions and corrections in IndexedDB (Dexie); export and delete |
 | `services/personalise.ts` | Onboarding choices; turns answers into mood words, home requests and the engine's Taste |
 | `data/` | Catalogue (1,904 items), styles, trends, quiz, archetypes, style notes |
 | `public/models/` | DINOv2-small and MiniLM (int8 ONNX), the trained heads |
@@ -149,7 +167,7 @@ npm run dev            # http://localhost:3000
 ```
 
 ```bash
-npm test               # Vitest: colour rule, classifier maths, style engine, chat, storage and schema v4, onboarding, personalisation, preferences, saved and recent looks, export and delete, catalogue, ranked lists, swaps, feedback, Discover categories (98 tests)
+npm test               # Vitest: colour rule, classifier maths, style engine, chat, storage and schema v5, wardrobe migration and editing, wishlist, shop search and filters, Style this piece, gap finder, onboarding, personalisation, preferences, saved and recent looks, export and delete, catalogue, ranked lists, swaps, feedback, Discover categories (115 tests)
 npm run lint           # TypeScript check
 npm run build          # production build in dist/
 npx vite-node scripts/eval_engine.ts   # outfit engine report: ml/reports/engine.json
@@ -218,8 +236,8 @@ Versions and checksums: [DATASET.md](DATASET.md) and [ml/data_manifest.json](ml/
 - **Narrower than a large cloud model.** The stylist can only suggest the 1,904 catalogue items or your own clothes, and only the occasions, moods and colours its rules know. FusionBot only knows its 53 notes, the styles and your profile; it cannot discuss a brand, a celebrity look or a current event. A large cloud model could do all of these, and write more varied text.
 - **No new pictures.** Outfit images are collages of real product photos, not a styled photo of a person wearing the look.
 - **Colour names are often wrong** on dark and very light items (see above), and the classifier knows 35 garment types.
-- **Dated catalogue.** Listings are from an Indian retailer, 2011 to 2017. "Search on Myntra" opens a Myntra search for the product name; the exact item may no longer be sold.
+- **Dated catalogue.** Listings are from an Indian retailer, 2011 to 2017. "Search on Myntra" opens a Myntra search for the line, colour and type (for example "men navy blue shirt"); the exact item may no longer be sold.
 - **Trends are about attention, not sales.** All 10 tracked style articles were read less this year than earlier, so the ranking shows which styles held attention best.
-- **No prices.** The catalogue has no prices, so the budget answer is stored but not used and Discover has no budget filter.
+- **No prices, sizes or stock.** The catalogue has no prices, sizes or stock, so the budget answer is stored but not used, neither Discover nor the Shop has a budget filter, and no screen shows a price or says a piece is available. The only shopping link is "Search on Myntra", a search for similar items; there are no links to Myntra product pages.
 - **Thin spots in the catalogue.** Only 6 blazers passed the cleaning (4 men's, 2 women's), few garments are tagged for winter, and men's bottoms are mostly blue or black, so some lists lean on the same colours. Product names and labels in the dataset sometimes disagree; the build drops or corrects the clear cases (see [DATASET.md](DATASET.md)).
 - **Data stays on one device.** There is no sync between devices, and clearing the browser's site data deletes accounts and wardrobes.
