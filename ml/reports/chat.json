@@ -1,0 +1,15 @@
+{
+ "date": "2026-12-14",
+ "in_scope": 36,
+ "off_topic": 10,
+ "top1_note_accuracy": 0.889,
+ "top3_note_accuracy": 0.972,
+ "in_scope_refused": 2,
+ "off_topic_refused": 1,
+ "misses": [
+  "is it ok to pair navy blue and black -> Can I wear brown and black together? (0.65)",
+  "I have wide hips and narrow shoulders, what flatters -> What suits an hourglass body shape? (0.44)",
+  "broad shoulders and slim hips, what should I wear -> What should I wear to the gym? (0.57) [routed: outfit]",
+  "basic pieces everyone should own -> What goes with a white shirt? (0.35)"
+ ]
+}
