@@ -81,7 +81,7 @@ export const LookDetail: React.FC<{
   return (
     <article>
       {onBack && <Button variant="ghost" size="sm" onClick={onBack} className="-ml-4 mb-6"><ArrowLeftIcon className="w-4 h-4" />{backLabel}</Button>}
-      <div className="grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] gap-10 lg:gap-16 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] gap-10 lg:gap-16 items-start">
         {/* The stage */}
         <div className="lg:sticky lg:top-28">
           <div className="relative">
