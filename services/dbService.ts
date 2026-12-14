@@ -1,8 +1,10 @@
-// Accounts, profiles, wardrobe photos, saved and recent looks, feedback and wardrobe corrections, stored on this device (IndexedDB via Dexie).
+// Accounts, profiles, wardrobe pieces and photos, wishlist, saved and recent looks, feedback and wardrobe corrections, stored on this
+// device (IndexedDB via Dexie).
 // Nothing leaves the browser. Same functions the app used before, with local storage underneath.
 import Dexie, { type Table } from 'dexie';
 import type { FashionCategory, OutfitWithImage, Preferences, UserProfile, WardrobeItemData } from '../types';
 import type { FeedbackEvent, FeedbackKind } from './feedback';
+import { hexOf } from './colour';
 
 interface Account {
   usernameKey: string; // lower-cased display name, unique on this device
@@ -22,7 +24,7 @@ export interface Prediction {
 
 export interface Correction extends Prediction {
   id?: number;
-  corrected: { name: string; category: WardrobeItemData['category']; color: string };
+  corrected: { name: string; category: WardrobeItemData['category']; color: string; type?: string };
   at: string;
 }
 
@@ -36,6 +38,17 @@ export interface StoredLook {
 }
 export const RECENT_LIMIT = 12;
 
+/** A wardrobe piece as stored: the fields you see, plus the account, the photo as a Blob and when it was added. */
+export interface StoredWardrobeItem extends Omit<WardrobeItemData, 'imageUrl'> {
+  uid: string;
+  added: number;     // ms since 1970; the wardrobe is listed in this order
+  photo?: Blob;      // missing for a piece added without a photo
+  legacyImage?: string; // an old photo that wasn't a base64 data URL, kept exactly as it was
+}
+
+/** A catalogue piece you want to remember. */
+export interface WishlistEntry { id?: number; uid: string; itemId: number; at: string }
+
 class FusionDB extends Dexie {
   accounts!: Table<Account, string>;
   profiles!: Table<UserProfile, string>;
@@ -44,6 +57,8 @@ class FusionDB extends Dexie {
   saved!: Table<StoredLook, number>;
   recent!: Table<StoredLook, number>;
   feedback!: Table<FeedbackEvent, number>;
+  wardrobe!: Table<StoredWardrobeItem, string>;
+  wishlist!: Table<WishlistEntry, number>;
   constructor() {
     super('fashion-fusion');
     this.version(1).stores({
@@ -60,6 +75,16 @@ class FusionDB extends Dexie {
     this.version(3).stores({ saved: '++id, uid, &[uid+key]', recent: '++id, uid, [uid+key]' });
     // V2.2: likes, dislikes and "not interested", per account. One new table; nothing existing changes.
     this.version(4).stores({ feedback: '++id, uid, [uid+key]' });
+    // V2.3: wardrobe pieces move out of the profile into their own table, photos as Blobs instead of data URLs; a wishlist.
+    // Item ids stay the same, so predictions and corrections (keyed by item id) stay linked.
+    this.version(5).stores({ wardrobe: 'id, uid', wishlist: '++id, uid, &[uid+itemId]' }).upgrade(async tx => {
+      const moved: StoredWardrobeItem[] = [];
+      await tx.table('profiles').toCollection().modify((p: UserProfile & { wardrobe?: WardrobeItemData[] }) => {
+        (p.wardrobe ?? []).forEach((w, i) => moved.push(storedFrom(w, p.uid, Number.isFinite(+w.id) && +w.id > 0 ? +w.id : i)));
+        delete p.wardrobe;
+      });
+      await tx.table('wardrobe').bulkPut(moved);
+    });
   }
 }
 
@@ -79,6 +104,81 @@ export function normaliseProfile(p: UserProfile): UserProfile {
   return { ...p, bodyProfile: p.bodyProfile ?? { bodyType: '' }, wardrobe: p.wardrobe ?? [], preferences: prefs,
     onboarding: p.onboarding ?? { done: false } };
 }
+
+// --- wardrobe photos: Blob in storage, data URL on screen ---
+/** data:image/jpeg;base64,... -> Blob, byte for byte. Anything else returns null (and is kept as it was). */
+export function dataUrlToBlob(url: string): Blob | null {
+  const m = /^data:([\w.+-]+\/[\w.+-]+);base64,([A-Za-z0-9+/]*={0,2})$/.exec(url);
+  if (!m) return null;
+  try {
+    return new Blob([Uint8Array.from(atob(m[2]), c => c.charCodeAt(0))], { type: m[1] });
+  } catch {
+    return null; // not valid base64: kept as the original text instead
+  }
+}
+
+export async function blobToDataUrl(b: Blob): Promise<string> {
+  const bytes = new Uint8Array(await b.arrayBuffer());
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return `data:${b.type};base64,${btoa(bin)}`;
+}
+
+/** The marker in a no-photo swatch, so a saved look can find the piece again after its colour or type is edited. */
+export const SWATCH_MARK = 'ff-wardrobe-item:';
+const esc = (s: string) => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+/** A drawn tile for a piece without a photo: its colour, with the type written on it. */
+export function swatchImage(item: Pick<WardrobeItemData, 'id' | 'color' | 'name'> & { type?: string }, hex: string): string {
+  const light = parseInt(hex.slice(1, 3), 16) * 0.299 + parseInt(hex.slice(3, 5), 16) * 0.587 + parseInt(hex.slice(5, 7), 16) * 0.114 > 150;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 320"><!--${SWATCH_MARK}${esc(item.id)}-->`
+    + `<rect width="240" height="320" fill="${hex}"/><text x="120" y="168" text-anchor="middle" font-family="system-ui,sans-serif" font-size="22" `
+    + `font-weight="600" fill="${light ? '#1d1d1f' : '#ffffff'}">${esc(item.type ?? item.name)}</text></svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}
+export const isSwatch = (url: string) => url.startsWith('data:image/svg+xml') && decodeURIComponent(url).includes(SWATCH_MARK);
+
+function storedFrom(w: WardrobeItemData, uid: string, added: number): StoredWardrobeItem {
+  const { imageUrl, ...fields } = w;
+  const photo = imageUrl ? dataUrlToBlob(imageUrl) : null;
+  return { ...fields, uid, added, ...(photo ? { photo } : imageUrl && !isSwatch(imageUrl) ? { legacyImage: imageUrl } : {}) };
+}
+
+async function toItem({ uid: _u, added: _a, photo, legacyImage, ...fields }: StoredWardrobeItem): Promise<WardrobeItemData> {
+  const imageUrl = photo ? await blobToDataUrl(photo) : legacyImage ?? swatchImage(fields, hexOf(fields.color));
+  return { ...fields, imageUrl };
+}
+
+/** Every piece in one account's wardrobe, oldest first. */
+export async function listWardrobe(uid: string): Promise<WardrobeItemData[]> {
+  const rows = (await db.wardrobe.where('uid').equals(uid).toArray()).sort((a, b) => a.added - b.added);
+  return Promise.all(rows.map(toItem));
+}
+
+let lastAdded = 0;
+/** Adds a piece, with or without a photo. Returns it as the app shows it. */
+export async function addWardrobeItem(uid: string, fields: Omit<WardrobeItemData, 'id' | 'imageUrl'> & { id?: string }, photo?: Blob): Promise<WardrobeItemData> {
+  lastAdded = Math.max(Date.now(), lastAdded + 1); // two pieces added in the same millisecond keep their order
+  const row: StoredWardrobeItem = { ...fields, id: fields.id ?? crypto.randomUUID(), uid, added: lastAdded, ...(photo ? { photo } : {}) };
+  await db.wardrobe.add(row);
+  return toItem(row);
+}
+
+/** Changes a piece's details. The photo never changes. */
+export async function updateWardrobeItem(id: string, patch: Partial<Omit<WardrobeItemData, 'id' | 'imageUrl'>>): Promise<WardrobeItemData | null> {
+  const row = await db.wardrobe.get(id);
+  if (!row) return null;
+  const next = { ...row, ...patch };
+  for (const k of Object.keys(patch) as (keyof typeof patch)[]) if (patch[k] === undefined) delete next[k];
+  await db.wardrobe.put(next);
+  return toItem(next);
+}
+
+/** Deletes pieces. Their predictions and corrections stay: a fixed label is still good training data. */
+export async function deleteWardrobeItems(ids: string[]): Promise<void> {
+  await db.wardrobe.bulkDelete(ids);
+}
+
+const withWardrobe = async (p: UserProfile): Promise<UserProfile> => ({ ...normaliseProfile(p), wardrobe: await listWardrobe(p.uid) });
 
 export const db = new FusionDB();
 const SESSION_KEY = 'fashion-fusion.session';
@@ -143,7 +243,7 @@ export async function createUser(username: string, password: string, email?: str
     if (mail && await db.accounts.where('email').equals(mail).first()) throw new AuthError('email-taken', 'An account with this email already exists on this device. Log in instead.');
     if (await db.accounts.get(usernameKey)) throw new AuthError('username-taken', 'Someone on this device already uses that name. Try another.');
     await db.accounts.add(account);
-    await db.profiles.put(profile);
+    await db.profiles.put(stripWardrobe(profile));
   });
   return startSession(profile);
 }
@@ -156,16 +256,17 @@ export async function loginUser(identifier: string, password: string): Promise<U
   if (!account) throw bad;
   if ((await hashPassword(password, unb64(account.salt))) !== account.hash) throw bad;
   const stored = await db.profiles.get(account.uid);
-  const profile = stored ? normaliseProfile(stored) : newProfile(account.uid, identifier.trim(), account.email);
+  const profile = stored ? await withWardrobe(stored) : newProfile(account.uid, identifier.trim(), account.email);
   return startSession(profile);
 }
 
 /** A profile without a password, for trying the app. */
 export async function continueAsGuest(): Promise<UserProfile> {
-  let profile = await db.profiles.get(GUEST_UID).then(p => p && normaliseProfile(p));
+  const stored = await db.profiles.get(GUEST_UID);
+  let profile = stored && await withWardrobe(stored);
   if (!profile) {
     profile = newProfile(GUEST_UID, 'Guest');
-    await db.profiles.put(profile);
+    await db.profiles.put(stripWardrobe(profile));
   }
   return startSession(profile);
 }
@@ -173,7 +274,7 @@ export async function continueAsGuest(): Promise<UserProfile> {
 export async function getCurrentUser(): Promise<UserProfile | null> {
   const uid = localStorage.getItem(SESSION_KEY);
   const p = uid ? await db.profiles.get(uid) : undefined;
-  return p ? normaliseProfile(p) : null;
+  return p ? withWardrobe(p) : null;
 }
 
 export async function logout(): Promise<void> {
@@ -183,20 +284,24 @@ export async function logout(): Promise<void> {
 
 export async function getUserProfile(uid: string): Promise<UserProfile | null> {
   const p = await db.profiles.get(uid);
-  return p ? normaliseProfile(p) : null;
+  return p ? withWardrobe(p) : null;
 }
 
+/** The profile without its wardrobe, which has its own table. */
+const stripWardrobe = ({ wardrobe: _w, ...rest }: UserProfile) => rest as UserProfile;
+
+/** Saves the profile's answers and settings. Wardrobe pieces are saved on their own (addWardrobeItem and friends). */
 export async function saveUserProfile(profile: UserProfile): Promise<void> {
-  await db.profiles.put(profile);
+  await db.profiles.put(stripWardrobe(profile));
 }
 
-/** Every profile on this device, for the admin page. */
+/** Every profile on this device, with its wardrobe, for the admin page. */
 export async function getAllUsers(): Promise<UserProfile[]> {
-  return (await db.profiles.toArray()).map(normaliseProfile);
+  return Promise.all((await db.profiles.toArray()).map(withWardrobe));
 }
 
-/** Stores a wardrobe photo as a JPEG data URL (longest side 512 px) inside the profile. */
-export async function uploadWardrobeImage(file: File): Promise<string> {
+/** Shrinks a wardrobe photo to a JPEG Blob, longest side 512 px. */
+export async function uploadWardrobeImage(file: Blob): Promise<Blob> {
   const bmp = await createImageBitmap(file);
   const k = Math.min(1, 512 / Math.max(bmp.width, bmp.height));
   const canvas = document.createElement('canvas');
@@ -204,7 +309,7 @@ export async function uploadWardrobeImage(file: File): Promise<string> {
   canvas.height = Math.round(bmp.height * k);
   canvas.getContext('2d')!.drawImage(bmp, 0, 0, canvas.width, canvas.height);
   bmp.close();
-  return canvas.toDataURL('image/jpeg', 0.85);
+  return new Promise((resolve, reject) => canvas.toBlob(b => (b ? resolve(b) : reject(new Error("couldn't encode the photo"))), 'image/jpeg', 0.85));
 }
 
 export async function savePrediction(p: Prediction): Promise<void> {
@@ -215,7 +320,8 @@ export async function savePrediction(p: Prediction): Promise<void> {
 export async function recordCorrection(itemId: string, corrected: Correction['corrected']): Promise<boolean> {
   const p = await db.predictions.get(itemId);
   if (!p) return false;
-  const same = p.predicted.name === corrected.name && p.predicted.category === corrected.category && p.predicted.color === corrected.color;
+  const same = p.predicted.name === corrected.name && p.predicted.category === corrected.category && p.predicted.color === corrected.color
+    && (corrected.type === undefined || corrected.type === p.predicted.type);
   await db.corrections.where('itemId').equals(itemId).delete();
   if (!same) await db.corrections.add({ ...p, corrected, at: new Date().toISOString() });
   return !same;
@@ -287,6 +393,22 @@ export async function clearFeedback(uid: string): Promise<void> {
   await db.feedback.where('uid').equals(uid).delete();
 }
 
+// --- wishlist: catalogue pieces you want to remember ---
+export async function addToWishlist(uid: string, itemId: number): Promise<void> {
+  await db.transaction('rw', db.wishlist, async () => {
+    if (!await db.wishlist.where({ uid, itemId }).first()) await db.wishlist.add({ uid, itemId, at: new Date().toISOString() });
+  });
+}
+
+export async function removeFromWishlist(uid: string, itemId: number): Promise<void> {
+  await db.wishlist.where({ uid, itemId }).delete();
+}
+
+/** Newest first. */
+export async function listWishlist(uid: string): Promise<WishlistEntry[]> {
+  return (await db.wishlist.where('uid').equals(uid).toArray()).sort((a, b) => b.at.localeCompare(a.at) || b.id! - a.id!);
+}
+
 // --- your data ---
 /** A look without its moodboard picture or your own photos (both are large data URLs), for the export file. */
 const lean = (s: StoredLook) => ({ name: s.look.name, description: s.look.description, at: s.at,
@@ -294,8 +416,8 @@ const lean = (s: StoredLook) => ({ name: s.look.name, description: s.look.descri
 
 /** Everything this device keeps about one account, as plain JSON. No password data and no photos. */
 export async function exportUserData(uid: string) {
-  const [account, profile, saved, recent, feedback] = await Promise.all([db.accounts.where('uid').equals(uid).first(), getUserProfile(uid), listSaved(uid),
-    listRecent(uid), listFeedback(uid)]);
+  const [account, profile, saved, recent, feedback, wishlist] = await Promise.all([db.accounts.where('uid').equals(uid).first(), getUserProfile(uid),
+    listSaved(uid), listRecent(uid), listFeedback(uid), listWishlist(uid)]);
   if (!profile) throw new Error('No profile for this account on this device.');
   const { wardrobe, ...rest } = profile;
   return {
@@ -304,6 +426,7 @@ export async function exportUserData(uid: string) {
     account: { username: profile.username, email: account?.email ?? profile.email ?? null, guest: uid === GUEST_UID },
     profile: rest,
     wardrobe: wardrobe.map(({ imageUrl: _photo, ...item }) => item),
+    wishlist: wishlist.map(({ itemId, at }) => ({ catalogueId: itemId, at })),
     savedLooks: saved.map(lean),
     recentlyViewed: recent.map(lean),
     feedback: feedback.map(({ kind, target, at, pieces, style }) => ({ kind, target, at, style,
@@ -313,7 +436,7 @@ export async function exportUserData(uid: string) {
 
 /** Deletes an account (or the guest profile) and everything stored for it on this device, then signs out. */
 export async function deleteAccount(uid: string): Promise<void> {
-  await db.transaction('rw', [db.accounts, db.profiles, db.saved, db.recent, db.predictions, db.corrections, db.feedback], async () => {
+  await db.transaction('rw', [db.accounts, db.profiles, db.saved, db.recent, db.predictions, db.corrections, db.feedback, db.wardrobe, db.wishlist], async () => {
     await db.accounts.where('uid').equals(uid).delete();
     await db.profiles.delete(uid);
     await db.saved.where('uid').equals(uid).delete();
@@ -321,6 +444,8 @@ export async function deleteAccount(uid: string): Promise<void> {
     await db.predictions.where('uid').equals(uid).delete();
     await db.corrections.where('uid').equals(uid).delete();
     await db.feedback.where('uid').equals(uid).delete();
+    await db.wardrobe.where('uid').equals(uid).delete();
+    await db.wishlist.where('uid').equals(uid).delete();
   });
   if (localStorage.getItem(SESSION_KEY) === uid) await logout();
 }
