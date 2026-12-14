@@ -77,7 +77,7 @@ export const LookDetail: React.FC<{
           {image ? <img src={image} alt={`Moodboard of the ${look.name}`} className="w-full aspect-square object-cover" /> : <div className="skeleton aspect-square" aria-hidden="true" />}
         </div>
         <div>
-          <p className="text-sm text-ink-3">{look.style} · {look.occasion} · {look.season}</p>
+          <p className="text-sm text-ink-3">{look.style} · {look.occasion} · {look.season}{look.pieces.every(p => p.owned) && ' · Every piece is yours'}</p>
           <h2 className="display text-2xl md:text-3xl mt-1">{look.name}</h2>
           <Swatches palette={look.palette} showNames className="mt-4" />
           {look.why.length > 0 && (
