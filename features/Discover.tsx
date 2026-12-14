@@ -19,7 +19,7 @@ const PAGE = 12;
 const Select: React.FC<{ label: string; value: string; onChange: (v: string) => void; any: string; options: { id: string; label: string }[] }> = ({ label, value, onChange, any, options }) => (
   <label className="block">
     <span className="block text-xs font-semibold text-ink-2 mb-1">{label}</span>
-    <select value={value} onChange={e => onChange(e.target.value)} className={`${fieldClass} h-10 text-sm`}>
+    <select name={label.toLowerCase()} value={value} onChange={e => onChange(e.target.value)} className={`${fieldClass} h-10 text-sm`}>
       <option value="">{any}</option>
       {options.map(o => <option key={o.id} value={o.id}>{o.label}</option>)}
     </select>
