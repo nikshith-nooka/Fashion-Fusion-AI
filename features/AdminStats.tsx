@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { getAllUsers } from '../services/dbService';
+import { getAllUsers, getCorrections, type Correction } from '../services/dbService';
+import { pieceFromWardrobe } from '../services/styleEngine';
 import { useProfile } from '../contexts/ProfileContext';
 import { LoadingSpinner } from '../components/LoadingSpinner';
 import type { UserProfile } from '../types';
@@ -8,6 +9,7 @@ import type { UserProfile } from '../types';
 export const AdminStats: React.FC = () => {
     const { username: adminUsername } = useProfile();
     const [users, setUsers] = useState<UserProfile[]>([]);
+    const [corrections, setCorrections] = useState<Correction[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
@@ -15,7 +17,8 @@ export const AdminStats: React.FC = () => {
         const fetchUsers = async () => {
             setIsLoading(true);
             try {
-                const allUsers = await getAllUsers();
+                const [allUsers, fixes] = await Promise.all([getAllUsers(), getCorrections()]);
+                setCorrections(fixes);
                 // Filter out the current admin user from the list
                 const otherUsers = allUsers.filter(user => user.username.toLowerCase() !== adminUsername.toLowerCase());
                 setUsers(otherUsers);
@@ -28,6 +31,23 @@ export const AdminStats: React.FC = () => {
 
         fetchUsers();
     }, [adminUsername]);
+
+    // Wardrobe fixes in the format ml/train_garments.py --feedback reads.
+    const exportCorrections = () => {
+        const rows = corrections.map(c => ({
+            features: c.features,
+            category: c.corrected.category,
+            type: pieceFromWardrobe({ id: c.itemId, imageUrl: '', ...c.corrected }).type,
+            name: c.corrected.name,
+            color: c.corrected.color,
+            predicted: c.predicted,
+            at: c.at,
+        }));
+        const url = URL.createObjectURL(new Blob([JSON.stringify(rows)], { type: 'application/json' }));
+        const a = Object.assign(document.createElement('a'), { href: url, download: 'fashion-fusion-corrections.json' });
+        a.click();
+        URL.revokeObjectURL(url);
+    };
 
     if (isLoading) {
         return <LoadingSpinner text="Fetching User Data..." />;
@@ -47,7 +67,7 @@ export const AdminStats: React.FC = () => {
             <div className="text-center">
                 <h2 className="text-4xl font-bold font-syne tracking-tighter mb-2">Admin Dashboard</h2>
                 <p className="text-lg text-gray-500 dark:text-gray-400 mb-8">
-                    Overview of all registered users.
+                    Overview of everyone who uses Fashion Fusion on this device.
                 </p>
             </div>
 
@@ -101,6 +121,27 @@ export const AdminStats: React.FC = () => {
                     </table>
                 </div>
 
+            </motion.div>
+
+            <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.1 }}
+                className="mt-8 bg-white/60 dark:bg-black/20 backdrop-blur-xl border border-gray-300 dark:border-white/10 p-4 sm:p-6 md:p-8 rounded-2xl shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+            >
+                <div>
+                    <h3 className="text-xl font-bold font-syne tracking-tight text-cyan-600 dark:text-cyan-300">Wardrobe Corrections</h3>
+                    <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                        {corrections.length} item{corrections.length === 1 ? '' : 's'} renamed or re-sorted by people on this device. Export them to improve the wardrobe scanner.
+                    </p>
+                </div>
+                <button
+                    onClick={exportCorrections}
+                    disabled={!corrections.length}
+                    className="px-6 py-2 bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-semibold rounded-lg shadow-lg hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:scale-100 transition-transform whitespace-nowrap"
+                >
+                    Export Corrections
+                </button>
             </motion.div>
         </div>
     );
