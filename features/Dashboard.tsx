@@ -96,14 +96,14 @@ export const Dashboard: React.FC<DashboardProps> = ({ setView }) => {
       >
         <FeatureCard
           title="AI Stylist"
-          description="Fuse your mood, occasion, and personal style. Get hyper-personalized outfits curated by our advanced AI."
+          description="Fuse your mood, occasion, and personal style. Get outfit ideas built from real pieces you can shop or already own."
           buttonText="Get Styled"
           icon={<StylistIcon />}
           onClick={() => setView('stylist')}
         />
         <FeatureCard
           title="Style DNA Quiz"
-          description={styleDNA ? "You've found your Style DNA! Want to take the quiz again?" : "Take our fun, psychology-backed quiz to discover your unique fashion personality and unlock deeper personalization."}
+          description={styleDNA ? "You've found your Style DNA! Want to take the quiz again?" : "Take our fun quiz to discover your unique fashion personality and unlock deeper personalization."}
           buttonText={styleDNA ? "Retake Quiz" : "Find My DNA"}
           icon={<QuizIcon />}
           onClick={() => setView('quiz')}
@@ -111,21 +111,21 @@ export const Dashboard: React.FC<DashboardProps> = ({ setView }) => {
         />
         <FeatureCard
           title="Digital Wardrobe"
-          description="Scan your closet by uploading photos of your clothes. Let our AI categorize everything and help you build outfits with what you already own."
+          description="Scan your closet by uploading photos of your clothes. We sort each piece by type and colour and help you build outfits with what you already own."
           buttonText="Open Wardrobe"
           icon={<WardrobeIcon />}
           onClick={() => setView('wardrobe')}
         />
         <FeatureCard
           title="FusionBot AI"
-          description="Chat with our witty AI stylist for real-time fashion advice, outfit roasting, and answers to all your style questions."
+          description="Chat with our witty stylist for quick fashion advice, outfit ideas from your wardrobe, and answers to your style questions."
           buttonText="Chat Now"
           icon={<BotIcon />}
           onClick={() => setView('bot')}
         />
         <FeatureCard
           title="Trend Pulse"
-          description="Tap into the zeitgeist. Get real-time fashion trends analyzed by AI, with sources from across the web."
+          description="Tap into the zeitgeist. See which styles people are reading about most, with sources."
           buttonText="See Trends"
           icon={<TrendsIcon />}
           onClick={() => setView('trends')}
