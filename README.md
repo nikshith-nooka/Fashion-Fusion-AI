@@ -15,9 +15,29 @@ There is no API key, no cloud AI and no account server. Accounts, profiles and w
 | **Fashion Library** | 37 styles with Wikipedia descriptions. Search by name, alias, or a description ("hiking clothes worn in the city" finds Gorpcore). A starter look is built from the catalogue. If nothing matches by name it says which style is the closest match. |
 | **Trend Pulse** | Ranked from Wikipedia page views of 10 style articles over the last 12 months, with the source links. |
 | **FusionBot** (chat) | Outfit requests go to the stylist, wardrobe and Style DNA questions are answered from your profile, "what is X" from the library, and everything else from 53 written style notes found by sentence similarity. Off-topic questions get a polite "not my area". Optionally, a small local language model (Qwen2.5-0.5B-Instruct) can reword the notes into a reply; it is slower and less accurate than the notes, so it is not installed by default. |
-| **Accounts, profile, admin** | Local accounts (PBKDF2-hashed passwords) or guest mode. The admin view lists the accounts on this device and exports wardrobe corrections. |
+| **Accounts, onboarding, profile, admin** | Local accounts with an email and a display name (PBKDF2-hashed passwords), or guest mode. After sign-up, optional questions (collection, age range, region, styles, colours, sizes and fit, budget, brands, occasions, climate) shape the home screen and the looks. Every answer can be skipped and changed later in Profile. The admin view lists the accounts on this device and exports wardrobe corrections. |
 
-Every screen has its own address (`/stylist`, `/library`, `/bot`, `/trends`, `/wardrobe`, `/profile`, `/quiz`, `/admin`), and the look, layout, colours and dark mode are the same as the original app.
+## Screens
+
+| Screen | Address | What it does |
+|---|---|---|
+| Welcome | `/` (signed out) | What the app does in three steps, with sign up, log in and guest buttons |
+| Sign up, log in | `/signup`, `/login` | Email, display name and password, with an error under the field that needs fixing. Log in with your email (older accounts can use their name). There is no password recovery: accounts live in this browser only. |
+| Onboarding | `/onboarding` | One question group per screen with Back, Skip and Continue, a progress bar, and "Skip setup". Ends with an offer to take the Style DNA quiz. |
+| Home | `/` | A greeting, "Style me now", two looks built from your answers, your Style DNA, shortcuts and pieces from brands you picked |
+| Stylist | `/stylist` | Outfit for a mood and occasion, from the catalogue or your wardrobe |
+| Wardrobe | `/wardrobe` | Add photos of your clothes; edit or remove each item |
+| FusionBot | `/bot` | Style questions in a chat |
+| Style library | `/library` | Look up a style and get a starter look |
+| Trend Pulse | `/trends` | Styles ranked by how much people read about them |
+| Style DNA quiz | `/quiz` | Five questions, a style name and a palette |
+| Profile | `/profile` | Every onboarding answer, editable in place, plus body shape, account and Style DNA |
+| More | `/more` | On phones: the screens that are not in the bottom tab bar, theme and log out |
+| Admin | `/admin` | Accounts on this device and wardrobe corrections export (admin account only) |
+
+On phones the main screens sit in a bottom tab bar; on wider screens they are in a sidebar. Light and dark themes follow the system setting and can be switched in the app. Product photos are the real catalogue photos; shop links say "Search on Myntra" and open a search, because the listings are from 2011 to 2017 and prices or stock are not known.
+
+**Stored data.** The IndexedDB schema is at version 2. Accounts gained an optional unique email; profiles gained `email`, `preferences` (the onboarding answers) and `onboarding` (done or skipped). Upgrading from version 1 keeps every account, profile and wardrobe item, and sets the collection from the old gender field so existing looks do not change.
 
 ## Architecture
 
@@ -46,7 +66,7 @@ npm run dev            # http://localhost:3000
 ```
 
 ```bash
-npm test               # Vitest: colour rule, classifier maths, style engine, chat, storage (46 tests)
+npm test               # Vitest: colour rule, classifier maths, style engine, chat, storage, onboarding, personalisation (56 tests)
 npm run lint           # TypeScript check
 npm run build          # production build in dist/
 ```
@@ -101,6 +121,6 @@ Versions and checksums: [DATASET.md](DATASET.md) and [ml/data_manifest.json](ml/
 - **Narrower than a large cloud model.** The stylist can only suggest the 289 catalogue items or your own clothes, and only the occasions, moods and colours its rules know. FusionBot only knows its 53 notes, the styles and your profile; it cannot discuss a brand, a celebrity look or a current event. A large cloud model could do all of these, and write more varied text.
 - **No new pictures.** Outfit images are collages of real product photos, not a styled photo of a person wearing the look.
 - **Colour names are often wrong** on dark and very light items (see above), and the classifier knows 35 garment types.
-- **Dated catalogue.** Listings are from an Indian retailer, 2011 to 2017. "Buy Now" opens a Myntra search for the product name; the exact item may no longer be sold.
+- **Dated catalogue.** Listings are from an Indian retailer, 2011 to 2017. "Search on Myntra" opens a Myntra search for the product name; the exact item may no longer be sold.
 - **Trends are about attention, not sales.** All 10 tracked style articles were read less this year than earlier, so the ranking shows which styles held attention best.
 - **Data stays on one device.** There is no sync between devices, and clearing the browser's site data deletes accounts and wardrobes.
