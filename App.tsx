@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { getCurrentUser, logout, onAuthChange } from './services/dbService';
+import { accountKind, getCurrentUser, logout, onAuthChange } from './services/dbService';
+import { signOutServer, startSync, stopSync } from './services/serverSync';
 import { Sidebar, BottomTabs } from './components/Sidebar';
 import { Header } from './components/Header';
 import { Dashboard } from './features/Dashboard';
@@ -82,6 +83,7 @@ const App: React.FC = () => {
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
   const navigate = useNavigate();
+  const { pathname } = useLocation();
 
   useEffect(() => {
     getCurrentUser().then(user => {
@@ -91,8 +93,16 @@ const App: React.FC = () => {
     return onAuthChange(setCurrentUser);
   }, []);
 
+  // A server account syncs while it is signed in; device accounts and guests never send anything.
+  const uid = currentUser?.uid;
+  useEffect(() => {
+    if (uid && accountKind(uid) === 'server') startSync(uid);
+    else stopSync();
+  }, [uid]);
+
   const handleLogout = async () => {
-    await logout();
+    if (uid && accountKind(uid) === 'server') await signOutServer();
+    else await logout();
     navigate('/');
   };
 
@@ -103,7 +113,7 @@ const App: React.FC = () => {
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70] focus:bg-surface focus:px-4 focus:py-2 focus:rounded-ctl focus:shadow-pop">Skip to content</a>
         {authLoading ? (
           <div className="h-full flex items-center justify-center"><LoadingSpinner text="Opening Fashion Fusion" /></div>
-        ) : !currentUser ? (
+        ) : !currentUser || /^\/(reset-password|verify-email)/.test(pathname) ? (
           <Auth />
         ) : (
           <ProfileProvider key={currentUser.uid} userProfile={currentUser}>
