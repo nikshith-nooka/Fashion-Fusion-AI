@@ -12,8 +12,7 @@
     "fetch-chat-model": "node scripts/fetch-chat-model.mjs"
   },
   "dependencies": {
-    "@fontsource/poppins": "^5.3.1",
-    "@fontsource/syne": "^5.3.1",
+    "@fontsource-variable/archivo": "^5.3.1",
     "@huggingface/transformers": "^4.3.2",
     "dexie": "^4.4.7",
     "framer-motion": "11.2.12",
