@@ -1,11 +1,15 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useProfile } from '../contexts/ProfileContext';
-import { useFeatureState, type HomeLook } from '../contexts/FeatureStateContext';
+import { useFeatureState, useOpenLook, type HomeLook } from '../contexts/FeatureStateContext';
+import { useLive } from '../contexts/useLive';
+import { clearRecent, listRecent, listSaved } from '../services/dbService';
+import { LookStrip, LookThumb, SaveLookButton } from '../components/OutfitCard';
+import { useToast } from '../components/Toast';
 import { generateOutfitsForMood, pieceFromCatalog, shopUrl } from '../services/styleEngine';
 import { generateImageForOutfit } from '../services/collage';
-import { answeredCount, brandPicks, buildHomeLooks, moodFromPreferences, OCCASION_CHOICES, withoutMoodQuote } from '../services/personalise';
+import { answeredCount, brandPicks, buildHomeLooks, moodFromPreferences, OCCASION_CHOICES, tasteFromPreferences, withoutMoodQuote } from '../services/personalise';
 import { Button, Card, ErrorNote, ProductImage, Skeleton, buttonClass } from '../components/ui';
-import { BookIcon, ChatIcon, ExternalIcon, HangerIcon, ShuffleIcon, SparkIcon, TrendIcon } from '../components/Icons';
+import { BookIcon, BookmarkIcon, ChatIcon, ClockIcon, ExternalIcon, HangerIcon, ShuffleIcon, SparkIcon, TrendIcon } from '../components/Icons';
 import type { View } from '../App';
 
 const greeting = () => {
@@ -13,33 +17,46 @@ const greeting = () => {
   return h < 5 ? 'Good evening' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
 };
 
+/** The moodboard for a home look, built when it is opened or saved. */
+const withImage = async ({ pieces, label: _l, occasion: _o, mood: _m, ...outfit }: HomeLook) => ({ ...outfit, imageUrl: await generateImageForOutfit(pieces) });
+
 /** A look as a small mosaic of its real piece photos. */
 const LookTile: React.FC<{ look: HomeLook; onOpen: () => void; busy: boolean }> = ({ look, onOpen, busy }) => {
-  const pieces = look.pieces.slice(0, 4);
   return (
     <Card as="article" className="overflow-hidden flex flex-col">
-      {/* Same strip height for every look; the pieces share it, so a short look has no empty cells. */}
-      <div className="grid gap-px bg-line aspect-[3/1]" style={{ gridTemplateColumns: `repeat(${pieces.length}, minmax(0, 1fr))` }}>
-        {pieces.map((p, i) => (
-          <ProductImage key={i} src={p.image} alt={p.name} contain={!p.owned} className="h-full" />
-        ))}
-      </div>
+      <LookStrip items={look.items} />
       <div className="p-5 flex flex-col flex-1">
         <p className="text-xs font-semibold text-accent">{look.label}</p>
         <h3 className="display text-xl mt-1">{look.name}</h3>
         <p className="text-sm text-ink-2 mt-2 line-clamp-2">{look.description}</p>
-        <div className="mt-auto pt-5">
+        <div className="mt-auto pt-5 flex flex-wrap gap-2">
           <Button variant="secondary" size="sm" onClick={onOpen} disabled={busy}>{busy ? 'Opening…' : 'See the pieces'}</Button>
+          <SaveLookButton items={look.items} getLook={() => withImage(look)} />
         </div>
       </div>
     </Card>
   );
 };
 
+/** A one-line empty state for a home section. */
+const EmptyRow: React.FC<{ icon: React.ReactNode; title: string; children: React.ReactNode }> = ({ icon, title, children }) => (
+  <div className="flex items-center gap-4 rounded-card border border-dashed border-line px-5 py-5">
+    <span className="w-10 h-10 rounded-full bg-accent-soft text-accent flex items-center justify-center shrink-0">{icon}</span>
+    <span><span className="block font-semibold">{title}</span><span className="block text-sm text-ink-2">{children}</span></span>
+  </div>
+);
+
 export const Dashboard: React.FC<{ setView: (view: View) => void }> = ({ setView }) => {
   const profile = useProfile();
-  const { username, styleDNA, preferences, wardrobe, gender, bodyProfile } = profile;
-  const { homeLooks, setHomeLooks, setStylistResult, setStylistError } = useFeatureState();
+  const { uid, username, styleDNA, preferences, wardrobe, gender, bodyProfile } = profile;
+  const { homeLooks: home, setHomeLooks } = useFeatureState();
+  const showLook = useOpenLook();
+  const toast = useToast();
+  const saved = useLive(() => listSaved(uid), [uid]);
+  const recent = useLive(() => listRecent(uid), [uid]);
+  // The answers the home looks depend on: change one in Profile and new looks are built.
+  const key = JSON.stringify([preferences, gender, styleDNA?.title, bodyProfile.bodyType, wardrobe.map(w => w.id)]);
+  const homeLooks = home?.looks;
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [opening, setOpening] = useState<string | null>(null);
@@ -51,25 +68,22 @@ export const Dashboard: React.FC<{ setView: (view: View) => void }> = ({ setView
     setLoading(true);
     setError(null);
     try {
-      setHomeLooks(await buildHomeLooks(preferences, gender, wardrobe, styleDNA ?? undefined, bodyProfile));
+      setHomeLooks({ key, looks: await buildHomeLooks(preferences, gender, wardrobe, styleDNA ?? undefined, bodyProfile) });
     } catch (e) {
       console.error(e);
       setError("We couldn't put your looks together just now.");
     } finally {
       setLoading(false);
     }
-  }, [preferences, gender, wardrobe, styleDNA, bodyProfile, setHomeLooks]);
+  }, [key, preferences, gender, wardrobe, styleDNA, bodyProfile, setHomeLooks]);
 
-  useEffect(() => { if (!homeLooks) makeLooks(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (home?.key !== key) makeLooks(); }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Open a look in the Stylist with its moodboard.
-  const open = async (key: string, look: Omit<HomeLook, 'label' | 'occasion' | 'mood'>) => {
-    setOpening(key);
+  const open = async (id: string, look: HomeLook) => {
+    setOpening(id);
     try {
-      const { pieces, ...outfit } = look;
-      setStylistResult({ ...outfit, imageUrl: await generateImageForOutfit(pieces) });
-      setStylistError(null);
-      setView('stylist');
+      showLook(await withImage(look));
     } catch (e) {
       console.error(e);
       setError("We couldn't open that look. Try again.");
@@ -83,8 +97,9 @@ export const Dashboard: React.FC<{ setView: (view: View) => void }> = ({ setView
     try {
       const occ = OCCASION_CHOICES.find(o => o.id === preferences.occasions[0]);
       const mood = [occ?.mood, moodFromPreferences(preferences)].filter(Boolean).join(' ');
-      const look = withoutMoodQuote(await generateOutfitsForMood(mood, occ?.occasion ?? '', gender, wardrobe.length > 0, wardrobe, styleDNA ?? undefined, bodyProfile), mood);
-      await open('now', look);
+      const look = withoutMoodQuote(await generateOutfitsForMood(mood, occ?.occasion ?? '', gender, wardrobe.length > 0, wardrobe, styleDNA ?? undefined,
+        bodyProfile, undefined, undefined, tasteFromPreferences(preferences)), mood);
+      await open('now', { ...look, label: '', occasion: '', mood });
     } catch (e) {
       console.error(e);
       setError("We couldn't put a look together just now.");
@@ -131,6 +146,34 @@ export const Dashboard: React.FC<{ setView: (view: View) => void }> = ({ setView
             : homeLooks.map((l, i) => <LookTile key={`${l.name}-${i}`} look={l} busy={opening === String(i)} onOpen={() => open(String(i), l)} />)}
         </div>
         {loading && <p role="status" className="sr-only">Putting your looks together</p>}
+      </section>
+
+      <section aria-labelledby="saved-h">
+        <div className="flex items-center justify-between mb-5">
+          <h2 id="saved-h" className="text-xl font-semibold">Saved looks</h2>
+          {!!saved?.length && <Button variant="ghost" size="sm" onClick={() => setView('saved')}>See all {saved.length}</Button>}
+        </div>
+        {saved && (saved.length ? (
+          <ul className="grid gap-4 grid-cols-2 lg:grid-cols-4">
+            {saved.slice(0, 4).map(s => <li key={s.id}><LookThumb look={s.look} onOpen={() => showLook(s.look)} className="h-full" /></li>)}
+          </ul>
+        ) : (
+          <EmptyRow icon={<BookmarkIcon className="w-5 h-5" />} title="Nothing saved yet">Tap Save on any look to keep it here.</EmptyRow>
+        ))}
+      </section>
+
+      <section aria-labelledby="recent-h">
+        <div className="flex items-center justify-between mb-5">
+          <h2 id="recent-h" className="text-xl font-semibold">Recently viewed</h2>
+          {!!recent?.length && <Button variant="ghost" size="sm" onClick={async () => { await clearRecent(uid); toast('Recently viewed cleared'); }}>Clear</Button>}
+        </div>
+        {recent && (recent.length ? (
+          <ul className="flex gap-4 overflow-x-auto snap-x scroll-px-4 pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 sm:scroll-px-0">
+            {recent.map(r => <li key={r.id} className="w-52 sm:w-60 shrink-0 snap-start"><LookThumb look={r.look} onOpen={() => showLook(r.look)} className="h-full" /></li>)}
+          </ul>
+        ) : (
+          <EmptyRow icon={<ClockIcon className="w-5 h-5" />} title="No looks opened yet">Looks you open show up here, so you can find them again.</EmptyRow>
+        ))}
       </section>
 
       <section className="grid gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
