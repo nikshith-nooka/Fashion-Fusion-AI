@@ -210,7 +210,7 @@ export function pieceFromWardrobe(item: WardrobeItem): Piece {
   const colour = colourInfo(item.color)?.name ?? item.color;
   return { name: item.name, type, category: item.category, colour, image: item.imageUrl, owned: true, usage: TYPE_USAGE[type] ?? 'Casual' };
 }
-const pieceFromCatalog = (i: CatalogItem): Piece => ({ name: i.name, type: i.type, category: i.category, colour: i.colour,
+export const pieceFromCatalog = (i: CatalogItem): Piece => ({ name: i.name, type: i.type, category: i.category, colour: i.colour,
   image: `${import.meta.env?.BASE_URL ?? '/'}${i.image}`, owned: false, usage: i.usage, gender: i.gender });
 
 type Slot = { category: Category; optional?: boolean };
@@ -363,7 +363,7 @@ function writeOutfit(pieces: Piece[], w: WriteInput): GeneratedOutfit {
       : w.palette.includes(p.colour) && w.styleDNA ? `Matches your ${w.styleDNA.colorPalette.name} palette.`
       : ARCHETYPES[a1].colours.includes(p.colour) ? `${cap(an(ARCHETYPES[a1].modifier))} ${ARCHETYPES[a1].modifier.toLowerCase()} favourite colour.`
       : colourInfo(p.colour)?.neutral ? 'An easy neutral that goes with everything here.' : `A pop of ${p.colour.toLowerCase()}.`;
-    return { name: p.name, description: `This ${label(p)} ${pick(ROLE[p.category], w.rng)}. ${why}`, purchaseUrl: shopUrl(p, w.gender) };
+    return { name: p.name, description: `This ${label(p)} ${pick(ROLE[p.category], w.rng)}. ${why}`, purchaseUrl: shopUrl(p, w.gender), image: p.image };
   });
 
   const top = pieces.find(p => p.category === 'Tops'), bottom = pieces.find(p => p.category === 'Bottoms');
@@ -433,7 +433,7 @@ export async function getFashionStyleInfo(query: string, gender: UserProfile['ge
     const it = scored[0].i;
     used.add(it.id);
     const signature = style.colours.includes(it.colour) ? ` in one of the style's signature colours, ${it.colour.toLowerCase()}` : '';
-    return { name: it.name, description: `A ${it.type.toLowerCase()}${signature}.`, purchaseUrl: shopUrl(it) };
+    return { name: it.name, description: `A ${it.type.toLowerCase()}${signature}.`, purchaseUrl: shopUrl(it), image: pieceFromCatalog(it).image };
   }).filter((x): x is NonNullable<typeof x> => !!x);
   return {
     styleName: style.styleName,
@@ -454,6 +454,26 @@ const monthName = (ym: string) => `${MONTHS[+ym.slice(5, 7) - 1]} ${ym.slice(0, 
 /** The 5 trend styles whose Wikipedia readership held up best, weighted by how many people read about them. */
 export function rankTrends(rows: TrendRow[]): TrendRow[] {
   return [...rows].sort((a, b) => b.momentum * Math.log10(b.recentMonthly) - a.momentum * Math.log10(a.recentMonthly)).slice(0, 5);
+}
+
+export interface TrendCard {
+  rank: number; styleName: string; intro: string; keyPieces: string[]; monthlyReaders: number; change: number;
+  source: { uri: string; title: string }; image?: string;
+}
+
+/** The same ranking as getFashionTrends, as fields for cards, with a catalogue photo of one of the style's key pieces. */
+export function getTrendCards(): { cards: TrendCard[]; from: string; to: string; allViews: string } {
+  const data = trendsData as { meta: { from: string; to: string }; trends: TrendRow[] };
+  const top = rankTrends(data.trends);
+  const cards = top.map((t, i) => {
+    const s = STYLES.find(x => x.styleName === t.styleName)!;
+    const item = s.types.map(ty => CATALOG.find(c => c.type === ty && s.colours.includes(c.colour)) ?? CATALOG.find(c => c.type === ty)).find(Boolean);
+    return { rank: i + 1, styleName: s.styleName, intro: s.description.split(/(?<=[.!?])\s+/).slice(0, 2).join(' '),
+      keyPieces: s.keyElements.slice(0, 4), monthlyReaders: t.recentMonthly, change: Math.round((t.momentum - 1) * 100),
+      source: { uri: s.source!.uri, title: `Wikipedia: ${s.source!.title}` }, image: item ? pieceFromCatalog(item).image : undefined };
+  });
+  const allViews = `https://pageviews.wmcloud.org/?project=en.wikipedia.org&platform=all-access&agent=user&range=latest-90&pages=${top.map(t => encodeURIComponent(t.article.replace(/ /g, '_'))).join('|')}`;
+  return { cards, from: monthName(data.meta.from), to: monthName(data.meta.to), allViews };
 }
 
 export async function getFashionTrends(): Promise<TrendResult> {
