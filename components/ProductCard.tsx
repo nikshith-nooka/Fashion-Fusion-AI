@@ -1,7 +1,7 @@
 // A catalogue piece as a card (photo, brand, name, colour and type) that opens its product page, and the honest shop link.
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ProductImage } from './ui';
+import { ProductImage, WebLinkNote } from './ui';
 import { ExternalIcon } from './Icons';
 import { pieceFromCatalog, shopUrl, type CatalogItem } from '../services/outfits';
 
@@ -21,10 +21,13 @@ export const ProductCard: React.FC<{ item: CatalogItem; footer?: React.ReactNode
   </article>
 );
 
-/** "Search on Myntra": a search for similar items, never a product page (the sample's listings are from 2011 to 2017). */
-export const MyntraLink: React.FC<{ item: { colour: string; type: string; gender?: 'Men' | 'Women' }; className?: string }> = ({ item, className = '' }) => (
-  <a href={shopUrl(item)} target="_blank" rel="noopener noreferrer" className={`inline-flex items-center gap-1.5 whitespace-nowrap font-semibold text-accent hover:underline ${className}`}>
-    Search on Myntra <ExternalIcon className="w-3.5 h-3.5" /><span className="sr-only">(opens in a new tab)</span>
+/**
+ * "Search on Myntra": a search for similar items, never a product page (the sample's listings are from 2011 to 2017).
+ * The one thing in the app that needs the internet, so offline it says so.
+ */
+export const MyntraLink: React.FC<{ item?: { colour: string; type: string; gender?: 'Men' | 'Women' }; href?: string; className?: string; small?: boolean }> = ({ item, href, className = '', small }) => (
+  <a href={href ?? shopUrl(item!)} target="_blank" rel="noopener noreferrer" className={`inline-flex flex-wrap items-center gap-x-1.5 font-semibold text-accent hover:underline ${className}`}>
+    <span className="inline-flex items-center gap-1.5 whitespace-nowrap">Search on Myntra <ExternalIcon className={small ? 'w-3 h-3' : 'w-3.5 h-3.5'} /></span><WebLinkNote />
   </a>
 );
 
