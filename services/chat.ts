@@ -8,6 +8,7 @@
 import { NOTES } from '../data/knowledge';
 import { cosine, embed } from './textModel';
 import { findStyle, generateOutfitsForMood } from './styleEngine';
+import { tasteFromPreferences } from './personalise';
 import type { ChatMessage, UserProfile } from '../types';
 
 export interface ChatSession { history: ChatMessage[]; profile: UserProfile }
@@ -55,7 +56,8 @@ async function answer(session: ChatSession, message: string): Promise<string | A
         ? `Your Style DNA is ${p.styleDNA.title}. ${p.styleDNA.summary} Your key traits: ${p.styleDNA.traits.join(', ').toLowerCase()}.`
         : "You haven't taken the Style DNA quiz yet. It's five quick questions, and after that I can tailor everything to you.";
     case 'outfit': {
-      const o = await generateOutfitsForMood(message, '', p.gender, p.wardrobe.length > 0, p.wardrobe, p.styleDNA ?? undefined, p.bodyProfile);
+      const o = await generateOutfitsForMood(message, '', p.gender, p.wardrobe.length > 0, p.wardrobe, p.styleDNA ?? undefined, p.bodyProfile,
+        undefined, undefined, p.preferences ? tasteFromPreferences(p.preferences) : {});
       const list = o.items.map(i => `• ${i.name}`).join('\n');
       return `${pick(OPENERS)} try the "${o.name}".\n${list}\n${o.description}`;
     }
