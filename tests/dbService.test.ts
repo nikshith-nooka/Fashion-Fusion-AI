@@ -94,7 +94,7 @@ describe('schema version 3', () => {
     old.close();
 
     await dbs.db.open();
-    expect(dbs.db.verno).toBe(3);
+    expect(dbs.db.verno).toBe(4); // straight to the current schema
     const p = await dbs.getUserProfile('u1');
     expect(p?.preferences.colours).toEqual(['Red']);
     expect(p?.bodyProfile.bodyType).toBe('Pear');
@@ -105,6 +105,55 @@ describe('schema version 3', () => {
     expect(await dbs.listSaved('u1')).toEqual([]);
     await dbs.saveLook('u1', look(1));
     expect(await dbs.listSaved('u1')).toHaveLength(1);
+  });
+});
+
+describe('schema version 4', () => {
+  it('upgrading from version 3 keeps accounts, profiles, saved and recent looks, and adds an empty feedback table', async () => {
+    const { default: Dexie } = await import('dexie');
+    dbs.db.close();
+    await Dexie.delete('fashion-fusion');
+    const old = new Dexie('fashion-fusion');
+    old.version(1).stores({ accounts: 'usernameKey, uid', profiles: 'uid, username', predictions: 'itemId, uid', corrections: '++id, uid, itemId' });
+    old.version(2).stores({ accounts: 'usernameKey, uid, &email' });
+    old.version(3).stores({ saved: '++id, uid, &[uid+key]', recent: '++id, uid, [uid+key]' });
+    await old.open();
+    await old.table('accounts').add({ usernameKey: 'asha', uid: 'u1', email: 'asha@example.com', salt: 's', hash: 'h' });
+    await old.table('profiles').add({ uid: 'u1', username: 'Asha', email: 'asha@example.com', styleDNA: null, bodyProfile: { bodyType: '' },
+      gender: 'Female', wardrobe: [], preferences: dbs.emptyPreferences('womenswear'), onboarding: { done: true } });
+    await old.table('saved').add({ uid: 'u1', key: dbs.lookKey(look(1)), look: look(1), at: '2026-12-01T10:00:00.000Z' });
+    await old.table('recent').add({ uid: 'u1', key: dbs.lookKey(look(2)), look: look(2), at: '2026-12-02T10:00:00.000Z' });
+    old.close();
+
+    await dbs.db.open();
+    expect(dbs.db.verno).toBe(4);
+    expect((await dbs.getUserProfile('u1'))?.onboarding.done).toBe(true);
+    expect((await dbs.listSaved('u1')).map(s => s.look.name)).toEqual(['Look 1']);
+    expect((await dbs.listRecent('u1')).map(s => s.look.name)).toEqual(['Look 2']);
+    expect(await dbs.listFeedback('u1')).toEqual([]);
+    await dbs.setFeedback('u1', { kind: 'like', target: 'look', key: 'k', pieces: [] });
+    expect(await dbs.listFeedback('u1')).toHaveLength(1);
+  });
+});
+
+describe('feedback', () => {
+  const ev = (kind: 'like' | 'dislike' | 'hide' | null, key = 'k1') => ({ kind, target: 'look' as const, key, pieces: [{ image: '/catalog/1.jpg', colour: 'Red', type: 'Top' }] });
+  it('like and dislike replace each other, can be taken back, and stay per account', async () => {
+    await dbs.setFeedback('u1', ev('like'));
+    await dbs.setFeedback('u1', ev('dislike'));
+    await dbs.setFeedback('u2', ev('like'));
+    expect((await dbs.listFeedback('u1')).map(e => e.kind)).toEqual(['dislike']);
+    await dbs.setFeedback('u1', ev(null));
+    expect(await dbs.listFeedback('u1')).toEqual([]);
+    expect(await dbs.listFeedback('u2')).toHaveLength(1);
+  });
+  it('not interested stays when a like is given or taken back, until feedback is cleared', async () => {
+    await dbs.setFeedback('u1', ev('hide'));
+    await dbs.setFeedback('u1', ev('like'));
+    await dbs.setFeedback('u1', ev(null));
+    expect((await dbs.listFeedback('u1')).map(e => e.kind)).toEqual(['hide']);
+    await dbs.clearFeedback('u1');
+    expect(await dbs.listFeedback('u1')).toEqual([]);
   });
 });
 
@@ -148,6 +197,7 @@ describe('your data', () => {
     await dbs.addRecent(uid, look(2));
     await dbs.savePrediction({ itemId: `${uid}-w`, uid, features: [0.1], predicted: { name: 'Top', category: 'Tops', color: 'Red', type: 'Top' } });
     await dbs.recordCorrection(`${uid}-w`, { name: 'Shirt', category: 'Tops', color: 'Blue' });
+    await dbs.setFeedback(uid, { kind: 'like', target: 'look', key: 'k1', pieces: [{ image: 'data:image/jpeg;base64,ME', colour: 'Red', type: 'Top' }], style: 'glam' });
   }
 
   it('export holds the profile, answers, wardrobe details, saved and recent looks, and no password or photos', async () => {
@@ -163,6 +213,7 @@ describe('your data', () => {
     expect(out.savedLooks.map(l => l.name)).toEqual(['Look 1']);
     expect(out.recentlyViewed.map(l => l.name)).toEqual(['Look 2']);
     expect(out.savedLooks[0].items[1].image).toBe('/catalog/shoes.jpg');
+    expect(out.feedback).toEqual([expect.objectContaining({ kind: 'like', target: 'look', style: 'glam', pieces: [{ colour: 'Red', type: 'Top' }] })]);
     const text = JSON.stringify(out);
     expect(text).not.toMatch(/data:|secret1|"hash"|"salt"/);
   });
@@ -179,7 +230,7 @@ describe('your data', () => {
     await dbs.deleteAccount(asha.uid);
     expect(await dbs.getCurrentUser()).toBeNull(); // signed out
     await expect(dbs.loginUser('asha@example.com', 'secret1')).rejects.toMatchObject({ code: 'invalid-credential' });
-    for (const t of [dbs.db.profiles, dbs.db.saved, dbs.db.recent, dbs.db.predictions, dbs.db.corrections]) {
+    for (const t of [dbs.db.profiles, dbs.db.saved, dbs.db.recent, dbs.db.predictions, dbs.db.corrections, dbs.db.feedback]) {
       const rows = (await t.toArray()) as { uid: string }[];
       expect(rows.some(r => r.uid === asha.uid)).toBe(false);
       expect(rows.filter(r => r.uid === ravi.uid).length).toBeGreaterThan(0);
