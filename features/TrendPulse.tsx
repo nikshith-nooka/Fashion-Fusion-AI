@@ -1,82 +1,38 @@
-import React, { useState } from 'react';
-import { motion } from 'framer-motion';
-import { getFashionTrends } from '../services/styleEngine';
-import { LoadingSpinner } from '../components/LoadingSpinner';
-import { useFeatureState } from '../contexts/FeatureStateContext';
+import React from 'react';
+import { getTrendCards } from '../services/styleEngine';
+import { PageHeader, ProductImage } from '../components/ui';
+import { ExternalIcon } from '../components/Icons';
 
-const SimpleMarkdown: React.FC<{ text: string }> = ({ text }) => {
-    const html = text
-        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-        .replace(/\n/g, '<br />');
-    return <div className="prose dark:prose-invert prose-lg max-w-none text-gray-600 dark:text-gray-300 leading-relaxed" dangerouslySetInnerHTML={{ __html: html }} />;
-};
+const { cards, from, to, allViews } = getTrendCards();
 
-export const TrendPulse: React.FC = () => {
-    const { 
-        trendsResult: trends, 
-        setTrendsResult: setTrends,
-        isTrendsLoading: isLoading,
-        setIsTrendsLoading: setIsLoading,
-        trendsError: error,
-        setTrendsError: setError,
-    } = useFeatureState();
-
-
-    const handleAnalyze = async () => {
-        setIsLoading(true);
-        setError(null);
-        setTrends(null);
-        try {
-            setTrends(await getFashionTrends());
-        } catch (e: any) {
-            setError(e.message || "Failed to fetch trends.");
-        } finally {
-            setIsLoading(false);
-        }
-    };
-
-    return (
-        <div className="w-full max-w-4xl mx-auto flex flex-col items-center text-center">
-            <h2 className="text-4xl font-bold font-syne tracking-tighter mb-2">Trend Pulse</h2>
-            <p className="text-lg text-gray-500 dark:text-gray-400 mb-8">Tap into the zeitgeist. See which styles people are reading about most right now.</p>
-            
-            <button onClick={handleAnalyze} disabled={isLoading} className="px-12 py-3 bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-semibold rounded-lg shadow-lg hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:scale-100 transition-transform duration-300 text-lg">
-                {isLoading ? 'Analyzing...' : 'Analyze Latest Trends'}
-            </button>
-            
-            {isLoading && <LoadingSpinner text="Scanning the style-sphere..." />}
-            
-            {error && (
-              <div className="mt-12 bg-red-100 dark:bg-red-900/30 border border-red-300 dark:border-red-700 text-red-700 dark:text-red-300 px-6 py-4 rounded-lg max-w-2xl text-center">
-                <h3 className="font-bold text-lg mb-2">Error Fetching Trends</h3>
-                <p>{error}</p>
-              </div>
-            )}
-
-            {trends && !isLoading && (
-                <motion.div 
-                    className="mt-12 w-full text-left bg-white/60 dark:bg-black/20 backdrop-blur-xl border border-gray-300 dark:border-white/10 p-8 rounded-2xl shadow-lg"
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                >
-                    <SimpleMarkdown text={trends.text} />
-
-                    {trends.sources.length > 0 && (
-                        <div className="mt-8 pt-6 border-t border-gray-200 dark:border-white/10">
-                            <h3 className="text-xl font-semibold text-cyan-600 dark:text-cyan-300 mb-4">Sources</h3>
-                            <ul className="space-y-2">
-                                {trends.sources.map((source, index) => (
-                                    <li key={index} className="truncate">
-                                        <a href={source.uri} target="_blank" rel="noopener noreferrer" className="text-cyan-700 dark:text-cyan-400 hover:text-cyan-500 dark:hover:text-cyan-200 hover:underline transition-colors duration-200 text-sm">
-                                            {source.title || source.uri}
-                                        </a>
-                                    </li>
-                                ))}
-                            </ul>
+export const TrendPulse: React.FC = () => (
+    <div>
+        <PageHeader title="Trend Pulse" intro={`The styles holding people's attention, ranked from public Wikipedia reading between ${from} and ${to}. It measures interest, not sales.`} />
+        <ol className="space-y-4">
+            {cards.map(c => (
+                <li key={c.styleName} className="rounded-card bg-surface border border-line p-4 sm:p-5 grid grid-cols-[auto_minmax(0,1fr)] sm:grid-cols-[auto_7rem_minmax(0,1fr)] gap-4 sm:gap-6 items-start">
+                    <span className="num display text-3xl text-ink-3 w-8 sm:w-10" aria-label={`Rank ${c.rank}`}>{c.rank}</span>
+                    {c.image && <ProductImage src={c.image} alt="" className="hidden sm:block aspect-[3/4] rounded-ctl" />}
+                    <div className="min-w-0">
+                        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                            <h2 className="display text-xl sm:text-2xl">{c.styleName}</h2>
+                            <p className="text-sm text-ink-2 num">
+                                About {c.monthlyReaders.toLocaleString('en-IN')} readers a month,{' '}
+                                <span className={c.change >= 0 ? 'text-ok font-semibold' : 'text-ink-2'}>{c.change >= 0 ? `up ${c.change}%` : `down ${-c.change}%`}</span>
+                            </p>
                         </div>
-                    )}
-                </motion.div>
-            )}
-        </div>
-    );
-};
+                        <p className="text-ink-2 text-sm mt-2 max-w-prose">{c.intro}</p>
+                        <ul className="flex flex-wrap gap-1.5 mt-3">{c.keyPieces.map(k => <li key={k} className="text-xs px-2.5 py-1 rounded-full bg-sunk">{k}</li>)}</ul>
+                        <a href={c.source.uri} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-1 text-xs text-ink-3 hover:text-ink underline">
+                            {c.source.title} <ExternalIcon className="w-3 h-3" /><span className="sr-only">(opens in a new tab)</span>
+                        </a>
+                    </div>
+                </li>
+            ))}
+        </ol>
+        <p className="mt-8 text-sm text-ink-3 max-w-prose">
+            Change compares the last three months with the nine before. Photos are catalogue pieces typical of each style.{' '}
+            <a href={allViews} target="_blank" rel="noopener noreferrer" className="underline hover:text-ink">See the page views on Wikimedia<span className="sr-only"> (opens in a new tab)</span></a>.
+        </p>
+    </div>
+);
