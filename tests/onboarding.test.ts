@@ -21,7 +21,7 @@ const dbs = await import('../services/dbService');
 describe('schema upgrade to V2.0', () => {
   it('keeps every old profile and fills the new fields', async () => {
     const meera = await dbs.db.profiles.get('u1');
-    expect(dbs.db.verno).toBe(2);
+    expect(dbs.db.verno).toBe(3); // straight from version 1 to the current schema
     expect(meera?.username).toBe('Meera');
     expect(meera?.wardrobe).toEqual([shirt]);
     expect(meera?.bodyProfile.bodyType).toBe('Pear');
