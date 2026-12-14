@@ -53,20 +53,26 @@ export const Dashboard: React.FC<DashboardProps> = ({ setView }) => {
   return (
     <div className="w-full max-w-7xl mx-auto">
       <motion.h1 
-        className="font-syne text-5xl md:text-7xl font-extrabold tracking-tighter text-center"
+        className="font-syne text-4xl sm:text-5xl md:text-7xl font-extrabold tracking-tighter text-center"
         variants={headerVariants}
         initial="hidden"
         animate="visible"
       >
-        {title.split("").map((char, index) => (
-          <motion.span 
-            key={index} 
-            variants={letterVariants} 
-            className="bg-gradient-to-r from-fuchsia-500 via-pink-500 to-cyan-400 bg-clip-text text-transparent"
-            style={{display: 'inline-block'}}
-           >
-            {char === " " ? "\u00A0" : char}
-          </motion.span>
+        {title.split(" ").map((word, w) => (
+          // Each word stays on one line, so narrow screens wrap between words, never inside one.
+          <span key={w} className="inline-block whitespace-nowrap">
+            {w > 0 && "\u00A0"}
+            {word.split("").map((char, index) => (
+              <motion.span
+                key={index}
+                variants={letterVariants}
+                className="bg-gradient-to-r from-fuchsia-500 via-pink-500 to-cyan-400 bg-clip-text text-transparent"
+                style={{display: 'inline-block'}}
+              >
+                {char}
+              </motion.span>
+            ))}
+          </span>
         ))}
       </motion.h1>
       
