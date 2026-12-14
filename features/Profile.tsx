@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useProfile } from '../contexts/ProfileContext';
-import { deleteAccount, exportUserData } from '../services/dbService';
+import { clearFeedback, deleteAccount, exportUserData } from '../services/dbService';
 import { useToast } from '../components/Toast';
 import { STEPS } from './Onboarding';
 import { Button, Card, Chip, ConfirmDialog, PageHeader } from '../components/ui';
@@ -79,7 +79,7 @@ const YourData: React.FC = () => {
   const { uid, username, resetPreferences } = useProfile();
   const navigate = useNavigate();
   const toast = useToast();
-  const [ask, setAsk] = useState<'reset' | 'delete' | null>(null);
+  const [ask, setAsk] = useState<'reset' | 'feedback' | 'delete' | null>(null);
   const [busy, setBusy] = useState(false);
   const guest = uid === 'guest';
 
@@ -106,9 +106,16 @@ const YourData: React.FC = () => {
       <div className="mt-5 space-y-3">
         <Button variant="secondary" className="w-full" onClick={download}><DownloadIcon className="w-4 h-4" />Download my data</Button>
         <Button variant="secondary" className="w-full" onClick={() => setAsk('reset')}>Clear my answers</Button>
+        <Button variant="secondary" className="w-full" onClick={() => setAsk('feedback')}>Clear likes and hidden looks</Button>
         <Button variant="danger" className="w-full" onClick={() => setAsk('delete')}><TrashIcon className="w-4 h-4" />{guest ? 'Clear guest data' : 'Delete my account'}</Button>
       </div>
-      <p className="text-xs text-ink-3 mt-4">The download is a JSON file with your profile, answers, wardrobe details (not the photos), saved looks and recently viewed looks.</p>
+      <p className="text-xs text-ink-3 mt-4">The download is a JSON file with your profile, answers, wardrobe details (not the photos), saved looks, recently viewed looks, and your likes, dislikes and hidden looks.</p>
+      {ask === 'feedback' && (
+        <ConfirmDialog title="Clear likes and hidden looks?" confirmLabel="Clear" busy={busy} onClose={() => setAsk(null)}
+          onConfirm={() => run(async () => { await clearFeedback(uid); setBusy(false); setAsk(null); }, 'Likes and hidden looks cleared')}>
+          <p>This forgets every like and dislike, and brings back looks and pieces you marked "Not interested" or "Not for me". Your saved looks stay, and still count as looks you like.</p>
+        </ConfirmDialog>
+      )}
       {ask === 'reset' && (
         <ConfirmDialog title="Clear your answers?" confirmLabel="Clear answers" busy={busy} onClose={() => setAsk(null)}
           onConfirm={() => run(async () => { await resetPreferences(); navigate('/onboarding'); }, 'Answers cleared')}>
@@ -119,7 +126,7 @@ const YourData: React.FC = () => {
       {ask === 'delete' && (
         <ConfirmDialog title={guest ? 'Clear guest data?' : 'Delete your account?'} confirmLabel={guest ? 'Clear guest data' : 'Delete account'} danger busy={busy}
           onClose={() => setAsk(null)} onConfirm={() => run(async () => { await deleteAccount(uid); navigate('/'); }, guest ? 'Guest data cleared' : 'Your account was deleted')}>
-          <p>{guest ? 'This removes the guest profile' : 'This removes your account, profile'}, answers, wardrobe photos, saved looks and recently viewed looks from this device, then signs you out.</p>
+          <p>{guest ? 'This removes the guest profile' : 'This removes your account, profile'}, answers, wardrobe photos, saved looks, recently viewed looks, likes and hidden looks from this device, then signs you out.</p>
           <p>It can't be undone. Download your data first if you want a copy.</p>
         </ConfirmDialog>
       )}
