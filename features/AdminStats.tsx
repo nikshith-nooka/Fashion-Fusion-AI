@@ -61,7 +61,29 @@ export const AdminStats: React.FC = () => {
                             <h2 className="font-semibold">Accounts</h2>
                             <p className="text-sm text-ink-3 num">{isLoading ? '' : `${users.length} other ${users.length === 1 ? 'person' : 'people'}`}</p>
                         </div>
-                        <div className="overflow-x-auto">
+                        {/* Small screens: one card per account instead of a wide table. */}
+                        <ul className="lg:hidden divide-y divide-line">
+                            {isLoading ? [0, 1, 2].map(i => (
+                                <li key={i} className="px-5 py-4 space-y-2"><Skeleton className="h-4 w-32" /><Skeleton className="h-3 w-48" /></li>
+                            )) : users.length ? users.map(user => {
+                                const { done, total } = answeredCount(user.preferences);
+                                return (
+                                    <li key={user.uid} className="px-5 py-4">
+                                        <p className="font-semibold">{user.username}</p>
+                                        <p className="text-sm text-ink-2 break-all">{user.email ?? (user.uid === 'guest' ? 'Guest' : 'None')}</p>
+                                        <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                                            {([['Collection', COLLECTION[user.preferences.category]], ['Style DNA', user.styleDNA?.title ?? 'Not taken'],
+                                                ['Answers', `${done} of ${total}`], ['Wardrobe', String(user.wardrobe.length)]] as const).map(([k, v]) => (
+                                                <div key={k}><dt className="text-ink-3">{k}</dt><dd className="text-ink-2 num">{v}</dd></div>
+                                            ))}
+                                        </dl>
+                                    </li>
+                                );
+                            }) : (
+                                <li className="px-5 py-10 text-center text-ink-3">Nobody else has an account in this browser yet.</li>
+                            )}
+                        </ul>
+                        <div className="hidden lg:block overflow-x-auto">
                             <table className="w-full min-w-[720px] text-left text-sm">
                                 <thead className="text-ink-3">
                                     <tr className="border-b border-line">
