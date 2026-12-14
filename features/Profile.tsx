@@ -4,6 +4,7 @@ import { useProfile } from '../contexts/ProfileContext';
 import { clearFeedback, deleteAccount, exportUserData } from '../services/dbService';
 import { useToast } from '../components/Toast';
 import { STEPS } from './Onboarding';
+import { OfflineCard } from './OfflineCard';
 import { Button, Card, Chip, ConfirmDialog, PageHeader } from '../components/ui';
 import { DownloadIcon, PencilIcon, TrashIcon } from '../components/Icons';
 import { BUDGETS, CLIMATE_CHOICES, OCCASION_CHOICES, STYLE_CHOICES, answeredCount } from '../services/personalise';
@@ -212,6 +213,7 @@ export const Profile: React.FC<{ setView: (view: View) => void }> = ({ setView }
           </Card>
 
           <YourData />
+          <OfflineCard />
         </div>
       </div>
     </div>
