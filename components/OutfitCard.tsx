@@ -1,7 +1,43 @@
-import React from 'react';
+import React, { useState } from 'react';
 import type { OutfitWithImage, ClothingItem } from '../types';
-import { ProductImage, ShopNote } from './ui';
-import { ExternalIcon } from './Icons';
+import { Button, ProductImage, ShopNote } from './ui';
+import { BookmarkIcon, ExternalIcon } from './Icons';
+import { useToast } from './Toast';
+import { useProfile } from '../contexts/ProfileContext';
+import { useLive } from '../contexts/useLive';
+import { db, lookKey, saveLook, unsaveLook } from '../services/dbService';
+
+/** A look as a strip of its piece photos. Same height for every look; the pieces share it, so a short look has no empty cells. */
+export const LookStrip: React.FC<{ items: ClothingItem[]; className?: string }> = ({ items, className = 'aspect-[3/1]' }) => {
+  const shown = items.filter(i => i.image).slice(0, 4);
+  return (
+    <div className={`grid gap-px bg-line ${className}`} style={{ gridTemplateColumns: `repeat(${shown.length}, minmax(0, 1fr))` }}>
+      {shown.map((i, n) => <ProductImage key={n} src={i.image!} alt={i.name} contain={!i.image!.startsWith('data:')} className="h-full" />)}
+    </div>
+  );
+};
+
+/** Save or unsave a look with one tap. `getLook` may build the moodboard first (home looks don't have one yet). */
+export const SaveLookButton: React.FC<{ items: ClothingItem[]; getLook: () => OutfitWithImage | Promise<OutfitWithImage>; size?: 'sm' | 'md' }> = ({ items, getLook, size = 'sm' }) => {
+  const { uid } = useProfile();
+  const toast = useToast();
+  const key = lookKey({ items });
+  const saved = useLive(() => db.saved.where({ uid, key }).count(), [uid, key]);
+  const [busy, setBusy] = useState(false);
+  const toggle = async () => {
+    setBusy(true);
+    try {
+      if (saved) { await unsaveLook(uid, key); toast('Removed from saved'); }
+      else { await saveLook(uid, await getLook()); toast('Look saved'); }
+    } catch (e) { console.error(e); toast("Couldn't save that look. Try again.", 'error'); }
+    finally { setBusy(false); }
+  };
+  return (
+    <Button variant="secondary" size={size} onClick={toggle} disabled={busy || saved === undefined} aria-pressed={!!saved}>
+      <BookmarkIcon className={`w-4 h-4 ${saved ? 'fill-current text-accent' : ''}`} />{saved ? 'Saved' : 'Save'}
+    </Button>
+  );
+};
 
 /** One piece of a look: photo, name, why it is there, and a Myntra search (or a note that you own it). */
 export const PieceRow: React.FC<{ item: ClothingItem }> = ({ item }) => {
@@ -53,4 +89,17 @@ export const OutfitSkeleton: React.FC = () => (
       {[0, 1, 2].map(i => <div key={i} className="flex gap-4 pt-5"><div className="skeleton rounded-ctl w-20 h-[6.5rem]" /><div className="flex-1 space-y-2"><div className="skeleton rounded-ctl h-4 w-1/2" /><div className="skeleton rounded-ctl h-4 w-full" /></div></div>)}
     </div>
   </div>
+);
+
+/** A small card for a stored look: photo strip and name open it; `children` adds a footer (date, remove). */
+export const LookThumb: React.FC<{ look: OutfitWithImage; onOpen: () => void; children?: React.ReactNode; className?: string }> = ({ look, onOpen, children, className = '' }) => (
+  <article className={`relative rounded-card bg-surface border border-line overflow-hidden flex flex-col ${className}`}>
+    <button onClick={onOpen} className="text-left group">
+      <LookStrip items={look.items} className="aspect-[2/1]" />
+      <span className="block px-4 pt-3 pb-1 font-semibold text-sm leading-snug line-clamp-1 group-hover:text-accent transition-colors">
+        {look.name}<span className="sr-only">, open in the Stylist</span>
+      </span>
+    </button>
+    {children && <div className="px-4 pb-3 mt-auto">{children}</div>}
+  </article>
 );
