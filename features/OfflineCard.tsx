@@ -68,7 +68,7 @@ export const OfflineCard: React.FC = () => {
 
   return (
     <Card className="p-5 sm:p-6" aria-labelledby="offline-h">
-      <h2 id="offline-h" className="text-lg font-semibold">Offline</h2>
+      <h2 id="offline-h" className="display text-2xl">Offline</h2>
       <p className="text-sm text-ink-2 mt-1">
         Once loaded, the app opens without a connection. Download the catalogue photos and the two on-device models to use every feature
         offline, including reading photos of your clothes.
@@ -89,14 +89,14 @@ export const OfflineCard: React.FC = () => {
 
           {progress ? (
             <div className="mt-5">
-              <div className="h-2 rounded-full bg-sunk overflow-hidden" role="progressbar" aria-label="Downloading for offline use"
+              <div className="h-px bg-line overflow-visible" role="progressbar" aria-label="Downloading for offline use"
                 aria-valuemin={0} aria-valuemax={progress.total} aria-valuenow={progress.done}>
-                <div className="h-full bg-accent transition-[width]" style={{ width: `${progress.total ? (100 * progress.done) / progress.total : 0}%` }} />
+                <div className="h-0.5 -mt-px bg-ink transition-[width]" style={{ width: `${progress.total ? (100 * progress.done) / progress.total : 0}%` }} />
               </div>
               <p className="num text-xs text-ink-3 mt-2">{progress.done.toLocaleString()} of {progress.total.toLocaleString()} files</p>
             </div>
           ) : ready ? (
-            <p className="mt-5 flex items-center gap-2 text-sm font-semibold text-ok"><CheckIcon className="w-4 h-4" />Available offline</p>
+            <p className="mt-5 flex items-center gap-2 text-sm text-ok"><CheckIcon className="w-4 h-4" />Available offline</p>
           ) : (
             <Button className="w-full mt-5" onClick={download} disabled={!online || !status}>
               <DownloadIcon className="w-4 h-4" />Make available offline
