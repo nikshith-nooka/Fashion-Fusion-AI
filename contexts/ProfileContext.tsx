@@ -1,11 +1,14 @@
-import React, { createContext, useState, useContext, ReactNode, useEffect, useCallback } from 'react';
-import { saveUserProfile, uploadWardrobeImage } from '../services/dbService';
-import type { StyleDNA, BodyProfile, UserProfile, WardrobeItemData } from '../types';
+import React, { createContext, useState, useContext, ReactNode, useEffect, useCallback, useRef } from 'react';
+import { categoryFor, genderFor, saveUserProfile, uploadWardrobeImage } from '../services/dbService';
+import type { StyleDNA, BodyProfile, Preferences, UserProfile, WardrobeItemData } from '../types';
 
 interface ProfileContextType extends UserProfile {
   setStyleDNA: (dna: StyleDNA | null) => void;
   setBodyProfile: (profile: BodyProfile) => void;
   setGender: (gender: UserProfile['gender']) => void;
+  /** Saves onboarding answers; the fashion category also sets the gender field the style engine reads. */
+  savePreferences: (prefs: Preferences) => Promise<void>;
+  finishOnboarding: (skipped: boolean) => Promise<void>;
   addWardrobeItem: (itemData: Omit<WardrobeItemData, 'id' | 'imageUrl'>, imageFile: File) => Promise<string>;
   updateWardrobeItem: (id: string, patch: Partial<Omit<WardrobeItemData, 'id' | 'imageUrl'>>) => void;
   removeWardrobeItem: (id: string) => void;
@@ -15,76 +18,43 @@ const ProfileContext = createContext<ProfileContextType | undefined>(undefined);
 
 export const ProfileProvider: React.FC<{ children: ReactNode, userProfile: UserProfile }> = ({ children, userProfile }) => {
   const [profile, setProfile] = useState<UserProfile>(userProfile);
+  const latest = useRef(profile); // every change builds on the newest profile, even several in a row
 
   useEffect(() => {
+    latest.current = userProfile;
     setProfile(userProfile);
   }, [userProfile]);
 
-  const updateProfileAndSave = useCallback(async (updatedProfile: UserProfile) => {
-    setProfile(updatedProfile);
-    try {
-      await saveUserProfile(updatedProfile);
-    } catch (err) {
-      console.error("Failed to save profile:", err);
-    }
+  const update = useCallback(async (patch: Partial<UserProfile>) => {
+    const next = { ...latest.current, ...patch };
+    latest.current = next;
+    setProfile(next);
+    await saveUserProfile(next);
   }, []);
 
-  const setStyleDNA = (dna: StyleDNA | null) => {
-    updateProfileAndSave({ ...profile, styleDNA: dna });
-  };
-
-  const setBodyProfile = (bodyProfile: BodyProfile) => {
-    updateProfileAndSave({ ...profile, bodyProfile });
-  };
-  
-  const setGender = (gender: UserProfile['gender']) => {
-    updateProfileAndSave({ ...profile, gender });
-  };
-
-  const addWardrobeItem = async (itemData: Omit<WardrobeItemData, 'id' | 'imageUrl'>, imageFile: File) => {
-    if (!profile) throw new Error("User profile not loaded.");
-    // The photo is stored with the profile on this device.
-    const imageUrl = await uploadWardrobeImage(imageFile);
-    const newItem: WardrobeItemData = {
-      id: Date.now().toString(),
-      ...itemData,
-      imageUrl: imageUrl,
-    };
-    const newWardrobe = [...profile.wardrobe, newItem];
-    await updateProfileAndSave({ ...profile, wardrobe: newWardrobe });
-    return newItem.id;
-  };
-
-  const updateWardrobeItem = (id: string, patch: Partial<Omit<WardrobeItemData, 'id' | 'imageUrl'>>) => {
-    updateProfileAndSave({ ...profile, wardrobe: profile.wardrobe.map(item => (item.id === id ? { ...item, ...patch } : item)) });
-  };
-
-  const removeWardrobeItem = (id: string) => {
-    const newWardrobe = profile.wardrobe.filter(item => item.id !== id);
-    updateProfileAndSave({ ...profile, wardrobe: newWardrobe });
-  };
-  
   const value: ProfileContextType = {
     ...profile,
-    setStyleDNA,
-    setBodyProfile,
-    setGender,
-    addWardrobeItem,
-    updateWardrobeItem,
-    removeWardrobeItem
+    setStyleDNA: dna => void update({ styleDNA: dna }),
+    setBodyProfile: bodyProfile => void update({ bodyProfile }),
+    setGender: gender => void update({ gender, preferences: { ...latest.current.preferences, category: categoryFor(gender) } }),
+    savePreferences: prefs => update({ preferences: prefs, gender: prefs.category === '' && latest.current.gender === 'Other' ? 'Other' : genderFor(prefs.category) }),
+    finishOnboarding: skipped => update({ onboarding: { done: true, ...(skipped ? { skipped: true } : {}) } }),
+    addWardrobeItem: async (itemData, imageFile) => {
+      // The photo is stored with the profile on this device.
+      const imageUrl = await uploadWardrobeImage(imageFile);
+      const newItem: WardrobeItemData = { id: Date.now().toString(), ...itemData, imageUrl };
+      await update({ wardrobe: [...latest.current.wardrobe, newItem] });
+      return newItem.id;
+    },
+    updateWardrobeItem: (id, patch) => void update({ wardrobe: latest.current.wardrobe.map(item => (item.id === id ? { ...item, ...patch } : item)) }),
+    removeWardrobeItem: id => void update({ wardrobe: latest.current.wardrobe.filter(item => item.id !== id) }),
   };
 
-  return (
-    <ProfileContext.Provider value={value}>
-      {children}
-    </ProfileContext.Provider>
-  );
+  return <ProfileContext.Provider value={value}>{children}</ProfileContext.Provider>;
 };
 
 export const useProfile = (): ProfileContextType => {
   const context = useContext(ProfileContext);
-  if (context === undefined) {
-    throw new Error('useProfile must be used within a ProfileProvider');
-  }
+  if (context === undefined) throw new Error('useProfile must be used within a ProfileProvider');
   return context;
 };
