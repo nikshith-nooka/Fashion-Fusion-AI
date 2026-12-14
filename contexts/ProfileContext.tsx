@@ -6,7 +6,8 @@ interface ProfileContextType extends UserProfile {
   setStyleDNA: (dna: StyleDNA | null) => void;
   setBodyProfile: (profile: BodyProfile) => void;
   setGender: (gender: UserProfile['gender']) => void;
-  addWardrobeItem: (itemData: Omit<WardrobeItemData, 'id' | 'imageUrl'>, imageFile: File) => Promise<void>;
+  addWardrobeItem: (itemData: Omit<WardrobeItemData, 'id' | 'imageUrl'>, imageFile: File) => Promise<string>;
+  updateWardrobeItem: (id: string, patch: Partial<Omit<WardrobeItemData, 'id' | 'imageUrl'>>) => void;
   removeWardrobeItem: (id: string) => void;
 }
 
@@ -25,7 +26,6 @@ export const ProfileProvider: React.FC<{ children: ReactNode, userProfile: UserP
       await saveUserProfile(updatedProfile);
     } catch (err) {
       console.error("Failed to save profile:", err);
-      // Optional: implement UI feedback for save failure
     }
   }, []);
 
@@ -34,39 +34,32 @@ export const ProfileProvider: React.FC<{ children: ReactNode, userProfile: UserP
   };
 
   const setBodyProfile = (bodyProfile: BodyProfile) => {
-    console.log(`[MONITORING] Profile Update: User '${profile.username}' set Body Type to '${bodyProfile.bodyType || 'None'}'`);
     updateProfileAndSave({ ...profile, bodyProfile });
   };
   
   const setGender = (gender: UserProfile['gender']) => {
-    console.log(`[MONITORING] Profile Update: User '${profile.username}' set Gender to '${gender || 'None'}'`);
     updateProfileAndSave({ ...profile, gender });
   };
 
   const addWardrobeItem = async (itemData: Omit<WardrobeItemData, 'id' | 'imageUrl'>, imageFile: File) => {
     if (!profile) throw new Error("User profile not loaded.");
-    // 1. Upload the image to Firebase Storage
-    const imageUrl = await uploadWardrobeImage(imageFile, profile.uid);
-
-    // 2. Create the new wardrobe item with the permanent URL
+    // The photo is stored with the profile on this device.
+    const imageUrl = await uploadWardrobeImage(imageFile);
     const newItem: WardrobeItemData = {
       id: Date.now().toString(),
       ...itemData,
       imageUrl: imageUrl,
     };
-    
-    // 3. Update the profile state and save to Firestore
     const newWardrobe = [...profile.wardrobe, newItem];
     await updateProfileAndSave({ ...profile, wardrobe: newWardrobe });
+    return newItem.id;
+  };
+
+  const updateWardrobeItem = (id: string, patch: Partial<Omit<WardrobeItemData, 'id' | 'imageUrl'>>) => {
+    updateProfileAndSave({ ...profile, wardrobe: profile.wardrobe.map(item => (item.id === id ? { ...item, ...patch } : item)) });
   };
 
   const removeWardrobeItem = (id: string) => {
-    const itemToRemove = profile.wardrobe.find(item => item.id === id);
-    if (itemToRemove) {
-      console.log(`[MONITORING] Wardrobe: User '${profile.username}' removed item '${itemToRemove.name}' (ID: ${id})`);
-      // Note: This doesn't delete the image from Firebase Storage to keep it simple.
-      // A production app would have a cloud function to handle this.
-    }
     const newWardrobe = profile.wardrobe.filter(item => item.id !== id);
     updateProfileAndSave({ ...profile, wardrobe: newWardrobe });
   };
@@ -77,6 +70,7 @@ export const ProfileProvider: React.FC<{ children: ReactNode, userProfile: UserP
     setBodyProfile,
     setGender,
     addWardrobeItem,
+    updateWardrobeItem,
     removeWardrobeItem
   };
 
