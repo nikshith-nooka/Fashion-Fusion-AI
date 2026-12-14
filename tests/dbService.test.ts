@@ -69,3 +69,127 @@ describe('profiles and corrections', () => {
     expect(fixes[0].features).toEqual([0.1, 0.2]);
   });
 });
+
+// --- V2.1: saved looks, recently viewed, export, delete ---
+const look = (n: number, own = false) => ({
+  name: `Look ${n}`, description: 'A test look.', imagePrompt: 'Moodboard', imageUrl: 'data:image/jpeg;base64,AAAA',
+  items: [{ name: `Piece ${n}`, description: 'A piece.', purchaseUrl: 'https://www.myntra.com/x', image: own ? 'data:image/jpeg;base64,ME' : `/catalog/${n}.jpg` },
+    { name: 'Shoes', description: 'Shoes.', purchaseUrl: 'https://www.myntra.com/y', image: '/catalog/shoes.jpg' }],
+});
+
+describe('schema version 3', () => {
+  it('upgrading from version 2 keeps every account and profile, and adds empty saved and recent tables', async () => {
+    const { default: Dexie } = await import('dexie');
+    dbs.db.close();
+    await Dexie.delete('fashion-fusion');
+    const old = new Dexie('fashion-fusion');
+    old.version(1).stores({ accounts: 'usernameKey, uid', profiles: 'uid, username', predictions: 'itemId, uid', corrections: '++id, uid, itemId' });
+    old.version(2).stores({ accounts: 'usernameKey, uid, &email' });
+    await old.open();
+    const prefs = { ...dbs.emptyPreferences('womenswear'), colours: ['Red'] };
+    await old.table('accounts').add({ usernameKey: 'asha', uid: 'u1', email: 'asha@example.com', salt: 's', hash: 'h' });
+    await old.table('profiles').add({ uid: 'u1', username: 'Asha', email: 'asha@example.com', styleDNA: null, bodyProfile: { bodyType: 'Pear' },
+      gender: 'Female', wardrobe: [{ id: 'w1', name: 'Red Top', category: 'Tops', color: 'Red', imageUrl: 'data:x' }], preferences: prefs, onboarding: { done: true } });
+    await old.table('predictions').add({ itemId: 'w1', uid: 'u1', features: [1], predicted: { name: 'Top', category: 'Tops', color: 'Red', type: 'Top' } });
+    old.close();
+
+    await dbs.db.open();
+    expect(dbs.db.verno).toBe(3);
+    const p = await dbs.getUserProfile('u1');
+    expect(p?.preferences.colours).toEqual(['Red']);
+    expect(p?.bodyProfile.bodyType).toBe('Pear');
+    expect(p?.wardrobe).toHaveLength(1);
+    expect(p?.onboarding.done).toBe(true);
+    expect(await dbs.db.accounts.where('email').equals('asha@example.com').count()).toBe(1);
+    expect(await dbs.db.predictions.count()).toBe(1);
+    expect(await dbs.listSaved('u1')).toEqual([]);
+    await dbs.saveLook('u1', look(1));
+    expect(await dbs.listSaved('u1')).toHaveLength(1);
+  });
+});
+
+describe('saved looks', () => {
+  it('saves once, lists newest first, removes', async () => {
+    await dbs.saveLook('u1', look(1));
+    await dbs.saveLook('u1', look(2));
+    await dbs.saveLook('u1', { ...look(1), name: 'Renamed' }); // same pieces: still one saved look
+    await dbs.saveLook('u2', look(1));
+    const mine = await dbs.listSaved('u1');
+    expect(mine.map(s => s.look.name)).toEqual(['Look 2', 'Look 1']);
+    expect(mine[0].look.imageUrl).toMatch(/^data:/); // opens again with its moodboard
+    await dbs.unsaveLook('u1', dbs.lookKey(look(1)));
+    expect((await dbs.listSaved('u1')).map(s => s.look.name)).toEqual(['Look 2']);
+    expect(await dbs.listSaved('u2')).toHaveLength(1); // other people's saved looks are untouched
+  });
+});
+
+describe('recently viewed', () => {
+  it('keeps the newest 12, newest first, and moves a re-opened look to the top', async () => {
+    for (let n = 1; n <= 15; n++) await dbs.addRecent('u1', look(n));
+    let recent = await dbs.listRecent('u1');
+    expect(recent).toHaveLength(dbs.RECENT_LIMIT);
+    expect(recent.map(r => r.look.name).slice(0, 3)).toEqual(['Look 15', 'Look 14', 'Look 13']);
+    expect(recent.at(-1)!.look.name).toBe('Look 4');
+    await dbs.addRecent('u1', look(10));
+    recent = await dbs.listRecent('u1');
+    expect(recent).toHaveLength(12);
+    expect(recent[0].look.name).toBe('Look 10');
+    expect(recent.filter(r => r.look.name === 'Look 10')).toHaveLength(1);
+    await dbs.addRecent('u2', look(1));
+    await dbs.clearRecent('u1');
+    expect(await dbs.listRecent('u1')).toEqual([]);
+    expect(await dbs.listRecent('u2')).toHaveLength(1);
+  });
+});
+
+describe('your data', () => {
+  async function fill(uid: string) {
+    await dbs.saveLook(uid, look(1, true));
+    await dbs.addRecent(uid, look(2));
+    await dbs.savePrediction({ itemId: `${uid}-w`, uid, features: [0.1], predicted: { name: 'Top', category: 'Tops', color: 'Red', type: 'Top' } });
+    await dbs.recordCorrection(`${uid}-w`, { name: 'Shirt', category: 'Tops', color: 'Blue' });
+  }
+
+  it('export holds the profile, answers, wardrobe details, saved and recent looks, and no password or photos', async () => {
+    const p = await dbs.createUser('Asha', 'secret1', 'asha@example.com');
+    await dbs.saveUserProfile({ ...p, preferences: { ...p.preferences, colours: ['Red'], brands: ['Nike'] },
+      wardrobe: [{ id: 'w1', name: 'Red Top', category: 'Tops', color: 'Red', imageUrl: 'data:image/jpeg;base64,PHOTO' }] });
+    await fill(p.uid);
+    const out = await dbs.exportUserData(p.uid);
+    expect(out.account).toEqual({ username: 'Asha', email: 'asha@example.com', guest: false });
+    expect(out.profile.preferences.colours).toEqual(['Red']);
+    expect(out.profile.preferences.brands).toEqual(['Nike']);
+    expect(out.wardrobe).toEqual([{ id: 'w1', name: 'Red Top', category: 'Tops', color: 'Red' }]);
+    expect(out.savedLooks.map(l => l.name)).toEqual(['Look 1']);
+    expect(out.recentlyViewed.map(l => l.name)).toEqual(['Look 2']);
+    expect(out.savedLooks[0].items[1].image).toBe('/catalog/shoes.jpg');
+    const text = JSON.stringify(out);
+    expect(text).not.toMatch(/data:|secret1|"hash"|"salt"/);
+  });
+
+  it('deleting an account removes its account, profile, looks, predictions and corrections, and nobody else\'s', async () => {
+    const asha = await dbs.createUser('Asha', 'secret1', 'asha@example.com');
+    await fill(asha.uid);
+    const ravi = await dbs.createUser('Ravi', 'secret2', 'ravi@example.com'); // Ravi is now signed in
+    await fill(ravi.uid);
+    await dbs.continueAsGuest();
+    await fill('guest');
+    await dbs.loginUser('asha@example.com', 'secret1');
+
+    await dbs.deleteAccount(asha.uid);
+    expect(await dbs.getCurrentUser()).toBeNull(); // signed out
+    await expect(dbs.loginUser('asha@example.com', 'secret1')).rejects.toMatchObject({ code: 'invalid-credential' });
+    for (const t of [dbs.db.profiles, dbs.db.saved, dbs.db.recent, dbs.db.predictions, dbs.db.corrections]) {
+      const rows = (await t.toArray()) as { uid: string }[];
+      expect(rows.some(r => r.uid === asha.uid)).toBe(false);
+      expect(rows.filter(r => r.uid === ravi.uid).length).toBeGreaterThan(0);
+      expect(rows.filter(r => r.uid === 'guest').length).toBeGreaterThan(0);
+    }
+    expect(await dbs.db.accounts.count()).toBe(1);
+
+    await dbs.deleteAccount('guest'); // "clear guest data"
+    expect(await dbs.db.profiles.get('guest')).toBeUndefined();
+    expect(await dbs.listSaved('guest')).toEqual([]);
+    expect((await dbs.loginUser('ravi@example.com', 'secret2')).uid).toBe(ravi.uid);
+  });
+});
