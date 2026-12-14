@@ -1,6 +1,6 @@
 import React from 'react';
 import { getTrendCards } from '../services/styleEngine';
-import { PageHeader, ProductImage } from '../components/ui';
+import { PageHeader, ProductImage, WebLinkNote } from '../components/ui';
 import { ExternalIcon } from '../components/Icons';
 
 const { cards, from, to, allViews } = getTrendCards();
@@ -24,7 +24,7 @@ export const TrendPulse: React.FC = () => (
                         <p className="text-ink-2 text-sm mt-2 max-w-prose">{c.intro}</p>
                         <ul className="flex flex-wrap gap-1.5 mt-3">{c.keyPieces.map(k => <li key={k} className="text-xs px-2.5 py-1 rounded-full bg-sunk">{k}</li>)}</ul>
                         <a href={c.source.uri} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-1 text-xs text-ink-3 hover:text-ink underline">
-                            {c.source.title} <ExternalIcon className="w-3 h-3" /><span className="sr-only">(opens in a new tab)</span>
+                            {c.source.title} <ExternalIcon className="w-3 h-3" /><WebLinkNote />
                         </a>
                     </div>
                 </li>
@@ -32,7 +32,7 @@ export const TrendPulse: React.FC = () => (
         </ol>
         <p className="mt-8 text-sm text-ink-3 max-w-prose">
             Change compares the last three months with the nine before. Photos are catalogue pieces typical of each style.{' '}
-            <a href={allViews} target="_blank" rel="noopener noreferrer" className="underline hover:text-ink">See the page views on Wikimedia<span className="sr-only"> (opens in a new tab)</span></a>.
+            <a href={allViews} target="_blank" rel="noopener noreferrer" className="underline hover:text-ink">See the page views on Wikimedia<WebLinkNote /></a>.
         </p>
     </div>
 );
