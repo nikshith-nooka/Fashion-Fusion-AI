@@ -1,5 +1,5 @@
-// Sends queued changes (the outbox in dbService) to a sync server, oldest first. There is no server yet: V2.5 adds one and
-// calls setTransport() with it. Until then nothing is sent and every change stays "saved on this device".
+// Sends queued changes (the outbox in dbService) to a sync server, oldest first. When a server account is signed in,
+// services/serverSync.ts calls setTransport() with the API; otherwise nothing is sent and every change stays on this device.
 import { db, type OutboxEntry } from './dbService';
 
 /** What the server said about one change. A conflict carries the time of the server's own copy. */
@@ -19,6 +19,7 @@ export interface DrainOptions {
   retries?: number;   // tries per change in one drain, after the first
   baseDelay?: number; // ms; doubles after each failure
   sleep?: (ms: number) => Promise<void>;
+  uid?: string;       // only this account's changes (the signed-in server account); default every queued change
 }
 
 export interface DrainResult {
@@ -33,11 +34,12 @@ const wait = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
  * Sends every queued change in order. A change that keeps failing stops the drain, so later changes never overtake it.
  * On a conflict the newer write wins: ours is resent with `force`, or dropped if the server's copy is newer.
  */
-export async function drain({ transport: t = transport ?? undefined, retries = 4, baseDelay = 1000, sleep = wait }: DrainOptions = {}): Promise<DrainResult> {
+export async function drain({ transport: t = transport ?? undefined, retries = 4, baseDelay = 1000, sleep = wait, uid }: DrainOptions = {}): Promise<DrainResult> {
   const result: DrainResult = { sent: 0, superseded: [], pending: 0 };
-  if (!t) return { ...result, pending: await db.outbox.count() };
+  const queue = () => (uid ? db.outbox.where('uid').equals(uid) : db.outbox.toCollection());
+  if (!t) return { ...result, pending: await queue().count() };
   for (;;) {
-    const next = await db.outbox.orderBy('seq').first();
+    const next = uid ? (await queue().sortBy('seq'))[0] : await db.outbox.orderBy('seq').first();
     if (!next) break;
     let done = false;
     for (let attempt = 0; attempt <= retries && !done; attempt++) {
@@ -56,5 +58,5 @@ export async function drain({ transport: t = transport ?? undefined, retries = 4
     if (!done) break;
     await db.outbox.delete(next.seq!);
   }
-  return { ...result, pending: await db.outbox.count() };
+  return { ...result, pending: await queue().count() };
 }
