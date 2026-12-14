@@ -6,7 +6,7 @@ Everything the app shows or learned from comes from the sources below. Raw downl
 
 | Source | Used for | Size used | Licence | Version |
 |---|---|---|---|---|
-| [Fashion Product Images (Small)](https://www.kaggle.com/datasets/paramaggarwal/fashion-product-images-small), 384x512 re-export [benitomartin/fashion-product-images-small-384x512](https://huggingface.co/datasets/benitomartin/fashion-product-images-small-384x512) | Wardrobe classifier training, the shop catalogue | 44,072 products in the source; 10,759 photos for training; 289 in the catalogue | MIT (Param Aggarwal) | revision `2bb740f8dddd4ee43738bb2b6b4ed4dbb07a3bbe` |
+| [Fashion Product Images (Small)](https://www.kaggle.com/datasets/paramaggarwal/fashion-product-images-small), 384x512 re-export [benitomartin/fashion-product-images-small-384x512](https://huggingface.co/datasets/benitomartin/fashion-product-images-small-384x512) | Wardrobe classifier training, the shop catalogue | 44,072 products in the source; 10,759 photos for training; 1,904 in the catalogue | MIT (Param Aggarwal) | revision `2bb740f8dddd4ee43738bb2b6b4ed4dbb07a3bbe` |
 | [Clothing dataset (full)](https://github.com/alexeygrigorev/clothing-dataset) | Wardrobe classifier training and a real-photo test set | 5,403 photos in the source; 4,552 used | CC0 1.0 (Alexey Grigorev) | commit `7ed86a9cc56763b6acb35e41cb35184e43a5d218` |
 | English Wikipedia article extracts | Fashion Library descriptions, trend blurbs | 35 articles | CC BY-SA 4.0 | fetched 2026-12-14 |
 | [Wikimedia page views API](https://wikimedia.org/api/rest_v1/) | Trend Pulse ranking | 10 articles x 12 months (Dec 2025 to Nov 2026) | CC0 | fetched 2026-12-14 |
@@ -25,9 +25,26 @@ Real product listings from the Indian retailer Myntra, 2011 to 2017: a studio ph
 - Split 70/15/15 by design: the product name with the colour removed is the group, so "Nike Men Blue T-shirt" and "Nike Men Red T-shirt" always land in the same split.
 - Result: 10,759 photos (train 7,272, val 1,546, test 1,941). Accessory 3,660, Footwear 2,450, Tops 1,962, Bottoms 1,693, Dresses 716, Outerwear 278.
 
-**Shop catalogue** (`ml/build_catalog.py`): 289 items (130 men's, 159 women's) picked by a fixed quota per gender and type, rotating over usage (Casual, Formal, Ethnic, Sports, Party, Smart Casual) and colour so the stylist has variety. Listings whose name names a different colour than their label ("Blue Party Jeans" labelled White) are skipped. Photos are resized to 240x320 (about 9 kB each, 2.6 MB in total). "Buy Now" links open a Myntra search for the item's name.
+**Shop catalogue** (`ml/build_catalog.py`, report in [ml/reports/catalog.json](ml/reports/catalog.json)): 1,904 items, 853 men's and 1,051 women's, from the same download (revision above, MIT). Steps:
 
-Known issues: the catalogue is dated (2011 to 2017 listings), Indian-market, and one product photo per item. Black is the most common colour (63 items). The base colour describes the whole product, so a print or a two-tone item has one colour label.
+1. **Normalise.** 54 article types map to 37 garment types (for example Tunics to Top; Patiala, Salwar, Churidar and "Salwar and Dupatta" to Salwar; Bangle and Bracelet to Bracelet; Mufflers to Scarf). Base colours map to the app's 32 colour names (Grey Melange to Grey, Burgundy to Maroon, Bronze to Brown and so on; "Multi" is dropped). Unisex items are given to one line. When the name says "formal shoes", "casual shoes" or "sports shoes", the name sets the shoe type (the dataset labels "Windsor Men Black Formal Shoes" as casual shoes, for example).
+2. **Clean.** Skip listings whose name names a different colour than the label ("Blue Party Jeans" labelled White; 3,953 skipped) or a different garment ("flats" labelled Heels, "sneakers" labelled Formal Shoes; 486), and listings with a usage or colour the app doesn't use (332).
+3. **Validate every photo.** It must decode, be at least 200x260 with a portrait aspect ratio of 0.6 to 0.9, and not be blank (grey-level standard deviation of at least 8). 43 blank photos and 2 odd sizes were dropped.
+4. **Remove near-duplicates.** Within a line, a product name with the same colour is kept once, whatever the type. Within a line and type, a photo whose 64-bit difference hash is within 3 bits of a kept photo of the same colour is a re-listing and is dropped. On the first full build this dropped about 250 photos and 220 repeated names; later builds keep the existing items, so `catalog.json` counts only what each build dropped.
+5. **Pick a balanced set.** A quota per line and garment type (for example 90 men's shirts, 80 dresses, 45 sarees). Items already in the previous catalogue are kept first, so saved looks keep their photos; then the build takes one item per usage in turn, and within a usage the least-used colour first (seed 7). Men's blazers (4 of 15) and women's blazers (2 of 5) are below quota: few blazer listings pass the cleaning.
+6. **Brand.** Each item gets a `brand` from its name: the longest leading phrase that is a common brand head in the dataset (at least 20 names), else the words before the gender word ("Peter England Men Blue Shirt" gives Peter England). 201 brands; the most common are Nike, Fabindia, Adidas, Puma and United Colors of Benetton.
+7. **Photos** are resized to 240x320 JPEG (quality 80), 7.4 kB on average, 14 MB in total. Photos no longer in the catalogue are deleted.
+
+| | Count |
+|---|---|
+| Categories | Tops 585, Bottoms 420, Footwear 361, Accessory 320, Dresses 137, Outerwear 81 |
+| Usage | Casual 1,010, Ethnic 320, Sports 305, Formal 221, Smart Casual 32, Party 16 |
+| Season | Summer 926, Fall 696, Winter 242, Spring 40 |
+| Most common colours | Black 220, Blue 156, Brown 128, Grey 127, Navy Blue 113, White 106, Red 93 (32 colours in all) |
+
+Per-type counts for each line are in the report. "Search on Myntra" links open a Myntra search for the item's colour and type. The listings have no prices.
+
+Known issues: the catalogue is dated (2011 to 2017 listings), Indian-market, and one product photo per item. The base colour describes the whole product, so a print or a two-tone item has one colour label. The season tag is when the listing ran, not what the garment is for; very few garments are tagged Winter, so the app pairs seasons (warm, cold). Usage labels are sometimes off (sports-brand sandals labelled Casual), which is why the engine also treats shoes from sports brands as sportswear.
 
 ## Clothing dataset
 
@@ -49,7 +66,8 @@ ml/.venv/bin/python ml/download.py          # datasets (resumable), checks SHA-2
 ml/.venv/bin/python ml/prepare.py           # labels.csv and the resized training photos
 node scripts/extract_features.ts            # DINOv2 features for every photo (~11 min)
 ml/.venv/bin/python ml/train_garments.py    # heads, test report
-ml/.venv/bin/python ml/build_catalog.py     # shop catalogue
+ml/.venv/bin/python ml/build_catalog.py     # shop catalogue and ml/reports/catalog.json
+npx vite-node scripts/eval_engine.ts        # outfit engine report: ml/reports/engine.json
 ml/.venv/bin/python ml/build_styles.py      # style library (needs internet)
 ml/.venv/bin/python ml/fetch_trends.py      # trend data (needs internet)
 ```
