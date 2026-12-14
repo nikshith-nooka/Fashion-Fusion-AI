@@ -94,7 +94,7 @@ describe('schema version 3', () => {
     old.close();
 
     await dbs.db.open();
-    expect(dbs.db.verno).toBe(4); // straight to the current schema
+    expect(dbs.db.verno).toBe(5); // straight to the current schema
     const p = await dbs.getUserProfile('u1');
     expect(p?.preferences.colours).toEqual(['Red']);
     expect(p?.bodyProfile.bodyType).toBe('Pear');
@@ -126,7 +126,7 @@ describe('schema version 4', () => {
     old.close();
 
     await dbs.db.open();
-    expect(dbs.db.verno).toBe(4);
+    expect(dbs.db.verno).toBe(5);
     expect((await dbs.getUserProfile('u1'))?.onboarding.done).toBe(true);
     expect((await dbs.listSaved('u1')).map(s => s.look.name)).toEqual(['Look 1']);
     expect((await dbs.listRecent('u1')).map(s => s.look.name)).toEqual(['Look 2']);
@@ -202,8 +202,8 @@ describe('your data', () => {
 
   it('export holds the profile, answers, wardrobe details, saved and recent looks, and no password or photos', async () => {
     const p = await dbs.createUser('Asha', 'secret1', 'asha@example.com');
-    await dbs.saveUserProfile({ ...p, preferences: { ...p.preferences, colours: ['Red'], brands: ['Nike'] },
-      wardrobe: [{ id: 'w1', name: 'Red Top', category: 'Tops', color: 'Red', imageUrl: 'data:image/jpeg;base64,PHOTO' }] });
+    await dbs.saveUserProfile({ ...p, preferences: { ...p.preferences, colours: ['Red'], brands: ['Nike'] } });
+    await dbs.addWardrobeItem(p.uid, { id: 'w1', name: 'Red Top', category: 'Tops', color: 'Red' }, dbs.dataUrlToBlob('data:image/jpeg;base64,UEhPVE8=')!);
     await fill(p.uid);
     const out = await dbs.exportUserData(p.uid);
     expect(out.account).toEqual({ username: 'Asha', email: 'asha@example.com', guest: false });
