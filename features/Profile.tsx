@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useProfile } from '../contexts/ProfileContext';
-import { clearFeedback, deleteAccount, exportUserData } from '../services/dbService';
+import { accountKind, clearFeedback, deleteAccount, exportUserData } from '../services/dbService';
+import { server } from '../services/api';
+import { stopSync } from '../services/serverSync';
+import { AccountCard } from './Account';
 import { useToast } from '../components/Toast';
 import { STEPS } from './Onboarding';
 import { OfflineCard } from './OfflineCard';
-import { Button, Card, Chip, ConfirmDialog, PageHeader } from '../components/ui';
+import { Button, Card, Chip, ConfirmDialog, Field, PageHeader, fieldClass } from '../components/ui';
 import { DownloadIcon, PencilIcon, TrashIcon } from '../components/Icons';
 import { BUDGETS, CLIMATE_CHOICES, OCCASION_CHOICES, STYLE_CHOICES, answeredCount } from '../services/personalise';
 import { hexOf } from '../services/colour';
@@ -82,7 +85,9 @@ const YourData: React.FC = () => {
   const toast = useToast();
   const [ask, setAsk] = useState<'reset' | 'feedback' | 'delete' | null>(null);
   const [busy, setBusy] = useState(false);
+  const [password, setPassword] = useState('');
   const guest = uid === 'guest';
+  const onServer = accountKind(uid) === 'server';
 
   const download = async () => {
     try {
@@ -97,13 +102,19 @@ const YourData: React.FC = () => {
   const run = async (fn: () => Promise<void>, done: string) => {
     setBusy(true);
     try { await fn(); toast(done); }
-    catch (e) { console.error(e); toast('Something went wrong. Try again.', 'error'); setBusy(false); setAsk(null); }
+    catch (e) { console.error(e); toast(e instanceof Error && e.message ? e.message : 'Something went wrong. Try again.', 'error'); setBusy(false); setAsk(null); }
+  };
+  /** A server account is deleted on the server first (every copy, photos and sessions), then on this device. */
+  const removeAccount = async () => {
+    if (onServer) { await server.deleteAccount(password); stopSync(); }
+    await deleteAccount(uid);
+    navigate('/');
   };
 
   return (
     <Card className="p-5 sm:p-6">
       <h2 className="text-lg font-semibold">Your data</h2>
-      <p className="text-sm text-ink-2 mt-1">Everything is kept in this browser on this device. Nothing is sent anywhere.</p>
+      <p className="text-sm text-ink-2 mt-1">{onServer ? 'Kept in this browser and, for syncing, on the account server.' : 'Everything is kept in this browser on this device. Nothing is sent anywhere.'}</p>
       <div className="mt-5 space-y-3">
         <Button variant="secondary" className="w-full" onClick={download}><DownloadIcon className="w-4 h-4" />Download my data</Button>
         <Button variant="secondary" className="w-full" onClick={() => setAsk('reset')}>Clear my answers</Button>
@@ -126,8 +137,9 @@ const YourData: React.FC = () => {
       )}
       {ask === 'delete' && (
         <ConfirmDialog title={guest ? 'Clear guest data?' : 'Delete your account?'} confirmLabel={guest ? 'Clear guest data' : 'Delete account'} danger busy={busy}
-          onClose={() => setAsk(null)} onConfirm={() => run(async () => { await deleteAccount(uid); navigate('/'); }, guest ? 'Guest data cleared' : 'Your account was deleted')}>
-          <p>{guest ? 'This removes the guest profile' : 'This removes your account, profile'}, answers, wardrobe photos, saved looks, recently viewed looks, likes and hidden looks from this device, then signs you out.</p>
+          onClose={() => setAsk(null)} onConfirm={() => run(removeAccount, guest ? 'Guest data cleared' : 'Your account was deleted')}>
+          <p>{guest ? 'This removes the guest profile' : 'This removes your account, profile'}, answers, wardrobe photos, saved looks, recently viewed looks, likes and hidden looks from this device{onServer ? ' and from the server, signs out every device' : ''}, then signs you out.</p>
+          {onServer && <Field label="Your password">{p => <input {...p} type="password" value={password} onChange={e => setPassword(e.target.value)} autoComplete="current-password" className={fieldClass} />}</Field>}
           <p>It can't be undone. Download your data first if you want a copy.</p>
         </ConfirmDialog>
       )}
@@ -188,7 +200,8 @@ export const Profile: React.FC<{ setView: (view: View) => void }> = ({ setView }
               <div className="rounded-ctl bg-sunk p-3"><dt className="text-ink-3 text-xs">Wardrobe</dt><dd className="num font-semibold text-lg">{wardrobe.length}</dd></div>
               <div className="rounded-ctl bg-sunk p-3"><dt className="text-ink-3 text-xs">Answers</dt><dd className="num font-semibold text-lg">{done}/{total}</dd></div>
             </dl>
-            <p className="text-xs text-ink-3 mt-4">{uid === 'guest' ? 'Guest data is saved in this browser. Create an account to keep a separate, password-protected profile.' : 'Your account and photos are saved in this browser on this device.'}</p>
+            <p className="text-xs text-ink-3 mt-4">{uid === 'guest' ? 'Guest data is saved in this browser. Create an account to keep a separate, password-protected profile.'
+              : accountKind(uid) === 'server' ? 'Your account syncs through the account server; a copy is kept in this browser so it works offline.' : 'Your account and photos are saved in this browser on this device.'}</p>
           </Card>
 
           <Card className="p-5 sm:p-6">
@@ -212,6 +225,7 @@ export const Profile: React.FC<{ setView: (view: View) => void }> = ({ setView }
             )}
           </Card>
 
+          <AccountCard />
           <YourData />
           <OfflineCard />
         </div>
