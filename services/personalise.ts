@@ -1,7 +1,8 @@
 // Onboarding choices and the bridge from a profile's answers to the style engine.
-// The engine itself is unchanged: answers become the same mood text and occasion a person could type in the Stylist.
+// Answers reach the engine two ways: as mood text and an occasion (what a person could type in the Stylist),
+// and as a Taste: small score nudges for favourite colours, styles, brands, climate seasons and fit.
 import { ARCHETYPES, ARCHETYPE_KEYS, type Archetype } from '../data/archetypes';
-import { CATALOG, generateOutfitsForMood, pieceFromCatalog, type CatalogItem, type GeneratedOutfit, type Rng } from './styleEngine';
+import { CATALOG, generateOutfitsForMood, pieceFromCatalog, type CatalogItem, type GeneratedOutfit, type Rng, type Taste } from './styleEngine';
 import { hexOf } from './colour';
 import type { BodyProfile, FashionCategory, Preferences, StyleDNA, UserProfile, WardrobeItem } from '../types';
 
@@ -30,11 +31,12 @@ export const OCCASION_CHOICES: { id: string; label: string; occasion: string; mo
   { id: 'home', label: 'Days at home', occasion: 'Cozy Day In' },
 ];
 
-export const CLIMATE_CHOICES: { id: string; label: string; mood: string }[] = [
-  { id: 'hot', label: 'Hot and humid', mood: 'summer' },
-  { id: 'mild', label: 'Mild most of the year', mood: '' },
-  { id: 'rainy', label: 'Long rainy season', mood: 'rainy' },
-  { id: 'cold', label: 'Cold winters', mood: 'winter' },
+/** `seasons` are the catalogue seasons that suit the climate; rain has no season of its own, its mood word does the work. */
+export const CLIMATE_CHOICES: { id: string; label: string; mood: string; seasons: string[] }[] = [
+  { id: 'hot', label: 'Hot and humid', mood: 'summer', seasons: ['Summer'] },
+  { id: 'mild', label: 'Mild most of the year', mood: '', seasons: ['Spring', 'Fall'] },
+  { id: 'rainy', label: 'Long rainy season', mood: 'rainy', seasons: [] },
+  { id: 'cold', label: 'Cold winters', mood: 'winter', seasons: ['Winter', 'Fall'] },
 ];
 
 export const AGE_RANGES = ['Under 18', '18–24', '25–34', '35–44', '45–54', '55–64', '65+'];
@@ -90,6 +92,15 @@ export function moodFromPreferences(p: Preferences): string {
     climate ? `for ${climate}` : ''].filter(Boolean).join(' ');
 }
 
+/**
+ * The answers the engine scores on every look. Age range, region, sizes, height and budget are not here:
+ * the catalogue has no prices, sizes or lengths, and region is kept for when a real shop is connected.
+ */
+export function tasteFromPreferences(p: Preferences): Taste {
+  return { colours: p.colours, styles: p.styles, brands: p.brands, fit: p.fit,
+    seasons: [...new Set(p.climate.flatMap(id => CLIMATE_CHOICES.find(c => c.id === id)?.seasons ?? []))] };
+}
+
 /** Two requests for the home screen: your first two occasions, or everyday plus a dressier one. */
 export function homeRequests(p: Preferences): { mood: string; occasion: string; label: string }[] {
   const base = moodFromPreferences(p);
@@ -109,7 +120,8 @@ export async function buildHomeLooks(
   const used = new Set<string>();
   const looks = [];
   for (const r of homeRequests(p)) {
-    const look = await generateOutfitsForMood(r.mood, r.occasion, gender, wardrobe.length > 0, wardrobe, styleDNA, bodyProfile, rng, used);
+    const look = await generateOutfitsForMood(r.mood, r.occasion, gender, wardrobe.length > 0, wardrobe, styleDNA, bodyProfile, rng, used,
+      tasteFromPreferences(p));
     look.pieces.forEach(x => used.add(x.image));
     looks.push({ ...withoutMoodQuote(look, r.mood), label: r.label, occasion: r.occasion, mood: r.mood });
   }
