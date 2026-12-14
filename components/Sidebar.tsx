@@ -25,7 +25,7 @@ const NavItem: React.FC<{
           />
         )}
         <div className={`relative flex items-center gap-4 p-3 rounded-lg transition-colors duration-200 ${isActive ? 'bg-black/10 dark:bg-white/10' : 'hover:bg-black/5 dark:hover:bg-white/5'}`}>
-          <div className={`w-6 h-6 transition-colors duration-200 ${isActive ? 'text-fuchsia-500 dark:text-fuchsia-400' : 'text-gray-500 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white'}`}>
+          <div className={`w-6 h-6 flex-shrink-0 transition-colors duration-200 ${isActive ? 'text-fuchsia-500 dark:text-fuchsia-400' : 'text-gray-500 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white'}`}>
             {icon}
           </div>
           <motion.span
@@ -71,7 +71,7 @@ export const Sidebar: React.FC<{ activeView: View; setActiveView: (view: View) =
             className="flex items-center w-full cursor-pointer group"
           >
             <div className={`relative flex items-center gap-4 p-3 rounded-lg transition-colors duration-200 hover:bg-black/5 dark:hover:bg-white/5 w-full`}>
-              <div className={`w-6 h-6 transition-colors duration-200 text-gray-500 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white`}>
+              <div className={`w-6 h-6 flex-shrink-0 transition-colors duration-200 text-gray-500 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white`}>
                 {theme === 'light' ? <MoonIcon /> : <SunIcon />}
               </div>
               <motion.span
@@ -88,7 +88,7 @@ export const Sidebar: React.FC<{ activeView: View; setActiveView: (view: View) =
             className="flex items-center w-full cursor-pointer group"
           >
             <div className={`relative flex items-center gap-4 p-3 rounded-lg transition-colors duration-200 hover:bg-black/5 dark:hover:bg-white/5 w-full`}>
-              <div className={`w-6 h-6 transition-colors duration-200 text-gray-500 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white`}>
+              <div className={`w-6 h-6 flex-shrink-0 transition-colors duration-200 text-gray-500 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white`}>
                 <LogoutIcon />
               </div>
               <motion.span
