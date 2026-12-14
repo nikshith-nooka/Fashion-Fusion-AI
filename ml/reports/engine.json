@@ -9,24 +9,24 @@
  "summary": {
   "requests": 226,
   "looksPerRequest": 23.7,
-  "distinctLooksTotal": 5353,
+  "distinctLooksTotal": 5351,
   "allDistinct": true,
   "deterministic": true,
-  "meanOverlapTop12": 0.093,
+  "meanOverlapTop12": 0.092,
   "meanColourPairsTop12": 10.5,
   "meanBottomColoursTop12": 4.8,
   "violations": 0,
-  "medianMs": 54.3,
-  "p95Ms": 362.3,
+  "medianMs": 53.6,
+  "p95Ms": 361.5,
   "swaps": {
-   "pieces": 673,
+   "pieces": 672,
    "withNoAlternative": 0,
-   "swapsChecked": 1346,
+   "swapsChecked": 1344,
    "violations": 0
   },
   "anotherColour": {
-   "pieces": 673,
-   "withOtherColours": 673,
+   "pieces": 672,
+   "withOtherColours": 672,
    "violations": 0
   }
  },
@@ -38,10 +38,10 @@
    "minLooks": 24,
    "requestsUnder12": 0,
    "meanOverlapTop12": 0.088,
-   "meanColourPairsTop12": 10.8,
+   "meanColourPairsTop12": 10.7,
    "violations": 0,
-   "medianMs": 90.5,
-   "p95Ms": 379.5
+   "medianMs": 88.4,
+   "p95Ms": 377.6
   },
   {
    "group": "discover",
@@ -49,11 +49,11 @@
    "meanLooks": 24,
    "minLooks": 24,
    "requestsUnder12": 0,
-   "meanOverlapTop12": 0.083,
+   "meanOverlapTop12": 0.082,
    "meanColourPairsTop12": 11,
    "violations": 0,
-   "medianMs": 53.5,
-   "p95Ms": 190.4
+   "medianMs": 53.1,
+   "p95Ms": 189.9
   },
   {
    "group": "discover+filter",
@@ -61,10 +61,10 @@
    "meanLooks": 23,
    "minLooks": 0,
    "requestsUnder12": 3,
-   "meanOverlapTop12": 0.106,
+   "meanOverlapTop12": 0.105,
    "meanColourPairsTop12": 9.8,
    "violations": 0,
-   "medianMs": 51.3,
+   "medianMs": 51.2,
    "p95Ms": 183.8
   }
  ],
@@ -117,7 +117,7 @@
    "deterministic": true,
    "bottomColoursTop12": 3,
    "colourPairsTop12": 12,
-   "ms": 69.5
+   "ms": 61.4
   },
   {
    "group": "stylist",
@@ -135,7 +135,7 @@
    "deterministic": true,
    "bottomColoursTop12": 6,
    "colourPairsTop12": 12,
-   "ms": 68.4
+   "ms": 69.4
   },
   {
    "group": "stylist",
@@ -153,7 +153,7 @@
    "deterministic": true,
    "bottomColoursTop12": 2,
    "colourPairsTop12": 6,
-   "ms": 61.3
+   "ms": 88.4
   },
   {
    "group": "stylist",
@@ -171,7 +171,7 @@
    "deterministic": true,
    "bottomColoursTop12": 9,
    "colourPairsTop12": 12,
-   "ms": 71.7
+   "ms": 68.9
   },
   {
    "group": "stylist",
@@ -189,7 +189,7 @@
    "deterministic": true,
    "bottomColoursTop12": 2,
    "colourPairsTop12": 12,
-   "ms": 217.1
+   "ms": 202.5
   },
   {
    "group": "stylist",
@@ -207,7 +207,7 @@
    "deterministic": true,
    "bottomColoursTop12": 5,
    "colourPairsTop12": 12,
-   "ms": 70.5
+   "ms": 58
   },
   {
    "group": "stylist",
@@ -225,7 +225,7 @@
    "deterministic": true,
    "bottomColoursTop12": 9,
    "colourPairsTop12": 12,
-   "ms": 90.5
+   "ms": 56.4
   },
   {
    "group": "stylist",
@@ -243,7 +243,7 @@
    "deterministic": true,
    "bottomColoursTop12": 2,
    "colourPairsTop12": 8,
-   "ms": 55.7
+   "ms": 50.2
   },
   {
    "group": "stylist",
@@ -261,7 +261,7 @@
    "deterministic": true,
    "bottomColoursTop12": 5,
    "colourPairsTop12": 8,
-   "ms": 57.3
+   "ms": 54.6
   },
   {
    "group": "stylist",
@@ -279,7 +279,7 @@
    "deterministic": true,
    "bottomColoursTop12": 3,
    "colourPairsTop12": 12,
-   "ms": 221.2
+   "ms": 183.8
   },
   {
    "group": "stylist",
@@ -297,7 +297,7 @@
    "deterministic": true,
    "bottomColoursTop12": 4,
    "colourPairsTop12": 12,
-   "ms": 124.5
+   "ms": 109.2
   },
   {
    "group": "stylist",
@@ -315,7 +315,7 @@
    "deterministic": true,
    "bottomColoursTop12": 9,
    "colourPairsTop12": 12,
-   "ms": 141
+   "ms": 111.6
   },
   {
    "group": "stylist",
@@ -333,7 +333,7 @@
    "deterministic": true,
    "bottomColoursTop12": 2,
    "colourPairsTop12": 8,
-   "ms": 111
+   "ms": 102.9
   },
   {
    "group": "stylist",
@@ -351,7 +351,7 @@
    "deterministic": true,
    "bottomColoursTop12": 8,
    "colourPairsTop12": 11,
-   "ms": 138.3
+   "ms": 108.1
   },
   {
    "group": "stylist",
@@ -369,7 +369,7 @@
    "deterministic": true,
    "bottomColoursTop12": 2,
    "colourPairsTop12": 12,
-   "ms": 500.9
+   "ms": 398.8
   },
   {
    "group": "stylist",
@@ -387,7 +387,7 @@
    "deterministic": true,
    "bottomColoursTop12": 3,
    "colourPairsTop12": 12,
-   "ms": 59.5
+   "ms": 51.8
   },
   {
    "group": "stylist",
@@ -405,7 +405,7 @@
    "deterministic": true,
    "bottomColoursTop12": 2,
    "colourPairsTop12": 10,
-   "ms": 52.8
+   "ms": 51.5
   },
   {
    "group": "stylist",
@@ -423,7 +423,7 @@
    "deterministic": true,
    "bottomColoursTop12": 2,
    "colourPairsTop12": 6,
-   "ms": 59.5
+   "ms": 50.1
   },
   {
    "group": "stylist",
@@ -441,7 +441,7 @@
    "deterministic": true,
    "bottomColoursTop12": 7,
    "colourPairsTop12": 12,
-   "ms": 56.3
+   "ms": 52.2
   },
   {
    "group": "stylist",
@@ -459,7 +459,7 @@
    "deterministic": true,
    "bottomColoursTop12": 2,
    "colourPairsTop12": 12,
-   "ms": 189.4
+   "ms": 181.6
   },
   {
    "group": "stylist",
@@ -477,7 +477,7 @@
    "deterministic": true,
    "bottomColoursTop12": 3,
    "colourPairsTop12": 6,
-   "ms": 55
+   "ms": 53.3
   },
   {
    "group": "stylist",
@@ -495,7 +495,7 @@
    "deterministic": true,
    "bottomColoursTop12": 3,
    "colourPairsTop12": 8,
-   "ms": 55.8
+   "ms": 53.8
   },
   {
    "group": "stylist",
@@ -513,7 +513,7 @@
    "deterministic": true,
    "bottomColoursTop12": 2,
    "colourPairsTop12": 8,
-   "ms": 54.3
+   "ms": 50.9
   },
   {
    "group": "stylist",
@@ -531,7 +531,7 @@
    "deterministic": true,
    "bottomColoursTop12": 2,
    "colourPairsTop12": 6,
-   "ms": 58.8
+   "ms": 54.9
   },
   {
    "group": "stylist",
@@ -549,7 +549,7 @@
    "deterministic": true,
    "bottomColoursTop12": 2,
    "colourPairsTop12": 10,
-   "ms": 205.2
+   "ms": 201
   },
   {
    "group": "stylist",
@@ -567,7 +567,7 @@
    "deterministic": true,
    "bottomColoursTop12": 3,
    "colourPairsTop12": 7,
-   "ms": 113.4
+   "ms": 111
   },
   {
    "group": "stylist",
@@ -585,7 +585,7 @@
    "deterministic": true,
    "bottomColoursTop12": 5,
    "colourPairsTop12": 8,
-   "ms": 110.2
+   "ms": 104.7
   },
   {
    "group": "stylist",
@@ -603,7 +603,7 @@
    "deterministic": true,
    "bottomColoursTop12": 2,
    "colourPairsTop12": 8,
-   "ms": 113.9
+   "ms": 105
   },
   {
    "group": "stylist",
@@ -621,7 +621,7 @@
    "deterministic": true,
    "bottomColoursTop12": 4,
    "colourPairsTop12": 9,
-   "ms": 118.9
+   "ms": 107.6
   },
   {
    "group": "stylist",
@@ -639,7 +639,7 @@
    "deterministic": true,
    "bottomColoursTop12": 2,
    "colourPairsTop12": 11,
-   "ms": 447
+   "ms": 388.4
   },
   {
    "group": "stylist",
@@ -652,66 +652,66 @@
    "distinct": 24,
    "violations": 0,
    "violationKinds": [],
-   "overlapTop12": 0.116,
+   "overlapTop12": 0.113,
    "maxOverlapTop12": 0.429,
+   "deterministic": true,
+   "bottomColoursTop12": 7,
+   "colourPairsTop12": 12,
+   "ms": 181.1
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "happy and relaxed",
+    "occasion": "Office / Professional",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.115,
+   "maxOverlapTop12": 0.429,
+   "deterministic": true,
+   "bottomColoursTop12": 7,
+   "colourPairsTop12": 12,
+   "ms": 171.3
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "all black, a bit edgy",
+    "occasion": "Office / Professional",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.142,
+   "maxOverlapTop12": 0.429,
+   "deterministic": true,
+   "bottomColoursTop12": 3,
+   "colourPairsTop12": 11,
+   "ms": 174.6
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "beach day, bright colours",
+    "occasion": "Office / Professional",
+    "gender": "Male"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.09,
+   "maxOverlapTop12": 0.333,
    "deterministic": true,
    "bottomColoursTop12": 8,
    "colourPairsTop12": 12,
-   "ms": 170.5
-  },
-  {
-   "group": "stylist",
-   "req": {
-    "mood": "happy and relaxed",
-    "occasion": "Office / Professional",
-    "gender": "Male"
-   },
-   "looks": 24,
-   "distinct": 24,
-   "violations": 0,
-   "violationKinds": [],
-   "overlapTop12": 0.125,
-   "maxOverlapTop12": 0.429,
-   "deterministic": true,
-   "bottomColoursTop12": 7,
-   "colourPairsTop12": 12,
-   "ms": 160.3
-  },
-  {
-   "group": "stylist",
-   "req": {
-    "mood": "all black, a bit edgy",
-    "occasion": "Office / Professional",
-    "gender": "Male"
-   },
-   "looks": 24,
-   "distinct": 24,
-   "violations": 0,
-   "violationKinds": [],
-   "overlapTop12": 0.138,
-   "maxOverlapTop12": 0.429,
-   "deterministic": true,
-   "bottomColoursTop12": 3,
-   "colourPairsTop12": 12,
-   "ms": 175.7
-  },
-  {
-   "group": "stylist",
-   "req": {
-    "mood": "beach day, bright colours",
-    "occasion": "Office / Professional",
-    "gender": "Male"
-   },
-   "looks": 24,
-   "distinct": 24,
-   "violations": 0,
-   "violationKinds": [],
-   "overlapTop12": 0.104,
-   "maxOverlapTop12": 0.333,
-   "deterministic": true,
-   "bottomColoursTop12": 7,
-   "colourPairsTop12": 12,
-   "ms": 51.1
+   "ms": 50.7
   },
   {
    "group": "stylist",
@@ -724,12 +724,12 @@
    "distinct": 24,
    "violations": 0,
    "violationKinds": [],
-   "overlapTop12": 0.147,
+   "overlapTop12": 0.119,
    "maxOverlapTop12": 0.429,
    "deterministic": true,
    "bottomColoursTop12": 7,
    "colourPairsTop12": 12,
-   "ms": 169.2
+   "ms": 175.2
   },
   {
    "group": "stylist",
@@ -742,12 +742,12 @@
    "distinct": 24,
    "violations": 0,
    "violationKinds": [],
-   "overlapTop12": 0.131,
+   "overlapTop12": 0.122,
    "maxOverlapTop12": 0.429,
    "deterministic": true,
-   "bottomColoursTop12": 5,
+   "bottomColoursTop12": 6,
    "colourPairsTop12": 12,
-   "ms": 192.7
+   "ms": 180.3
   },
   {
    "group": "stylist",
@@ -760,12 +760,12 @@
    "distinct": 24,
    "violations": 0,
    "violationKinds": [],
-   "overlapTop12": 0.127,
+   "overlapTop12": 0.122,
    "maxOverlapTop12": 0.5,
    "deterministic": true,
-   "bottomColoursTop12": 5,
+   "bottomColoursTop12": 6,
    "colourPairsTop12": 12,
-   "ms": 191.5
+   "ms": 180.8
   },
   {
    "group": "stylist",
@@ -778,12 +778,12 @@
    "distinct": 24,
    "violations": 0,
    "violationKinds": [],
-   "overlapTop12": 0.15,
-   "maxOverlapTop12": 0.429,
+   "overlapTop12": 0.132,
+   "maxOverlapTop12": 0.5,
    "deterministic": true,
-   "bottomColoursTop12": 3,
-   "colourPairsTop12": 10,
-   "ms": 185.2
+   "bottomColoursTop12": 4,
+   "colourPairsTop12": 11,
+   "ms": 184.6
   },
   {
    "group": "stylist",
@@ -796,102 +796,102 @@
    "distinct": 24,
    "violations": 0,
    "violationKinds": [],
-   "overlapTop12": 0.057,
-   "maxOverlapTop12": 0.2,
+   "overlapTop12": 0.066,
+   "maxOverlapTop12": 0.5,
    "deterministic": true,
-   "bottomColoursTop12": 3,
+   "bottomColoursTop12": 2,
+   "colourPairsTop12": 8,
+   "ms": 53.7
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "rainy monday, want to feel put together",
+    "occasion": "Office / Professional",
+    "gender": "Female"
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.145,
+   "maxOverlapTop12": 0.429,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 12,
+   "ms": 188
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "",
+    "occasion": "Office / Professional",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.069,
+   "maxOverlapTop12": 0.25,
+   "deterministic": true,
+   "bottomColoursTop12": 7,
+   "colourPairsTop12": 12,
+   "ms": 377.6
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "happy and relaxed",
+    "occasion": "Office / Professional",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.07,
+   "maxOverlapTop12": 0.429,
+   "deterministic": true,
+   "bottomColoursTop12": 6,
+   "colourPairsTop12": 12,
+   "ms": 371.3
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "all black, a bit edgy",
+    "occasion": "Office / Professional",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.083,
+   "maxOverlapTop12": 0.429,
+   "deterministic": true,
+   "bottomColoursTop12": 4,
+   "colourPairsTop12": 12,
+   "ms": 375.7
+  },
+  {
+   "group": "stylist",
+   "req": {
+    "mood": "beach day, bright colours",
+    "occasion": "Office / Professional",
+    "gender": ""
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.039,
+   "maxOverlapTop12": 0.5,
+   "deterministic": true,
+   "bottomColoursTop12": 4,
    "colourPairsTop12": 9,
-   "ms": 55.3
-  },
-  {
-   "group": "stylist",
-   "req": {
-    "mood": "rainy monday, want to feel put together",
-    "occasion": "Office / Professional",
-    "gender": "Female"
-   },
-   "looks": 24,
-   "distinct": 24,
-   "violations": 0,
-   "violationKinds": [],
-   "overlapTop12": 0.139,
-   "maxOverlapTop12": 0.429,
-   "deterministic": true,
-   "bottomColoursTop12": 5,
-   "colourPairsTop12": 12,
-   "ms": 189.2
-  },
-  {
-   "group": "stylist",
-   "req": {
-    "mood": "",
-    "occasion": "Office / Professional",
-    "gender": ""
-   },
-   "looks": 24,
-   "distinct": 24,
-   "violations": 0,
-   "violationKinds": [],
-   "overlapTop12": 0.054,
-   "maxOverlapTop12": 0.25,
-   "deterministic": true,
-   "bottomColoursTop12": 7,
-   "colourPairsTop12": 12,
-   "ms": 377.7
-  },
-  {
-   "group": "stylist",
-   "req": {
-    "mood": "happy and relaxed",
-    "occasion": "Office / Professional",
-    "gender": ""
-   },
-   "looks": 24,
-   "distinct": 24,
-   "violations": 0,
-   "violationKinds": [],
-   "overlapTop12": 0.047,
-   "maxOverlapTop12": 0.286,
-   "deterministic": true,
-   "bottomColoursTop12": 5,
-   "colourPairsTop12": 12,
-   "ms": 361.9
-  },
-  {
-   "group": "stylist",
-   "req": {
-    "mood": "all black, a bit edgy",
-    "occasion": "Office / Professional",
-    "gender": ""
-   },
-   "looks": 24,
-   "distinct": 24,
-   "violations": 0,
-   "violationKinds": [],
-   "overlapTop12": 0.086,
-   "maxOverlapTop12": 0.429,
-   "deterministic": true,
-   "bottomColoursTop12": 3,
-   "colourPairsTop12": 12,
-   "ms": 372.2
-  },
-  {
-   "group": "stylist",
-   "req": {
-    "mood": "beach day, bright colours",
-    "occasion": "Office / Professional",
-    "gender": ""
-   },
-   "looks": 24,
-   "distinct": 24,
-   "violations": 0,
-   "violationKinds": [],
-   "overlapTop12": 0.026,
-   "maxOverlapTop12": 0.5,
-   "deterministic": true,
-   "bottomColoursTop12": 5,
-   "colourPairsTop12": 10,
-   "ms": 106.9
+   "ms": 104.2
   },
   {
    "group": "stylist",
@@ -904,12 +904,12 @@
    "distinct": 24,
    "violations": 0,
    "violationKinds": [],
-   "overlapTop12": 0.072,
+   "overlapTop12": 0.064,
    "maxOverlapTop12": 0.25,
    "deterministic": true,
    "bottomColoursTop12": 7,
    "colourPairsTop12": 12,
-   "ms": 379.5
+   "ms": 367.6
   },
   {
    "group": "stylist",
@@ -927,7 +927,7 @@
    "deterministic": true,
    "bottomColoursTop12": 7,
    "colourPairsTop12": 12,
-   "ms": 171.4
+   "ms": 175
   },
   {
    "group": "stylist",
@@ -945,7 +945,7 @@
    "deterministic": true,
    "bottomColoursTop12": 7,
    "colourPairsTop12": 12,
-   "ms": 162
+   "ms": 162.4
   },
   {
    "group": "stylist",
@@ -963,7 +963,7 @@
    "deterministic": true,
    "bottomColoursTop12": 4,
    "colourPairsTop12": 9,
-   "ms": 161.8
+   "ms": 158.6
   },
   {
    "group": "stylist",
@@ -981,7 +981,7 @@
    "deterministic": true,
    "bottomColoursTop12": 6,
    "colourPairsTop12": 12,
-   "ms": 53.8
+   "ms": 49.6
   },
   {
    "group": "stylist",
@@ -999,7 +999,7 @@
    "deterministic": true,
    "bottomColoursTop12": 7,
    "colourPairsTop12": 12,
-   "ms": 180.3
+   "ms": 175.3
   },
   {
    "group": "stylist",
@@ -1017,7 +1017,7 @@
    "deterministic": true,
    "bottomColoursTop12": 5,
    "colourPairsTop12": 12,
-   "ms": 188.2
+   "ms": 183.7
   },
   {
    "group": "stylist",
@@ -1035,7 +1035,7 @@
    "deterministic": true,
    "bottomColoursTop12": 5,
    "colourPairsTop12": 11,
-   "ms": 222.4
+   "ms": 184.6
   },
   {
    "group": "stylist",
@@ -1053,7 +1053,7 @@
    "deterministic": true,
    "bottomColoursTop12": 3,
    "colourPairsTop12": 11,
-   "ms": 187.4
+   "ms": 180.1
   },
   {
    "group": "stylist",
@@ -1071,7 +1071,7 @@
    "deterministic": true,
    "bottomColoursTop12": 2,
    "colourPairsTop12": 8,
-   "ms": 54.7
+   "ms": 52.9
   },
   {
    "group": "stylist",
@@ -1089,7 +1089,7 @@
    "deterministic": true,
    "bottomColoursTop12": 5,
    "colourPairsTop12": 12,
-   "ms": 189.6
+   "ms": 187.9
   },
   {
    "group": "stylist",
@@ -1107,7 +1107,7 @@
    "deterministic": true,
    "bottomColoursTop12": 6,
    "colourPairsTop12": 12,
-   "ms": 400.6
+   "ms": 379.8
   },
   {
    "group": "stylist",
@@ -1125,7 +1125,7 @@
    "deterministic": true,
    "bottomColoursTop12": 5,
    "colourPairsTop12": 12,
-   "ms": 374.9
+   "ms": 360.9
   },
   {
    "group": "stylist",
@@ -1143,7 +1143,7 @@
    "deterministic": true,
    "bottomColoursTop12": 3,
    "colourPairsTop12": 11,
-   "ms": 374.8
+   "ms": 361.5
   },
   {
    "group": "stylist",
@@ -1161,7 +1161,7 @@
    "deterministic": true,
    "bottomColoursTop12": 3,
    "colourPairsTop12": 9,
-   "ms": 104.2
+   "ms": 103
   },
   {
    "group": "stylist",
@@ -1179,7 +1179,7 @@
    "deterministic": true,
    "bottomColoursTop12": 7,
    "colourPairsTop12": 12,
-   "ms": 362.3
+   "ms": 364.2
   },
   {
    "group": "stylist",
@@ -1197,7 +1197,7 @@
    "deterministic": true,
    "bottomColoursTop12": 2,
    "colourPairsTop12": 12,
-   "ms": 51.9
+   "ms": 50.7
   },
   {
    "group": "stylist",
@@ -1215,7 +1215,7 @@
    "deterministic": true,
    "bottomColoursTop12": 4,
    "colourPairsTop12": 12,
-   "ms": 50.3
+   "ms": 50.5
   },
   {
    "group": "stylist",
@@ -1233,7 +1233,7 @@
    "deterministic": true,
    "bottomColoursTop12": 2,
    "colourPairsTop12": 6,
-   "ms": 49.4
+   "ms": 49
   },
   {
    "group": "stylist",
@@ -1251,7 +1251,7 @@
    "deterministic": true,
    "bottomColoursTop12": 8,
    "colourPairsTop12": 12,
-   "ms": 53.5
+   "ms": 51
   },
   {
    "group": "stylist",
@@ -1269,7 +1269,7 @@
    "deterministic": true,
    "bottomColoursTop12": 2,
    "colourPairsTop12": 12,
-   "ms": 179.3
+   "ms": 177.3
   },
   {
    "group": "stylist",
@@ -1287,7 +1287,7 @@
    "deterministic": true,
    "bottomColoursTop12": 5,
    "colourPairsTop12": 12,
-   "ms": 53.7
+   "ms": 53.6
   },
   {
    "group": "stylist",
@@ -1305,7 +1305,7 @@
    "deterministic": true,
    "bottomColoursTop12": 11,
    "colourPairsTop12": 12,
-   "ms": 54.3
+   "ms": 53.6
   },
   {
    "group": "stylist",
@@ -1323,7 +1323,7 @@
    "deterministic": true,
    "bottomColoursTop12": 2,
    "colourPairsTop12": 8,
-   "ms": 51.3
+   "ms": 49.9
   },
   {
    "group": "stylist",
@@ -1341,7 +1341,7 @@
    "deterministic": true,
    "bottomColoursTop12": 5,
    "colourPairsTop12": 7,
-   "ms": 56.6
+   "ms": 54.3
   },
   {
    "group": "stylist",
@@ -1359,7 +1359,7 @@
    "deterministic": true,
    "bottomColoursTop12": 3,
    "colourPairsTop12": 12,
-   "ms": 186.9
+   "ms": 184.3
   },
   {
    "group": "stylist",
@@ -1377,7 +1377,7 @@
    "deterministic": true,
    "bottomColoursTop12": 6,
    "colourPairsTop12": 12,
-   "ms": 112.3
+   "ms": 109.6
   },
   {
    "group": "stylist",
@@ -1395,7 +1395,7 @@
    "deterministic": true,
    "bottomColoursTop12": 10,
    "colourPairsTop12": 12,
-   "ms": 106.4
+   "ms": 107.7
   },
   {
    "group": "stylist",
@@ -1413,7 +1413,7 @@
    "deterministic": true,
    "bottomColoursTop12": 2,
    "colourPairsTop12": 8,
-   "ms": 103.6
+   "ms": 103.3
   },
   {
    "group": "stylist",
@@ -1431,7 +1431,7 @@
    "deterministic": true,
    "bottomColoursTop12": 7,
    "colourPairsTop12": 10,
-   "ms": 108.5
+   "ms": 108.8
   },
   {
    "group": "stylist",
@@ -1449,7 +1449,7 @@
    "deterministic": true,
    "bottomColoursTop12": 4,
    "colourPairsTop12": 12,
-   "ms": 401.2
+   "ms": 398.5
   },
   {
    "group": "stylist",
@@ -1485,7 +1485,7 @@
    "deterministic": true,
    "bottomColoursTop12": 7,
    "colourPairsTop12": 12,
-   "ms": 53.1
+   "ms": 52.3
   },
   {
    "group": "stylist",
@@ -1503,7 +1503,7 @@
    "deterministic": true,
    "bottomColoursTop12": 4,
    "colourPairsTop12": 9,
-   "ms": 51.2
+   "ms": 50
   },
   {
    "group": "stylist",
@@ -1521,7 +1521,7 @@
    "deterministic": true,
    "bottomColoursTop12": 7,
    "colourPairsTop12": 12,
-   "ms": 53.5
+   "ms": 52.1
   },
   {
    "group": "stylist",
@@ -1539,7 +1539,7 @@
    "deterministic": true,
    "bottomColoursTop12": 6,
    "colourPairsTop12": 12,
-   "ms": 51.5
+   "ms": 51.2
   },
   {
    "group": "stylist",
@@ -1557,7 +1557,7 @@
    "deterministic": true,
    "bottomColoursTop12": 5,
    "colourPairsTop12": 12,
-   "ms": 49.8
+   "ms": 49
   },
   {
    "group": "stylist",
@@ -1575,7 +1575,7 @@
    "deterministic": true,
    "bottomColoursTop12": 5,
    "colourPairsTop12": 12,
-   "ms": 50.3
+   "ms": 50.7
   },
   {
    "group": "stylist",
@@ -1593,7 +1593,7 @@
    "deterministic": true,
    "bottomColoursTop12": 4,
    "colourPairsTop12": 10,
-   "ms": 49.8
+   "ms": 55.5
   },
   {
    "group": "stylist",
@@ -1611,7 +1611,7 @@
    "deterministic": true,
    "bottomColoursTop12": 7,
    "colourPairsTop12": 11,
-   "ms": 49.7
+   "ms": 53.3
   },
   {
    "group": "stylist",
@@ -1629,7 +1629,7 @@
    "deterministic": true,
    "bottomColoursTop12": 6,
    "colourPairsTop12": 12,
-   "ms": 50.3
+   "ms": 50.7
   },
   {
    "group": "stylist",
@@ -1647,7 +1647,7 @@
    "deterministic": true,
    "bottomColoursTop12": 7,
    "colourPairsTop12": 12,
-   "ms": 107.1
+   "ms": 104.1
   },
   {
    "group": "stylist",
@@ -1665,7 +1665,7 @@
    "deterministic": true,
    "bottomColoursTop12": 7,
    "colourPairsTop12": 12,
-   "ms": 106.8
+   "ms": 106.4
   },
   {
    "group": "stylist",
@@ -1701,7 +1701,7 @@
    "deterministic": true,
    "bottomColoursTop12": 8,
    "colourPairsTop12": 12,
-   "ms": 105.9
+   "ms": 105.1
   },
   {
    "group": "stylist",
@@ -1719,7 +1719,7 @@
    "deterministic": true,
    "bottomColoursTop12": 7,
    "colourPairsTop12": 12,
-   "ms": 106.1
+   "ms": 105.6
   },
   {
    "group": "stylist",
@@ -1737,7 +1737,7 @@
    "deterministic": true,
    "bottomColoursTop12": 7,
    "colourPairsTop12": 12,
-   "ms": 11.4
+   "ms": 11.3
   },
   {
    "group": "stylist",
@@ -1755,7 +1755,7 @@
    "deterministic": true,
    "bottomColoursTop12": 6,
    "colourPairsTop12": 12,
-   "ms": 11
+   "ms": 10.9
   },
   {
    "group": "stylist",
@@ -1773,7 +1773,7 @@
    "deterministic": true,
    "bottomColoursTop12": 3,
    "colourPairsTop12": 7,
-   "ms": 10.6
+   "ms": 10.5
   },
   {
    "group": "stylist",
@@ -1791,7 +1791,7 @@
    "deterministic": true,
    "bottomColoursTop12": 7,
    "colourPairsTop12": 12,
-   "ms": 10.6
+   "ms": 10.7
   },
   {
    "group": "stylist",
@@ -1827,7 +1827,7 @@
    "deterministic": true,
    "bottomColoursTop12": 8,
    "colourPairsTop12": 12,
-   "ms": 11
+   "ms": 11.1
   },
   {
    "group": "stylist",
@@ -1845,7 +1845,7 @@
    "deterministic": true,
    "bottomColoursTop12": 7,
    "colourPairsTop12": 12,
-   "ms": 11
+   "ms": 10.9
   },
   {
    "group": "stylist",
@@ -1881,7 +1881,7 @@
    "deterministic": true,
    "bottomColoursTop12": 10,
    "colourPairsTop12": 12,
-   "ms": 10.9
+   "ms": 11.1
   },
   {
    "group": "stylist",
@@ -1899,7 +1899,7 @@
    "deterministic": true,
    "bottomColoursTop12": 7,
    "colourPairsTop12": 12,
-   "ms": 11.3
+   "ms": 11.2
   },
   {
    "group": "stylist",
@@ -1935,7 +1935,7 @@
    "deterministic": true,
    "bottomColoursTop12": 8,
    "colourPairsTop12": 12,
-   "ms": 22.1
+   "ms": 21.9
   },
   {
    "group": "stylist",
@@ -1953,7 +1953,7 @@
    "deterministic": true,
    "bottomColoursTop12": 3,
    "colourPairsTop12": 7,
-   "ms": 21
+   "ms": 21.3
   },
   {
    "group": "stylist",
@@ -1971,7 +1971,7 @@
    "deterministic": true,
    "bottomColoursTop12": 7,
    "colourPairsTop12": 12,
-   "ms": 21.9
+   "ms": 21.7
   },
   {
    "group": "stylist",
@@ -1989,7 +1989,7 @@
    "deterministic": true,
    "bottomColoursTop12": 6,
    "colourPairsTop12": 12,
-   "ms": 22.2
+   "ms": 22.9
   },
   {
    "group": "stylist",
@@ -2007,7 +2007,7 @@
    "deterministic": true,
    "bottomColoursTop12": 7,
    "colourPairsTop12": 12,
-   "ms": 50.9
+   "ms": 51.8
   },
   {
    "group": "stylist",
@@ -2025,7 +2025,7 @@
    "deterministic": true,
    "bottomColoursTop12": 2,
    "colourPairsTop12": 6,
-   "ms": 49.2
+   "ms": 49.8
   },
   {
    "group": "stylist",
@@ -2043,7 +2043,7 @@
    "deterministic": true,
    "bottomColoursTop12": 8,
    "colourPairsTop12": 12,
-   "ms": 52.4
+   "ms": 51
   },
   {
    "group": "stylist",
@@ -2061,7 +2061,7 @@
    "deterministic": true,
    "bottomColoursTop12": 2,
    "colourPairsTop12": 12,
-   "ms": 182.4
+   "ms": 190.5
   },
   {
    "group": "stylist",
@@ -2079,7 +2079,7 @@
    "deterministic": true,
    "bottomColoursTop12": 9,
    "colourPairsTop12": 12,
-   "ms": 54.3
+   "ms": 54.4
   },
   {
    "group": "stylist",
@@ -2097,7 +2097,7 @@
    "deterministic": true,
    "bottomColoursTop12": 2,
    "colourPairsTop12": 8,
-   "ms": 51.1
+   "ms": 50.4
   },
   {
    "group": "stylist",
@@ -2115,7 +2115,7 @@
    "deterministic": true,
    "bottomColoursTop12": 5,
    "colourPairsTop12": 8,
-   "ms": 55.2
+   "ms": 54.9
   },
   {
    "group": "stylist",
@@ -2133,7 +2133,7 @@
    "deterministic": true,
    "bottomColoursTop12": 3,
    "colourPairsTop12": 12,
-   "ms": 181.4
+   "ms": 182.9
   },
   {
    "group": "stylist",
@@ -2151,7 +2151,7 @@
    "deterministic": true,
    "bottomColoursTop12": 9,
    "colourPairsTop12": 12,
-   "ms": 107.7
+   "ms": 109.3
   },
   {
    "group": "stylist",
@@ -2169,7 +2169,7 @@
    "deterministic": true,
    "bottomColoursTop12": 2,
    "colourPairsTop12": 8,
-   "ms": 103.3
+   "ms": 104.8
   },
   {
    "group": "stylist",
@@ -2187,7 +2187,7 @@
    "deterministic": true,
    "bottomColoursTop12": 8,
    "colourPairsTop12": 11,
-   "ms": 109.6
+   "ms": 108.5
   },
   {
    "group": "stylist",
@@ -2205,7 +2205,7 @@
    "deterministic": true,
    "bottomColoursTop12": 3,
    "colourPairsTop12": 12,
-   "ms": 391.6
+   "ms": 395.2
   },
   {
    "group": "discover",
@@ -2222,7 +2222,7 @@
    "deterministic": true,
    "bottomColoursTop12": 3,
    "colourPairsTop12": 12,
-   "ms": 50.2
+   "ms": 51.1
   },
   {
    "group": "discover",
@@ -2239,7 +2239,7 @@
    "deterministic": true,
    "bottomColoursTop12": 5,
    "colourPairsTop12": 12,
-   "ms": 53.4
+   "ms": 52.6
   },
   {
    "group": "discover",
@@ -2256,7 +2256,7 @@
    "deterministic": true,
    "bottomColoursTop12": 7,
    "colourPairsTop12": 12,
-   "ms": 109.5
+   "ms": 108.6
   },
   {
    "group": "discover",
@@ -2268,12 +2268,12 @@
    "distinct": 24,
    "violations": 0,
    "violationKinds": [],
-   "overlapTop12": 0.074,
+   "overlapTop12": 0.095,
    "maxOverlapTop12": 0.333,
    "deterministic": true,
-   "bottomColoursTop12": 7,
+   "bottomColoursTop12": 6,
    "colourPairsTop12": 12,
-   "ms": 53.5
+   "ms": 53.6
   },
   {
    "group": "discover",
@@ -2285,12 +2285,12 @@
    "distinct": 24,
    "violations": 0,
    "violationKinds": [],
-   "overlapTop12": 0.071,
+   "overlapTop12": 0.08,
    "maxOverlapTop12": 0.333,
    "deterministic": true,
    "bottomColoursTop12": 5,
    "colourPairsTop12": 12,
-   "ms": 51.7
+   "ms": 51.3
   },
   {
    "group": "discover",
@@ -2305,9 +2305,9 @@
    "overlapTop12": 0.049,
    "maxOverlapTop12": 0.333,
    "deterministic": true,
-   "bottomColoursTop12": 7,
+   "bottomColoursTop12": 6,
    "colourPairsTop12": 12,
-   "ms": 106.4
+   "ms": 106.5
   },
   {
    "group": "discover",
@@ -2319,12 +2319,12 @@
    "distinct": 24,
    "violations": 0,
    "violationKinds": [],
-   "overlapTop12": 0.14,
+   "overlapTop12": 0.103,
    "maxOverlapTop12": 0.333,
    "deterministic": true,
-   "bottomColoursTop12": 5,
+   "bottomColoursTop12": 6,
    "colourPairsTop12": 12,
-   "ms": 50.1
+   "ms": 50.3
   },
   {
    "group": "discover",
@@ -2336,12 +2336,12 @@
    "distinct": 24,
    "violations": 0,
    "violationKinds": [],
-   "overlapTop12": 0.074,
+   "overlapTop12": 0.075,
    "maxOverlapTop12": 0.333,
    "deterministic": true,
    "bottomColoursTop12": 6,
    "colourPairsTop12": 12,
-   "ms": 51.8
+   "ms": 51.7
   },
   {
    "group": "discover",
@@ -2353,12 +2353,12 @@
    "distinct": 24,
    "violations": 0,
    "violationKinds": [],
-   "overlapTop12": 0.1,
+   "overlapTop12": 0.063,
    "maxOverlapTop12": 0.333,
    "deterministic": true,
-   "bottomColoursTop12": 5,
+   "bottomColoursTop12": 6,
    "colourPairsTop12": 12,
-   "ms": 105.9
+   "ms": 104.7
   },
   {
    "group": "discover",
@@ -2375,7 +2375,7 @@
    "deterministic": true,
    "bottomColoursTop12": 2,
    "colourPairsTop12": 12,
-   "ms": 53.4
+   "ms": 52.3
   },
   {
    "group": "discover",
@@ -2392,7 +2392,7 @@
    "deterministic": true,
    "bottomColoursTop12": 3,
    "colourPairsTop12": 12,
-   "ms": 50.9
+   "ms": 49.9
   },
   {
    "group": "discover",
@@ -2409,7 +2409,7 @@
    "deterministic": true,
    "bottomColoursTop12": 3,
    "colourPairsTop12": 12,
-   "ms": 110.5
+   "ms": 103.4
   },
   {
    "group": "discover",
@@ -2426,7 +2426,7 @@
    "deterministic": true,
    "bottomColoursTop12": 4,
    "colourPairsTop12": 12,
-   "ms": 53.1
+   "ms": 52
   },
   {
    "group": "discover",
@@ -2443,7 +2443,7 @@
    "deterministic": true,
    "bottomColoursTop12": 7,
    "colourPairsTop12": 12,
-   "ms": 35.8
+   "ms": 35.5
   },
   {
    "group": "discover",
@@ -2460,7 +2460,7 @@
    "deterministic": true,
    "bottomColoursTop12": 9,
    "colourPairsTop12": 12,
-   "ms": 89.2
+   "ms": 89.4
   },
   {
    "group": "discover",
@@ -2472,12 +2472,12 @@
    "distinct": 24,
    "violations": 0,
    "violationKinds": [],
-   "overlapTop12": 0.128,
-   "maxOverlapTop12": 0.6,
+   "overlapTop12": 0.135,
+   "maxOverlapTop12": 0.333,
    "deterministic": true,
    "bottomColoursTop12": 1,
-   "colourPairsTop12": 5,
-   "ms": 47.9
+   "colourPairsTop12": 6,
+   "ms": 47.7
   },
   {
    "group": "discover",
@@ -2489,12 +2489,12 @@
    "distinct": 24,
    "violations": 0,
    "violationKinds": [],
-   "overlapTop12": 0.105,
+   "overlapTop12": 0.097,
    "maxOverlapTop12": 0.5,
    "deterministic": true,
    "bottomColoursTop12": 0,
-   "colourPairsTop12": 4,
-   "ms": 49.4
+   "colourPairsTop12": 5,
+   "ms": 53.2
   },
   {
    "group": "discover",
@@ -2506,12 +2506,12 @@
    "distinct": 24,
    "violations": 0,
    "violationKinds": [],
-   "overlapTop12": 0.102,
+   "overlapTop12": 0.108,
    "maxOverlapTop12": 0.5,
    "deterministic": true,
    "bottomColoursTop12": 0,
-   "colourPairsTop12": 5,
-   "ms": 97.2
+   "colourPairsTop12": 4,
+   "ms": 97.1
   },
   {
    "group": "discover",
@@ -2528,7 +2528,7 @@
    "deterministic": true,
    "bottomColoursTop12": 6,
    "colourPairsTop12": 12,
-   "ms": 51.3
+   "ms": 57
   },
   {
    "group": "discover",
@@ -2545,7 +2545,7 @@
    "deterministic": true,
    "bottomColoursTop12": 4,
    "colourPairsTop12": 12,
-   "ms": 50.2
+   "ms": 49.8
   },
   {
    "group": "discover",
@@ -2562,7 +2562,7 @@
    "deterministic": true,
    "bottomColoursTop12": 5,
    "colourPairsTop12": 12,
-   "ms": 105.9
+   "ms": 106.3
   },
   {
    "group": "discover",
@@ -2574,12 +2574,12 @@
    "distinct": 24,
    "violations": 0,
    "violationKinds": [],
-   "overlapTop12": 0.065,
+   "overlapTop12": 0.082,
    "maxOverlapTop12": 0.333,
    "deterministic": true,
    "bottomColoursTop12": 5,
    "colourPairsTop12": 12,
-   "ms": 52.5
+   "ms": 53.9
   },
   {
    "group": "discover",
@@ -2591,12 +2591,12 @@
    "distinct": 24,
    "violations": 0,
    "violationKinds": [],
-   "overlapTop12": 0.077,
+   "overlapTop12": 0.1,
    "maxOverlapTop12": 0.333,
    "deterministic": true,
    "bottomColoursTop12": 5,
    "colourPairsTop12": 12,
-   "ms": 55.1
+   "ms": 52.7
   },
   {
    "group": "discover",
@@ -2608,12 +2608,12 @@
    "distinct": 24,
    "violations": 0,
    "violationKinds": [],
-   "overlapTop12": 0.05,
+   "overlapTop12": 0.053,
    "maxOverlapTop12": 0.333,
    "deterministic": true,
    "bottomColoursTop12": 6,
    "colourPairsTop12": 12,
-   "ms": 110
+   "ms": 110.6
   },
   {
    "group": "discover",
@@ -2630,7 +2630,7 @@
    "deterministic": true,
    "bottomColoursTop12": 6,
    "colourPairsTop12": 12,
-   "ms": 51.1
+   "ms": 50.1
   },
   {
    "group": "discover",
@@ -2647,7 +2647,7 @@
    "deterministic": true,
    "bottomColoursTop12": 4,
    "colourPairsTop12": 12,
-   "ms": 53.9
+   "ms": 53
   },
   {
    "group": "discover",
@@ -2664,7 +2664,7 @@
    "deterministic": true,
    "bottomColoursTop12": 6,
    "colourPairsTop12": 12,
-   "ms": 105.4
+   "ms": 105.8
   },
   {
    "group": "discover",
@@ -2676,12 +2676,12 @@
    "distinct": 24,
    "violations": 0,
    "violationKinds": [],
-   "overlapTop12": 0.135,
+   "overlapTop12": 0.127,
    "maxOverlapTop12": 0.429,
    "deterministic": true,
    "bottomColoursTop12": 4,
    "colourPairsTop12": 12,
-   "ms": 190.4
+   "ms": 186.5
   },
   {
    "group": "discover",
@@ -2693,12 +2693,12 @@
    "distinct": 24,
    "violations": 0,
    "violationKinds": [],
-   "overlapTop12": 0.117,
+   "overlapTop12": 0.113,
    "maxOverlapTop12": 0.429,
    "deterministic": true,
    "bottomColoursTop12": 5,
    "colourPairsTop12": 12,
-   "ms": 187.4
+   "ms": 189.9
   },
   {
    "group": "discover",
@@ -2710,12 +2710,12 @@
    "distinct": 24,
    "violations": 0,
    "violationKinds": [],
-   "overlapTop12": 0.06,
-   "maxOverlapTop12": 0.429,
+   "overlapTop12": 0.045,
+   "maxOverlapTop12": 0.25,
    "deterministic": true,
    "bottomColoursTop12": 5,
    "colourPairsTop12": 12,
-   "ms": 392.2
+   "ms": 392.5
   },
   {
    "group": "discover",
@@ -2732,7 +2732,7 @@
    "deterministic": true,
    "bottomColoursTop12": 8,
    "colourPairsTop12": 12,
-   "ms": 59.5
+   "ms": 53.1
   },
   {
    "group": "discover",
@@ -2749,7 +2749,7 @@
    "deterministic": true,
    "bottomColoursTop12": 5,
    "colourPairsTop12": 11,
-   "ms": 53.7
+   "ms": 52.6
   },
   {
    "group": "discover",
@@ -2766,7 +2766,7 @@
    "deterministic": true,
    "bottomColoursTop12": 6,
    "colourPairsTop12": 12,
-   "ms": 108.2
+   "ms": 107.9
   },
   {
    "group": "discover",
@@ -2783,7 +2783,7 @@
    "deterministic": true,
    "bottomColoursTop12": 3,
    "colourPairsTop12": 12,
-   "ms": 51.6
+   "ms": 51
   },
   {
    "group": "discover",
@@ -2800,7 +2800,7 @@
    "deterministic": true,
    "bottomColoursTop12": 3,
    "colourPairsTop12": 6,
-   "ms": 52.4
+   "ms": 52.5
   },
   {
    "group": "discover",
@@ -2817,7 +2817,7 @@
    "deterministic": true,
    "bottomColoursTop12": 3,
    "colourPairsTop12": 7,
-   "ms": 105.4
+   "ms": 105.3
   },
   {
    "group": "discover",
@@ -2834,7 +2834,7 @@
    "deterministic": true,
    "bottomColoursTop12": 6,
    "colourPairsTop12": 11,
-   "ms": 40.5
+   "ms": 41.2
   },
   {
    "group": "discover",
@@ -2851,7 +2851,7 @@
    "deterministic": true,
    "bottomColoursTop12": 0,
    "colourPairsTop12": 10,
-   "ms": 52.4
+   "ms": 52
   },
   {
    "group": "discover",
@@ -2868,7 +2868,7 @@
    "deterministic": true,
    "bottomColoursTop12": 0,
    "colourPairsTop12": 10,
-   "ms": 91
+   "ms": 90.2
   },
   {
    "group": "discover+filter",
@@ -2888,7 +2888,7 @@
    "deterministic": true,
    "bottomColoursTop12": 1,
    "colourPairsTop12": 5,
-   "ms": 50
+   "ms": 49.5
   },
   {
    "group": "discover+filter",
@@ -2908,7 +2908,7 @@
    "deterministic": true,
    "bottomColoursTop12": 1,
    "colourPairsTop12": 4,
-   "ms": 47.8
+   "ms": 47.4
   },
   {
    "group": "discover+filter",
@@ -2928,7 +2928,7 @@
    "deterministic": true,
    "bottomColoursTop12": 1,
    "colourPairsTop12": 8,
-   "ms": 55.2
+   "ms": 52.5
   },
   {
    "group": "discover+filter",
@@ -2948,7 +2948,7 @@
    "deterministic": true,
    "bottomColoursTop12": 1,
    "colourPairsTop12": 5,
-   "ms": 51
+   "ms": 50.2
   },
   {
    "group": "discover+filter",
@@ -2968,7 +2968,7 @@
    "deterministic": true,
    "bottomColoursTop12": 7,
    "colourPairsTop12": 12,
-   "ms": 53.4
+   "ms": 58.9
   },
   {
    "group": "discover+filter",
@@ -2988,7 +2988,7 @@
    "deterministic": true,
    "bottomColoursTop12": 6,
    "colourPairsTop12": 12,
-   "ms": 51.6
+   "ms": 51.7
   },
   {
    "group": "discover+filter",
@@ -3008,7 +3008,7 @@
    "deterministic": true,
    "bottomColoursTop12": 6,
    "colourPairsTop12": 12,
-   "ms": 54.3
+   "ms": 53.8
   },
   {
    "group": "discover+filter",
@@ -3028,7 +3028,7 @@
    "deterministic": true,
    "bottomColoursTop12": 6,
    "colourPairsTop12": 12,
-   "ms": 51.2
+   "ms": 51.6
   },
   {
    "group": "discover+filter",
@@ -3048,7 +3048,7 @@
    "deterministic": true,
    "bottomColoursTop12": 5,
    "colourPairsTop12": 12,
-   "ms": 52.8
+   "ms": 52.2
   },
   {
    "group": "discover+filter",
@@ -3088,7 +3088,7 @@
    "deterministic": true,
    "bottomColoursTop12": 3,
    "colourPairsTop12": 12,
-   "ms": 55
+   "ms": 54
   },
   {
    "group": "discover+filter",
@@ -3108,7 +3108,7 @@
    "deterministic": true,
    "bottomColoursTop12": 4,
    "colourPairsTop12": 12,
-   "ms": 52.2
+   "ms": 51.4
   },
   {
    "group": "discover+filter",
@@ -3128,7 +3128,7 @@
    "deterministic": true,
    "bottomColoursTop12": 4,
    "colourPairsTop12": 12,
-   "ms": 54.8
+   "ms": 53.6
   },
   {
    "group": "discover+filter",
@@ -3148,7 +3148,7 @@
    "deterministic": true,
    "bottomColoursTop12": 2,
    "colourPairsTop12": 12,
-   "ms": 50.3
+   "ms": 51.1
   },
   {
    "group": "discover+filter",
@@ -3168,7 +3168,7 @@
    "deterministic": true,
    "bottomColoursTop12": 1,
    "colourPairsTop12": 10,
-   "ms": 51.7
+   "ms": 51.5
   },
   {
    "group": "discover+filter",
@@ -3188,7 +3188,7 @@
    "deterministic": true,
    "bottomColoursTop12": 1,
    "colourPairsTop12": 6,
-   "ms": 49.6
+   "ms": 49.4
   },
   {
    "group": "discover+filter",
@@ -3208,7 +3208,7 @@
    "deterministic": true,
    "bottomColoursTop12": 2,
    "colourPairsTop12": 12,
-   "ms": 52.8
+   "ms": 52.3
   },
   {
    "group": "discover+filter",
@@ -3228,7 +3228,7 @@
    "deterministic": true,
    "bottomColoursTop12": 1,
    "colourPairsTop12": 7,
-   "ms": 50.2
+   "ms": 50.3
   },
   {
    "group": "discover+filter",
@@ -3248,7 +3248,7 @@
    "deterministic": true,
    "bottomColoursTop12": 7,
    "colourPairsTop12": 12,
-   "ms": 55
+   "ms": 53.7
   },
   {
    "group": "discover+filter",
@@ -3268,7 +3268,7 @@
    "deterministic": true,
    "bottomColoursTop12": 5,
    "colourPairsTop12": 12,
-   "ms": 53.1
+   "ms": 51.2
   },
   {
    "group": "discover+filter",
@@ -3288,7 +3288,7 @@
    "deterministic": true,
    "bottomColoursTop12": 4,
    "colourPairsTop12": 12,
-   "ms": 53.5
+   "ms": 54.3
   },
   {
    "group": "discover+filter",
@@ -3308,7 +3308,7 @@
    "deterministic": true,
    "bottomColoursTop12": 6,
    "colourPairsTop12": 12,
-   "ms": 50.8
+   "ms": 53.1
   },
   {
    "group": "discover+filter",
@@ -3328,7 +3328,7 @@
    "deterministic": true,
    "bottomColoursTop12": 5,
    "colourPairsTop12": 12,
-   "ms": 54
+   "ms": 53.7
   },
   {
    "group": "discover+filter",
@@ -3348,7 +3348,7 @@
    "deterministic": true,
    "bottomColoursTop12": 6,
    "colourPairsTop12": 12,
-   "ms": 51.3
+   "ms": 50.5
   },
   {
    "group": "discover+filter",
@@ -3368,7 +3368,7 @@
    "deterministic": true,
    "bottomColoursTop12": 5,
    "colourPairsTop12": 12,
-   "ms": 54.2
+   "ms": 53.3
   },
   {
    "group": "discover+filter",
@@ -3388,7 +3388,7 @@
    "deterministic": true,
    "bottomColoursTop12": 5,
    "colourPairsTop12": 12,
-   "ms": 51.5
+   "ms": 51.4
   },
   {
    "group": "discover+filter",
@@ -3408,7 +3408,7 @@
    "deterministic": true,
    "bottomColoursTop12": 4,
    "colourPairsTop12": 12,
-   "ms": 54.1
+   "ms": 56
   },
   {
    "group": "discover+filter",
@@ -3428,7 +3428,7 @@
    "deterministic": true,
    "bottomColoursTop12": 6,
    "colourPairsTop12": 12,
-   "ms": 51.1
+   "ms": 50.9
   },
   {
    "group": "discover+filter",
@@ -3443,12 +3443,12 @@
    "distinct": 24,
    "violations": 0,
    "violationKinds": [],
-   "overlapTop12": 0.123,
+   "overlapTop12": 0.122,
    "maxOverlapTop12": 0.5,
    "deterministic": true,
    "bottomColoursTop12": 1,
    "colourPairsTop12": 2,
-   "ms": 47.1
+   "ms": 47.5
   },
   {
    "group": "discover+filter",
@@ -3463,12 +3463,12 @@
    "distinct": 24,
    "violations": 0,
    "violationKinds": [],
-   "overlapTop12": 0.129,
+   "overlapTop12": 0.12,
    "maxOverlapTop12": 0.6,
    "deterministic": true,
    "bottomColoursTop12": 1,
-   "colourPairsTop12": 4,
-   "ms": 47.3
+   "colourPairsTop12": 5,
+   "ms": 46.6
   },
   {
    "group": "discover+filter",
@@ -3483,12 +3483,12 @@
    "distinct": 24,
    "violations": 0,
    "violationKinds": [],
-   "overlapTop12": 0.151,
+   "overlapTop12": 0.155,
    "maxOverlapTop12": 0.5,
    "deterministic": true,
    "bottomColoursTop12": 1,
-   "colourPairsTop12": 5,
-   "ms": 50.2
+   "colourPairsTop12": 6,
+   "ms": 49.2
   },
   {
    "group": "discover+filter",
@@ -3503,12 +3503,12 @@
    "distinct": 24,
    "violations": 0,
    "violationKinds": [],
-   "overlapTop12": 0.149,
+   "overlapTop12": 0.138,
    "maxOverlapTop12": 0.6,
    "deterministic": true,
    "bottomColoursTop12": 1,
    "colourPairsTop12": 5,
-   "ms": 50.4
+   "ms": 50
   },
   {
    "group": "discover+filter",
@@ -3523,12 +3523,12 @@
    "distinct": 24,
    "violations": 0,
    "violationKinds": [],
-   "overlapTop12": 0.089,
+   "overlapTop12": 0.08,
    "maxOverlapTop12": 0.5,
    "deterministic": true,
    "bottomColoursTop12": 0,
    "colourPairsTop12": 9,
-   "ms": 51.5
+   "ms": 51.1
   },
   {
    "group": "discover+filter",
@@ -3548,7 +3548,7 @@
    "deterministic": true,
    "bottomColoursTop12": 5,
    "colourPairsTop12": 11,
-   "ms": 50.8
+   "ms": 50.7
   },
   {
    "group": "discover+filter",
@@ -3563,12 +3563,12 @@
    "distinct": 24,
    "violations": 0,
    "violationKinds": [],
-   "overlapTop12": 0.1,
+   "overlapTop12": 0.102,
    "maxOverlapTop12": 0.5,
    "deterministic": true,
    "bottomColoursTop12": 0,
    "colourPairsTop12": 6,
-   "ms": 51.9
+   "ms": 52.6
   },
   {
    "group": "discover+filter",
@@ -3577,6 +3577,66 @@
     "gender": "Male",
     "filters": {
      "season": "warm"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.091,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 3,
+   "colourPairsTop12": 12,
+   "ms": 50.3
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "partywear",
+    "gender": "Female",
+    "filters": {
+     "style": "classic"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.093,
+   "maxOverlapTop12": 0.5,
+   "deterministic": true,
+   "bottomColoursTop12": 1,
+   "colourPairsTop12": 6,
+   "ms": 49.5
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "partywear",
+    "gender": "Male",
+    "filters": {
+     "style": "classic"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.076,
+   "maxOverlapTop12": 0.333,
+   "deterministic": true,
+   "bottomColoursTop12": 4,
+   "colourPairsTop12": 12,
+   "ms": 50.9
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "partywear",
+    "gender": "Female",
+    "filters": {
+     "style": "bohemian"
     }
    },
    "looks": 24,
@@ -3584,57 +3644,17 @@
    "violations": 0,
    "violationKinds": [],
    "overlapTop12": 0.097,
-   "maxOverlapTop12": 0.333,
-   "deterministic": true,
-   "bottomColoursTop12": 2,
-   "colourPairsTop12": 12,
-   "ms": 50.1
-  },
-  {
-   "group": "discover+filter",
-   "req": {
-    "category": "partywear",
-    "gender": "Female",
-    "filters": {
-     "style": "classic"
-    }
-   },
-   "looks": 24,
-   "distinct": 24,
-   "violations": 0,
-   "violationKinds": [],
-   "overlapTop12": 0.101,
    "maxOverlapTop12": 0.5,
    "deterministic": true,
-   "bottomColoursTop12": 1,
+   "bottomColoursTop12": 0,
    "colourPairsTop12": 5,
-   "ms": 48.6
+   "ms": 51.4
   },
   {
    "group": "discover+filter",
    "req": {
     "category": "partywear",
     "gender": "Male",
-    "filters": {
-     "style": "classic"
-    }
-   },
-   "looks": 24,
-   "distinct": 24,
-   "violations": 0,
-   "violationKinds": [],
-   "overlapTop12": 0.074,
-   "maxOverlapTop12": 0.333,
-   "deterministic": true,
-   "bottomColoursTop12": 5,
-   "colourPairsTop12": 12,
-   "ms": 51
-  },
-  {
-   "group": "discover+filter",
-   "req": {
-    "category": "partywear",
-    "gender": "Female",
     "filters": {
      "style": "bohemian"
     }
@@ -3644,31 +3664,11 @@
    "violations": 0,
    "violationKinds": [],
    "overlapTop12": 0.106,
-   "maxOverlapTop12": 0.5,
-   "deterministic": true,
-   "bottomColoursTop12": 0,
-   "colourPairsTop12": 5,
-   "ms": 52.1
-  },
-  {
-   "group": "discover+filter",
-   "req": {
-    "category": "partywear",
-    "gender": "Male",
-    "filters": {
-     "style": "bohemian"
-    }
-   },
-   "looks": 24,
-   "distinct": 24,
-   "violations": 0,
-   "violationKinds": [],
-   "overlapTop12": 0.097,
    "maxOverlapTop12": 0.333,
    "deterministic": true,
    "bottomColoursTop12": 5,
    "colourPairsTop12": 12,
-   "ms": 51.7
+   "ms": 49.2
   },
   {
    "group": "discover+filter",
@@ -3683,12 +3683,12 @@
    "distinct": 24,
    "violations": 0,
    "violationKinds": [],
-   "overlapTop12": 0.105,
+   "overlapTop12": 0.097,
    "maxOverlapTop12": 0.5,
    "deterministic": true,
    "bottomColoursTop12": 0,
-   "colourPairsTop12": 4,
-   "ms": 50.4
+   "colourPairsTop12": 5,
+   "ms": 51
   },
   {
    "group": "discover+filter",
@@ -3703,12 +3703,12 @@
    "distinct": 24,
    "violations": 0,
    "violationKinds": [],
-   "overlapTop12": 0.128,
-   "maxOverlapTop12": 0.6,
+   "overlapTop12": 0.135,
+   "maxOverlapTop12": 0.333,
    "deterministic": true,
    "bottomColoursTop12": 1,
-   "colourPairsTop12": 5,
-   "ms": 48.7
+   "colourPairsTop12": 6,
+   "ms": 47.5
   },
   {
    "group": "discover+filter",
@@ -3717,6 +3717,106 @@
     "gender": "Female",
     "filters": {
      "colour": "Black"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.123,
+   "maxOverlapTop12": 0.25,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 12,
+   "ms": 188.5
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "winterwear",
+    "gender": "Male",
+    "filters": {
+     "colour": "Black"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.145,
+   "maxOverlapTop12": 0.667,
+   "deterministic": true,
+   "bottomColoursTop12": 4,
+   "colourPairsTop12": 8,
+   "ms": 163.2
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "winterwear",
+    "gender": "Female",
+    "filters": {
+     "colour": "Navy Blue"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.14,
+   "maxOverlapTop12": 0.429,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 12,
+   "ms": 179.6
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "winterwear",
+    "gender": "Male",
+    "filters": {
+     "colour": "Navy Blue"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.137,
+   "maxOverlapTop12": 0.667,
+   "deterministic": true,
+   "bottomColoursTop12": 4,
+   "colourPairsTop12": 10,
+   "ms": 182.2
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "winterwear",
+    "gender": "Female",
+    "filters": {
+     "season": "cold"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.113,
+   "maxOverlapTop12": 0.429,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 12,
+   "ms": 190.3
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "winterwear",
+    "gender": "Male",
+    "filters": {
+     "season": "cold"
     }
    },
    "looks": 24,
@@ -3726,109 +3826,9 @@
    "overlapTop12": 0.127,
    "maxOverlapTop12": 0.429,
    "deterministic": true,
-   "bottomColoursTop12": 5,
-   "colourPairsTop12": 12,
-   "ms": 184
-  },
-  {
-   "group": "discover+filter",
-   "req": {
-    "category": "winterwear",
-    "gender": "Male",
-    "filters": {
-     "colour": "Black"
-    }
-   },
-   "looks": 24,
-   "distinct": 24,
-   "violations": 0,
-   "violationKinds": [],
-   "overlapTop12": 0.151,
-   "maxOverlapTop12": 0.667,
-   "deterministic": true,
-   "bottomColoursTop12": 4,
-   "colourPairsTop12": 8,
-   "ms": 166.7
-  },
-  {
-   "group": "discover+filter",
-   "req": {
-    "category": "winterwear",
-    "gender": "Female",
-    "filters": {
-     "colour": "Navy Blue"
-    }
-   },
-   "looks": 24,
-   "distinct": 24,
-   "violations": 0,
-   "violationKinds": [],
-   "overlapTop12": 0.136,
-   "maxOverlapTop12": 0.429,
-   "deterministic": true,
-   "bottomColoursTop12": 5,
-   "colourPairsTop12": 12,
-   "ms": 183.8
-  },
-  {
-   "group": "discover+filter",
-   "req": {
-    "category": "winterwear",
-    "gender": "Male",
-    "filters": {
-     "colour": "Navy Blue"
-    }
-   },
-   "looks": 24,
-   "distinct": 24,
-   "violations": 0,
-   "violationKinds": [],
-   "overlapTop12": 0.149,
-   "maxOverlapTop12": 0.667,
-   "deterministic": true,
-   "bottomColoursTop12": 4,
-   "colourPairsTop12": 10,
-   "ms": 170.4
-  },
-  {
-   "group": "discover+filter",
-   "req": {
-    "category": "winterwear",
-    "gender": "Female",
-    "filters": {
-     "season": "cold"
-    }
-   },
-   "looks": 24,
-   "distinct": 24,
-   "violations": 0,
-   "violationKinds": [],
-   "overlapTop12": 0.117,
-   "maxOverlapTop12": 0.429,
-   "deterministic": true,
-   "bottomColoursTop12": 5,
-   "colourPairsTop12": 12,
-   "ms": 191.5
-  },
-  {
-   "group": "discover+filter",
-   "req": {
-    "category": "winterwear",
-    "gender": "Male",
-    "filters": {
-     "season": "cold"
-    }
-   },
-   "looks": 24,
-   "distinct": 24,
-   "violations": 0,
-   "violationKinds": [],
-   "overlapTop12": 0.135,
-   "maxOverlapTop12": 0.429,
-   "deterministic": true,
    "bottomColoursTop12": 4,
    "colourPairsTop12": 12,
-   "ms": 182.8
+   "ms": 183.3
   },
   {
    "group": "discover+filter",
@@ -3883,12 +3883,12 @@
    "distinct": 24,
    "violations": 0,
    "violationKinds": [],
-   "overlapTop12": 0.118,
+   "overlapTop12": 0.11,
    "maxOverlapTop12": 0.429,
    "deterministic": true,
-   "bottomColoursTop12": 5,
+   "bottomColoursTop12": 6,
    "colourPairsTop12": 12,
-   "ms": 183.3
+   "ms": 183.8
   },
   {
    "group": "discover+filter",
@@ -3903,52 +3903,52 @@
    "distinct": 24,
    "violations": 0,
    "violationKinds": [],
+   "overlapTop12": 0.128,
+   "maxOverlapTop12": 0.429,
+   "deterministic": true,
+   "bottomColoursTop12": 6,
+   "colourPairsTop12": 12,
+   "ms": 180.4
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "winterwear",
+    "gender": "Female",
+    "filters": {
+     "style": "bohemian"
+    }
+   },
+   "looks": 22,
+   "distinct": 22,
+   "violations": 0,
+   "violationKinds": [],
+   "overlapTop12": 0.122,
+   "maxOverlapTop12": 0.429,
+   "deterministic": true,
+   "bottomColoursTop12": 5,
+   "colourPairsTop12": 12,
+   "ms": 161.1
+  },
+  {
+   "group": "discover+filter",
+   "req": {
+    "category": "winterwear",
+    "gender": "Male",
+    "filters": {
+     "style": "bohemian"
+    }
+   },
+   "looks": 24,
+   "distinct": 24,
+   "violations": 0,
+   "violationKinds": [],
    "overlapTop12": 0.131,
    "maxOverlapTop12": 0.429,
    "deterministic": true,
    "bottomColoursTop12": 5,
    "colourPairsTop12": 12,
-   "ms": 178.3
-  },
-  {
-   "group": "discover+filter",
-   "req": {
-    "category": "winterwear",
-    "gender": "Female",
-    "filters": {
-     "style": "bohemian"
-    }
-   },
-   "looks": 24,
-   "distinct": 24,
-   "violations": 0,
-   "violationKinds": [],
-   "overlapTop12": 0.134,
-   "maxOverlapTop12": 0.429,
-   "deterministic": true,
-   "bottomColoursTop12": 5,
-   "colourPairsTop12": 12,
-   "ms": 173.8
-  },
-  {
-   "group": "discover+filter",
-   "req": {
-    "category": "winterwear",
-    "gender": "Male",
-    "filters": {
-     "style": "bohemian"
-    }
-   },
-   "looks": 24,
-   "distinct": 24,
-   "violations": 0,
-   "violationKinds": [],
-   "overlapTop12": 0.117,
-   "maxOverlapTop12": 0.429,
-   "deterministic": true,
-   "bottomColoursTop12": 6,
-   "colourPairsTop12": 12,
-   "ms": 181.9
+   "ms": 182.4
   },
   {
    "group": "discover+filter",
@@ -3963,12 +3963,12 @@
    "distinct": 24,
    "violations": 0,
    "violationKinds": [],
-   "overlapTop12": 0.116,
+   "overlapTop12": 0.123,
    "maxOverlapTop12": 0.429,
    "deterministic": true,
    "bottomColoursTop12": 5,
    "colourPairsTop12": 12,
-   "ms": 193.5
+   "ms": 211.5
   },
   {
    "group": "discover+filter",
@@ -3983,12 +3983,12 @@
    "distinct": 24,
    "violations": 0,
    "violationKinds": [],
-   "overlapTop12": 0.124,
+   "overlapTop12": 0.112,
    "maxOverlapTop12": 0.429,
    "deterministic": true,
    "bottomColoursTop12": 4,
    "colourPairsTop12": 12,
-   "ms": 182.5
+   "ms": 182.6
   },
   {
    "group": "discover+filter",
@@ -4008,7 +4008,7 @@
    "deterministic": true,
    "bottomColoursTop12": 5,
    "colourPairsTop12": 11,
-   "ms": 36.6
+   "ms": 36.7
   },
   {
    "group": "discover+filter",
@@ -4028,7 +4028,7 @@
    "deterministic": true,
    "bottomColoursTop12": 4,
    "colourPairsTop12": 9,
-   "ms": 50.3
+   "ms": 50.2
   },
   {
    "group": "discover+filter",
@@ -4048,7 +4048,7 @@
    "deterministic": true,
    "bottomColoursTop12": 6,
    "colourPairsTop12": 11,
-   "ms": 33.8
+   "ms": 33.7
   },
   {
    "group": "discover+filter",
@@ -4068,7 +4068,7 @@
    "deterministic": true,
    "bottomColoursTop12": 4,
    "colourPairsTop12": 11,
-   "ms": 43.5
+   "ms": 43.1
   },
   {
    "group": "discover+filter",
@@ -4088,7 +4088,7 @@
    "deterministic": true,
    "bottomColoursTop12": 6,
    "colourPairsTop12": 11,
-   "ms": 36
+   "ms": 35.6
   },
   {
    "group": "discover+filter",
@@ -4128,7 +4128,7 @@
    "deterministic": true,
    "bottomColoursTop12": 10,
    "colourPairsTop12": 12,
-   "ms": 46
+   "ms": 45.9
   },
   {
    "group": "discover+filter",
@@ -4148,7 +4148,7 @@
    "deterministic": true,
    "bottomColoursTop12": 5,
    "colourPairsTop12": 12,
-   "ms": 51.1
+   "ms": 56.5
   },
   {
    "group": "discover+filter",
@@ -4168,7 +4168,7 @@
    "deterministic": true,
    "bottomColoursTop12": 5,
    "colourPairsTop12": 12,
-   "ms": 35.5
+   "ms": 35.4
   },
   {
    "group": "discover+filter",
@@ -4188,7 +4188,7 @@
    "deterministic": true,
    "bottomColoursTop12": 3,
    "colourPairsTop12": 12,
-   "ms": 50.8
+   "ms": 50.9
   },
   {
    "group": "discover+filter",
@@ -4208,7 +4208,7 @@
    "deterministic": true,
    "bottomColoursTop12": 7,
    "colourPairsTop12": 12,
-   "ms": 34.4
+   "ms": 34.9
   },
   {
    "group": "discover+filter",
@@ -4228,7 +4228,7 @@
    "deterministic": true,
    "bottomColoursTop12": 4,
    "colourPairsTop12": 12,
-   "ms": 52.1
+   "ms": 51.7
   },
   {
    "group": "discover+filter",
@@ -4248,7 +4248,7 @@
    "deterministic": true,
    "bottomColoursTop12": 9,
    "colourPairsTop12": 12,
-   "ms": 40
+   "ms": 40.2
   },
   {
    "group": "discover+filter",
