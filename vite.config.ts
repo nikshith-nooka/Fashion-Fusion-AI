@@ -15,5 +15,6 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['tests/**/*.test.ts'],
+    testTimeout: 30_000, // some tests rank hundreds of lists with the real text model; CI machines are slower
   },
 });
