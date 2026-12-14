@@ -1,20 +1,19 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { startChat, sendMessageStream } from '../services/geminiService';
+import { startChat, sendMessageStream, type ChatSession } from '../services/chat';
 import { useProfile } from '../contexts/ProfileContext';
 import type { ChatMessage } from '../types';
-import type { Chat } from '@google/genai';
 
 export const FusionBot: React.FC = () => {
-    const { username } = useProfile();
-    const [chatInstance, setChatInstance] = useState<Chat | null>(null);
+    const profile = useProfile();
+    const [chatInstance, setChatInstance] = useState<ChatSession | null>(null);
     const [messages, setMessages] = useState<ChatMessage[]>([]);
     const [input, setInput] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
     useEffect(() => {
-        const chat = startChat();
+        const chat = startChat(profile);
         setChatInstance(chat);
         setMessages([{
             id: 'initial',
@@ -29,13 +28,17 @@ export const FusionBot: React.FC = () => {
 
     useEffect(scrollToBottom, [messages]);
 
+    // Keep the bot's view of your profile (wardrobe, Style DNA) current without restarting the chat.
+    useEffect(() => {
+        if (chatInstance) chatInstance.profile = profile;
+    }, [chatInstance, profile]);
+
     const handleSend = async () => {
         if (!input.trim() || isLoading || !chatInstance) return;
 
         const userMessage: ChatMessage = { id: Date.now().toString(), role: 'user', content: input };
         setMessages(prev => [...prev, userMessage]);
         const currentInput = input;
-        console.log(`[MONITORING] FusionBot: User '${username}' sent message: "${currentInput}"`);
         setInput('');
         setIsLoading(true);
 
@@ -43,7 +46,7 @@ export const FusionBot: React.FC = () => {
         setMessages(prev => [...prev, { id: modelMessageId, role: 'model', content: '' }]);
 
         try {
-            const stream = await sendMessageStream(chatInstance, currentInput);
+            const stream = sendMessageStream(chatInstance, currentInput);
             let text = '';
             for await (const chunk of stream) {
                 text += chunk.text;
