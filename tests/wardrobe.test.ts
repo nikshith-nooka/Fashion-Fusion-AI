@@ -52,7 +52,7 @@ describe('schema version 5', () => {
       [{ itemId: '1733000000001', uid: 'asha', features: [0.5, 0.25], predicted }],
       [{ itemId: '1733000000001', uid: 'asha', features: [0.5, 0.25], predicted, corrected: { name: 'Navy Blue Shirt', category: 'Tops', color: 'Navy Blue' }, at: '2026-12-01T00:00:00.000Z' }]);
 
-    expect(dbs.db.verno).toBe(5);
+    expect(dbs.db.verno).toBe(6);
     expect(await dbs.db.wardrobe.count()).toBe(4);
     for (const uid of ['asha', 'ravi', 'sam']) expect((await dbs.db.profiles.get(uid)) as object).not.toHaveProperty('wardrobe');
 
