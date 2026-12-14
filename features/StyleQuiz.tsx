@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { generateStyleQuiz, analyzeQuizResults } from '../services/geminiService';
+import { generateStyleQuiz, analyzeQuizResults } from '../services/styleEngine';
 import { useProfile } from '../contexts/ProfileContext';
 import { LoadingSpinner } from '../components/LoadingSpinner';
-import type { QuizQuestion, StyleDNA } from '../types';
+import type { QuizQuestion } from '../types';
 import type { View } from '../App';
 
 export const StyleQuiz: React.FC<{ setView: (view: View) => void }> = ({ setView }) => {
@@ -13,7 +13,7 @@ export const StyleQuiz: React.FC<{ setView: (view: View) => void }> = ({ setView
     const [isLoading, setIsLoading] = useState(true);
     const [isAnalyzing, setIsAnalyzing] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    const { styleDNA, setStyleDNA, username } = useProfile();
+    const { styleDNA, setStyleDNA } = useProfile();
 
     useEffect(() => {
         const fetchQuiz = async () => {
@@ -45,7 +45,6 @@ export const StyleQuiz: React.FC<{ setView: (view: View) => void }> = ({ setView
         setError(null);
         try {
             const result = await analyzeQuizResults(finalAnswers);
-            console.log(`[MONITORING] Style Quiz: User '${username}' completed quiz. Resulting Style DNA: "${result.title}"`);
             setStyleDNA(result);
         } catch(e: any) {
             setError(e.message);
