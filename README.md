@@ -1,6 +1,6 @@
 # Fashion Fusion
 
-A personal stylist that runs entirely in your browser. It builds outfits for your mood and occasion, reads photos of your clothes into a digital wardrobe, works out your Style DNA, explains fashion styles, shows which styles people are reading about, and answers style questions in a chat.
+A personal stylist that runs entirely in your browser. It builds ranked lists of outfits for your mood and occasion, lets you browse looks by style in Discover, reads photos of your clothes into a digital wardrobe, works out your Style DNA, explains fashion styles, shows which styles people are reading about, and answers style questions in a chat.
 
 There is no API key, no cloud AI and no account server. Accounts, profiles and wardrobe photos are stored in your browser (IndexedDB). Every answer comes from a model that runs on your device, a real dataset, or a written rule.
 
@@ -8,7 +8,8 @@ There is no API key, no cloud AI and no account server. Accounts, profiles and w
 
 | Feature | How it works now |
 |---|---|
-| **AI Stylist** (outfits for a mood and occasion) | A rule-based planner picks slots for the occasion (top, bottom or dress, shoes, layer, accessory), then scores real catalogue items, or your own wardrobe, on occasion fit, the mood (sentence embeddings matched to 7 style archetypes, plus weather, colour and occasion words), your Style DNA palette, your body type and your profile answers (see "How your answers change your looks"). It tries the top 5 per slot in every combination and keeps the best, with colour harmony counted double. Same output as before: a name, a description, 3 to 5 items with descriptions and shop links. |
+| **AI Stylist** (outfits for a mood and occasion) | A rule-based engine scores 1,904 real catalogue items, or your own wardrobe, on occasion fit, the mood (sentence embeddings matched to 7 style archetypes, plus weather, colour and occasion words), your Style DNA palette, your body type, your profile answers and your likes and dislikes. It builds every valid combination of the best pieces, scores each look (pieces plus colour harmony), and returns a ranked, varied list of up to 24 looks (see "How looks are ranked"). Each look has its photos, colour palette, style, occasion, season, a "why it works" list and shop links. Open one to swap a piece, try a piece in another colour, like, dislike, save or hide it. |
+| **Discover** | 13 categories (Casual, Formal, Business Casual, Streetwear, Traditional, Partywear, Sportswear, Minimalist, Smart Casual, Winterwear, Summerwear, Date Night, Wedding & Events), each a set of catalogue rules, with filters for style, colour, occasion and weather and a "use my wardrobe" switch. Same engine and look view as the Stylist. |
 | **Outfit picture** | No image generation. A moodboard is drawn from the real product photos of the chosen pieces (or your own photos when they come from your wardrobe). |
 | **Digital Wardrobe** (photo to name, category, colour) | A frozen DINOv2-small image model with two small classifiers trained here (category and garment type), plus a colour reader. If you correct an item, the correction is saved and can be exported to retrain the classifier. |
 | **Style DNA quiz** | 5 questions drawn from a bank of 10. Each answer points to one of 7 archetypes; the top two give the title ("Polished Romantic"), summary, traits and a 5-colour palette. |
@@ -25,7 +26,8 @@ There is no API key, no cloud AI and no account server. Accounts, profiles and w
 | Sign up, log in | `/signup`, `/login` | Email, display name and password, with an error under the field that needs fixing. Log in with your email (older accounts can use their name). There is no password recovery: accounts live in this browser only. |
 | Onboarding | `/onboarding` | One question group per screen with Back, Skip and Continue, a progress bar, and "Skip setup". Ends with an offer to take the Style DNA quiz. |
 | Home | `/` | A greeting, "Style me now", two looks built from your answers (rebuilt when you change an answer), your saved looks, recently viewed looks, your Style DNA, shortcuts and pieces from brands you picked |
-| Stylist | `/stylist` | Outfit for a mood and occasion, from the catalogue or your wardrobe. Save any look; every look shown here goes to "Recently viewed" |
+| Stylist | `/stylist` | A ranked list of looks for a mood and occasion, from the catalogue or your wardrobe: 12 cards, "Show 12 more looks" and "New looks" (a fresh list that repeats none of the current one). Open a card for the full look: swap any piece (up to 8 ranked options), another colour of a piece, save, like, dislike, show similar, not interested (the look) or not for me (a piece, which is swapped out at once). Every look you open goes to "Recently viewed" |
+| Discover | `/discover?c=casual` | The 13 categories as chips, filters (style, colour, occasion, weather, use my wardrobe), 24 ranked looks per category with the same look view. A note says why there is no budget filter |
 | Saved looks | `/saved` | Every look you saved with its photos, newest first. Open one in the Stylist again or remove it |
 | Wardrobe | `/wardrobe` | Add photos of your clothes; edit or remove each item |
 | FusionBot | `/bot` | Style questions in a chat |
@@ -33,14 +35,14 @@ There is no API key, no cloud AI and no account server. Accounts, profiles and w
 | Trend Pulse | `/trends` | Styles ranked by how much people read about them |
 | Style DNA quiz | `/quiz` | Five questions, a style name and a palette |
 | Profile | `/profile` | Every onboarding answer, editable in place, plus body shape, account, Style DNA and "Your data": download my data (JSON), clear my answers, delete my account (guests: clear guest data) |
-| More | `/more` | On phones: saved looks and the other screens that are not in the bottom tab bar, theme and log out |
+| More | `/more` | On phones: saved looks, FusionBot and the other screens that are not in the bottom tab bar, theme and log out |
 | Admin | `/admin` | Accounts on this device and wardrobe corrections export (admin account only) |
 
-On phones the main screens sit in a bottom tab bar; on wider screens they are in a sidebar. Light and dark themes follow the system setting and can be switched in the app. Product photos are the real catalogue photos; shop links say "Search on Myntra" and open a search, because the listings are from 2011 to 2017 and prices or stock are not known.
+On phones the main screens (Home, Stylist, Discover, Wardrobe, More) sit in a bottom tab bar; on wider screens they are in a sidebar. Light and dark themes follow the system setting and can be switched in the app. Product photos are the real catalogue photos; shop links say "Search on Myntra" and open a search, because the listings are from 2011 to 2017 and prices or stock are not known.
 
-**Stored data.** The IndexedDB schema is at version 3. Version 2 gave accounts an optional unique email and profiles `email`, `preferences` (the onboarding answers) and `onboarding` (done or skipped). Version 3 adds two tables: `saved` (looks you saved, one per account and set of pieces) and `recent` (the last 12 looks you opened). Each row keeps the account id, the look (name, description, pieces, moodboard picture) and a time. Upgrading from version 1 or 2 keeps every account, profile, wardrobe item, prediction and correction.
+**Stored data.** The IndexedDB schema is at version 4. Version 2 gave accounts an optional unique email and profiles `email`, `preferences` (the onboarding answers) and `onboarding` (done or skipped). Version 3 adds two tables: `saved` (looks you saved, one per account and set of pieces) and `recent` (the last 12 looks you opened). Each row keeps the account id, the look (name, description, pieces, moodboard picture) and a time. Version 4 adds `feedback`: one row per like, dislike or "not interested" (account id, kind, look or piece, the pieces' photo, colour, type and brand, the look's style, a time), indexed by account and by account and look. Upgrading from version 1, 2 or 3 keeps every account, profile, wardrobe item, prediction, correction, saved and recent look (tested in `tests/dbService.test.ts`).
 
-**Your data.** "Download my data" saves a JSON file with your account name and email, profile, answers, Style DNA, wardrobe details (name, category, colour; not the photos), saved looks and recently viewed looks. It never contains the password hash or any photo. "Delete my account" removes the account, profile, saved and recent looks, wardrobe predictions and corrections for that account only, then signs you out. Guests get "Clear guest data", which does the same for the guest profile.
+**Your data.** "Download my data" saves a JSON file with your account name and email, profile, answers, Style DNA, wardrobe details (name, category, colour; not the photos), saved looks, recently viewed looks and your likes, dislikes and hidden looks. It never contains the password hash or any photo. "Delete my account" removes the account, profile, saved and recent looks, likes and hidden looks, wardrobe predictions and corrections for that account only, then signs you out. Guests get "Clear guest data", which does the same for the guest profile. "Clear likes and hidden looks" in Profile removes only the feedback.
 
 ## How your answers change your looks
 
@@ -61,6 +63,62 @@ Answers reach the engine as mood words and an occasion (what you could type in t
 | Age range, region | Stored for later (region could pick a local shop once one is connected) | None |
 
 
+## How looks are ranked
+
+`services/outfits.ts`. Every number below is a constant in that file or in `services/feedback.ts`.
+
+1. **Read the request.** The occasion (Stylist) or category (Discover) gives the rules: which catalogue usages fit (the first scores 1, the others 0.6), which garment types are allowed or banned, which seasons, whether a layer or a dress is likely, and garment types that must appear. Filters narrow these rules. The mood text adds style weights (MiniLM sentence embeddings against the 7 archetypes) and colour, garment and weather words.
+2. **Score every allowed piece.**
+
+| Signal | Points |
+|---|---|
+| Catalogue usage fits the occasion | 1 (first usage) or 0.6 |
+| Usage named in the mood ("office", "gym") | +1.2 |
+| Colour or garment type of a style in the mood | +0.8 x weight, +0.6 x weight |
+| Colour or garment type you typed | +1.2, +0.8; a type you want to avoid -3 |
+| Your Style DNA palette | +0.5 |
+| A garment the category favours (e.g. sweatshirts for Streetwear) | +0.6 |
+| Body shape rules | -0.4 to +0.8 |
+| Already in your wardrobe | +1.5 |
+| Profile answers: colour, brand, climate season, fit | +0.6, +0.6, +0.4, +0.3 |
+| Your likes and dislikes | -2.6 to +2.6 (see "Likes, dislikes and not interested") |
+| Seeded jitter, so "New looks" differs | 0 to 0.3 |
+
+3. **Build candidate looks.** Every one of the best 16 tops with every one of the best 16 bottoms, plus the best 16 dresses (women's line), each with its 5 best shoes, its 3 best accessories or none, and, when the occasion or weather calls for a layer, its 2 best layers or none. Each look is scored as the sum of its pieces (a dress counts 1.8x) + 2 x colour harmony (the pairing rule below) - 0.8 if top and bottom are the same bright colour, plus a dress bias from the occasion and body shape.
+4. **Drop every look that breaks a rule** (`ruleViolations`): one catalogue line only; one top and one bottom, or one dress; exactly one pair of shoes; at most one layer and one accessory; no piece twice; only allowed types; garments in season (shoes and accessories carry an unreliable season tag, so only garments count); no summer and winter pieces together; neutrals only for Minimalist; a required type present (a kurta, saree or salwar for Traditional, a layer for Winterwear); a tie only with a shirt; no sportswear (or sports-brand shoes) where neither sports nor casual wear fits.
+5. **Pick a varied list** with maximal marginal relevance: each pick maximises 0.7 x score - 0.3 x likeness to the looks already picked. Likeness is the weighted share of shared pieces (dress 3, top and bottom 2, layer 1.5, shoes 1, accessory 0.5), + 0.4 if the top and bottom (or dress) have the same colours as a picked look, + 0.25 for each of top and bottom in the same colour. A top, bottom or dress is used in at most 2 looks of a list, shoes, accessories and layers in at most 6.
+6. **Explain each look from its scores**: how the top and bottom colours work together, the share of pieces made for the occasion, the style staples it uses, the season, your colours or brands, and what you liked before.
+
+The same seed gives the same list. "New looks" uses the next seed and skips every look already shown; "Show similar" adds a bonus for the colours and garment types of the chosen look and skips it. Swap and "another colour" rank pieces for one slot on their own score plus 2 x the colour harmony with the rest of the look; "another colour" keeps the garment type, shows one piece per colour and puts the same design in another colour first. Every offered piece keeps the look valid. The single-look functions (`generateOutfitsForMood`, used by Home, "Style me now" and FusionBot) still work: they rank 4 looks and return one.
+
+### Likes, dislikes and not interested
+
+Each like (+1), dislike (-1) or "not interested" (-1, and hidden) is stored with a time. Its weight halves every 30 days. A rated look gives its full weight to each of its pieces and its style, and shares it among the colours, garment types and brands of its pieces; a rated piece gives its full weight to itself and half to its colour, type and brand. The sums are squashed with tanh into -1 to 1. A piece then scores 1.2 x piece + 0.5 x colour + 0.4 x type + 0.5 x brand, and the style affinity x 0.4 moves that style's weight. Saved looks count as likes. "Not interested" removes the look, or every look with that piece, from lists and alternatives for good. The look view says why when feedback helped ("You've liked olive before.").
+
+Measured over 18 requests (3 occasions x 2 lines x 3 colours, top 12 looks): after liking 3 looks of a colour, pieces in that colour went from 32 to 566 (the liked pieces come back, plus other pieces in that colour); after disliking the top 3 looks, their tops, bottoms and dresses went from 138 appearances to 0. `tests/feedback.test.ts` checks both directions, the half-life, and that hidden pieces and looks never return.
+
+### Discover categories
+
+Each category is a set of rules over the catalogue's usage, season, garment type and colour (`DISCOVER_CATEGORIES`).
+
+| Category | Usages (best first) | Garments | Other rules |
+|---|---|---|---|
+| Casual | Casual | As Casual Hangout, without kurtas and salwars | |
+| Formal | Formal, Smart Casual | Shirts, tops, trousers, skirts, dresses, blazers, formal shoes, heels, flats, watch, belt, tie, handbag | Classic style |
+| Business Casual | Smart Casual, Formal, Casual | Shirts, tops, sweaters, trousers, skirts, dresses, blazers, formal and casual shoes, flats, heels, watch, belt, handbag | Classic style |
+| Streetwear | Casual, Sports | T-shirts, sweatshirts, shirts, tops, jeans, track pants, shorts, jackets, casual and sports shoes, cap, backpack, sunglasses, watch | Streetwear style, favours sweatshirts, jeans, casual shoes, caps |
+| Traditional | Ethnic | Kurtas, sarees, salwars with leggings, trousers or skirts, jackets, sandals, flats, heels, formal or casual shoes, jewellery, scarf, watch, handbag | Needs a kurta, saree or salwar |
+| Partywear | Party, Casual, Formal | No sportswear, ethnic wear, sweaters or shorts | Glam style, favours dresses, heels, handbags, jewellery, jackets |
+| Sportswear | Sports | Sports garments and shoes only | |
+| Minimalist | Casual, Smart Casual, Formal | No ties, ethnic wear, track pants or caps | Neutral colours only |
+| Smart Casual | Smart Casual, Casual | Shirts, t-shirts, tops, sweaters, jeans, trousers, skirts, dresses, blazers, jackets, casual and formal shoes, flats, heels, watch, belt, sunglasses, handbag | Favours shirts, jeans, trousers, watches |
+| Winterwear | Casual, Smart Casual, Formal | No shorts, sandals, flip-flops, sarees, sunglasses | Autumn and winter garments; needs a jacket, blazer, sweater or sweatshirt |
+| Summerwear | Casual | No layers, track pants, ties, scarves or formal shoes | Spring and summer garments |
+| Date Night | Party, Casual, Smart Casual | As the Date Night occasion | |
+| Wedding & Events | Ethnic, Formal, Party | Kurtas, sarees, salwars, shirts, trousers, blazers, jackets, dresses, formal shoes, heels, flats, sandals, jewellery, watch, handbag, tie, scarf | Needs a kurta, saree, salwar, blazer, dress or shirt; glam style |
+
+Filters: style (adds weight to that archetype), colour (every look has a piece in that colour), occasion (adds that occasion's bans), weather (warm = spring and summer garments, cold = autumn and winter; the dataset tags very few garments with winter alone, so single seasons would leave most categories empty). There is no budget filter because the listings have no prices. A filter combination with no valid look (Winterwear in warm weather) shows "No looks match these filters" and a button to clear them.
+
 ## Architecture
 
 ![Architecture: the React app in the browser calls the style engine, the wardrobe reader and FusionBot, which use MiniLM embeddings, the bundled data and IndexedDB. An offline ML pipeline on the developer machine downloads open datasets, trains the classifier and ships the heads and catalogue; exported wardrobe corrections feed back into it.](docs/architecture.svg)
@@ -68,14 +126,16 @@ Answers reach the engine as mood words and an occasion (what you could type in t
 | Path | Contents |
 |---|---|
 | `features/`, `components/`, `contexts/` | Screens and UI (React 18, TypeScript, Tailwind, framer-motion) |
-| `services/styleEngine.ts` | Outfits, quiz, Style DNA, library search, trends |
+| `services/outfits.ts` | Outfit engine: piece scores, candidate looks, rules, ranking and variety, explanations, swaps, Discover categories |
+| `services/feedback.ts` | Likes, dislikes and not interested: the decayed affinity model |
+| `services/styleEngine.ts` | Quiz, Style DNA, library search, trends; re-exports the outfit engine |
 | `services/garments.ts`, `services/colour.ts` | Wardrobe photo reader: DINOv2 features, classifier heads, colour rule, pairing rule |
 | `services/chat.ts`, `services/localChatModel.ts` | FusionBot: intents, note retrieval, optional local model |
 | `services/textModel.ts` | MiniLM sentence embeddings (mood, library search, chat) |
 | `services/collage.ts` | Outfit moodboard from real photos |
-| `services/dbService.ts` | Accounts, profiles, wardrobe photos, saved and recent looks, predictions and corrections in IndexedDB (Dexie); export and delete |
+| `services/dbService.ts` | Accounts, profiles, wardrobe photos, saved and recent looks, feedback, predictions and corrections in IndexedDB (Dexie); export and delete |
 | `services/personalise.ts` | Onboarding choices; turns answers into mood words, home requests and the engine's Taste |
-| `data/` | Catalogue (289 items), styles, trends, quiz, archetypes, style notes |
+| `data/` | Catalogue (1,904 items), styles, trends, quiz, archetypes, style notes |
 | `public/models/` | DINOv2-small and MiniLM (int8 ONNX), the trained heads |
 | `ml/`, `scripts/` | Offline pipeline: download, prepare, extract features, train, evaluate, build data |
 
@@ -89,9 +149,10 @@ npm run dev            # http://localhost:3000
 ```
 
 ```bash
-npm test               # Vitest: colour rule, classifier maths, style engine, chat, storage, onboarding, personalisation, preferences, saved and recent looks, export and delete (70 tests)
+npm test               # Vitest: colour rule, classifier maths, style engine, chat, storage and schema v4, onboarding, personalisation, preferences, saved and recent looks, export and delete, catalogue, ranked lists, swaps, feedback, Discover categories (98 tests)
 npm run lint           # TypeScript check
 npm run build          # production build in dist/
+npx vite-node scripts/eval_engine.ts   # outfit engine report: ml/reports/engine.json
 ```
 
 Optional chat model (512 MB download, then offline; see [MODEL_CARD_CHAT.md](MODEL_CARD_CHAT.md) for why it is off by default):
@@ -100,7 +161,7 @@ Optional chat model (512 MB download, then offline; see [MODEL_CARD_CHAT.md](MOD
 npm run fetch-chat-model
 ```
 
-The models the app needs (about 47 MB) and the catalogue photos (2.6 MB) are in the repository, so nothing else is downloaded. Retraining needs Python 3.12 and about 2.5 GB of raw data; see [DATASET.md](DATASET.md).
+The models the app needs (about 47 MB) and the catalogue photos (1,904 photos, 14 MB) are in the repository, so nothing else is downloaded. Retraining needs Python 3.12 and about 2.5 GB of raw data; see [DATASET.md](DATASET.md).
 
 ## Results
 
@@ -117,19 +178,32 @@ Validation (used to choose settings): category macro-F1 0.936, type macro-F1 0.8
 
 **FusionBot note retrieval**: on 36 reworded style questions, the right note came first 88.9 % of the time and in the top 3 97.2 % of the time. 2 of the 36 were wrongly turned away as off-topic; all 10 off-topic questions were turned away. The questions were written by the same person as the notes, so treat this as a sanity check. Details in [MODEL_CARD_CHAT.md](MODEL_CARD_CHAT.md).
 
+**Outfit engine** (`scripts/eval_engine.ts`, written to [ml/reports/engine.json](ml/reports/engine.json)): 226 requests of 24 looks each. Stylist: the 7 occasions and no occasion x 3 genders (men's, women's, either) x 5 moods (one empty), less the 3 with neither. Discover: 13 categories x 3 genders. Filtered: 70 category and filter pairs. Rules are checked again by the script, independently of the engine. Overlap is the mean Jaccard similarity of the pieces of every pair of looks in the top 12 (0 = nothing shared).
+
+| Requests | Looks per request (min) | Under 12 looks | Distinct top/bottom colour pairs in the top 12 | Overlap in the top 12 | Rule violations |
+|---|---|---|---|---|---|
+| Stylist (117) | 24.0 (24) | 0 | 10.8 | 0.088 | 0 |
+| Discover (39) | 24.0 (24) | 0 | 11.0 | 0.083 | 0 |
+| Discover with a filter (70) | 23.0 (0) | 3 | 9.8 | 0.106 | 0 |
+| All (226) | 23.7 | 3 | 10.5 | 0.093 | 0 |
+
+5,353 looks, all distinct within their list; the same seed gives the same list for every request. The three short lists are Winterwear in warm weather (0 looks, men's and women's: the filters contradict each other) and Traditional men's in cold weather (2 looks: few ethnic garments are tagged autumn or winter). Swaps: for 673 pieces of the top 3 looks of every 4th request, every piece had at least one alternative; 1,346 swapped looks broke no rule. Another colour: 673 of 673 pieces had another colour, none broke a rule. V2.1 returned one look per press from a 289-item catalogue.
+
+Speed: in Chrome on an Apple Silicon Mac, the first Stylist list takes 0.6 s (including loading the text model), "New looks" 90 to 110 ms, switching a Discover category 100 to 240 ms; one ranked list of 24 takes a median 60 ms and at most 330 ms (both catalogue lines). In Node the median is 54 ms and the 95th percentile 362 ms.
+
 **Speed** (headless Chrome, Apple Silicon Mac): first outfit about 3 s (loading the text model), then well under a second; wardrobe photo about 2 s for the first, 0.45 s after.
 
 ## Rules (not models)
 
 - **Colour pairing:** neutrals go with everything (score 1). Same colour family 0.8, neighbouring hues (within 60°) 0.75, complementary hues (150° to 210° apart) 0.65, anything else 0.2. Each bright colour family beyond two costs 0.3.
-- **Occasions:** each occasion allows certain catalogue usages and bans some types (no flip-flops or track pants at the office, sportswear only at the gym), and sets how often a dress or a layer is suggested.
+- **Occasions and categories:** each allows certain catalogue usages and bans some types (no flip-flops or track pants at the office, sportswear only where sports or casual wear fits), and sets how often a dress or a layer is suggested. The full list is under "How looks are ranked".
 - **Body type:** a few common styling rules per body shape (for example, Pear: brighter tops, darker bottoms, skirts over leggings).
 - **One catalogue line per look:** outfits and starter looks never mix the men's and women's lines. With no gender set, one line is picked per look.
 - **Trends:** momentum = mean monthly readers of the last 3 months / the 9 months before; rank = momentum x log10(monthly readers).
 
 ## Data sources and licences
 
-- **Fashion Product Images (Small)** by Param Aggarwal, MIT, via the 384x512 re-export by benitomartin. Myntra product listings 2011 to 2017. Used for training and for the 289-item catalogue.
+- **Fashion Product Images (Small)** by Param Aggarwal, MIT, via the 384x512 re-export by benitomartin. Myntra product listings 2011 to 2017. Used for training and for the 1,904-item catalogue.
 - **Clothing dataset** by Alexey Grigorev, CC0 1.0. Used for training and the real-photo test set.
 - **Wikipedia** article extracts, CC BY-SA 4.0, credited on each style with a link.
 - **Wikimedia page views**, CC0.
@@ -141,10 +215,11 @@ Versions and checksums: [DATASET.md](DATASET.md) and [ml/data_manifest.json](ml/
 
 ## Limitations
 
-- **Narrower than a large cloud model.** The stylist can only suggest the 289 catalogue items or your own clothes, and only the occasions, moods and colours its rules know. FusionBot only knows its 53 notes, the styles and your profile; it cannot discuss a brand, a celebrity look or a current event. A large cloud model could do all of these, and write more varied text.
+- **Narrower than a large cloud model.** The stylist can only suggest the 1,904 catalogue items or your own clothes, and only the occasions, moods and colours its rules know. FusionBot only knows its 53 notes, the styles and your profile; it cannot discuss a brand, a celebrity look or a current event. A large cloud model could do all of these, and write more varied text.
 - **No new pictures.** Outfit images are collages of real product photos, not a styled photo of a person wearing the look.
 - **Colour names are often wrong** on dark and very light items (see above), and the classifier knows 35 garment types.
 - **Dated catalogue.** Listings are from an Indian retailer, 2011 to 2017. "Search on Myntra" opens a Myntra search for the product name; the exact item may no longer be sold.
 - **Trends are about attention, not sales.** All 10 tracked style articles were read less this year than earlier, so the ranking shows which styles held attention best.
-- **No prices.** The catalogue has no prices, so the budget answer is stored but not used.
+- **No prices.** The catalogue has no prices, so the budget answer is stored but not used and Discover has no budget filter.
+- **Thin spots in the catalogue.** Only 6 blazers passed the cleaning (4 men's, 2 women's), few garments are tagged for winter, and men's bottoms are mostly blue or black, so some lists lean on the same colours. Product names and labels in the dataset sometimes disagree; the build drops or corrects the clear cases (see [DATASET.md](DATASET.md)).
 - **Data stays on one device.** There is no sync between devices, and clearing the browser's site data deletes accounts and wardrobes.
