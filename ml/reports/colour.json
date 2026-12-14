@@ -1,0 +1,57 @@
+{
+ "date": "2026-12-14",
+ "split": "test",
+ "photos": 1906,
+ "exact_name_accuracy": 0.3893,
+ "same_family_accuracy": 0.5042,
+ "top_family_errors": [
+  [
+   "Navy Blue -> Black",
+   45
+  ],
+  [
+   "Silver -> White",
+   40
+  ],
+  [
+   "Black -> Grey",
+   35
+  ],
+  [
+   "White -> Silver",
+   34
+  ],
+  [
+   "Grey -> Charcoal",
+   29
+  ],
+  [
+   "Blue -> Black",
+   27
+  ],
+  [
+   "Blue -> Navy Blue",
+   26
+  ],
+  [
+   "Brown -> Black",
+   26
+  ],
+  [
+   "Blue -> Grey",
+   24
+  ],
+  [
+   "Black -> Silver",
+   23
+  ],
+  [
+   "Brown -> Charcoal",
+   22
+  ],
+  [
+   "Blue -> Silver",
+   22
+  ]
+ ]
+}
