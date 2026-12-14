@@ -34,12 +34,12 @@ export async function generateImageForOutfit(pieces: Piece[]): Promise<string> {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = SIZE;
   const ctx = canvas.getContext('2d')!;
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = '#eef0f4';
   ctx.fillRect(0, 0, SIZE, SIZE);
   layout(main.length || 1, side.length).forEach(([x, y, w, h], i) => {
     const img = imgs[i];
     if (!img) return;
-    ctx.fillStyle = '#f6f6f7';
+    ctx.fillStyle = '#ffffff'; // product photos have white backgrounds, so each cell reads as one piece
     ctx.beginPath();
     ctx.roundRect(x, y, w, h, 16);
     ctx.fill();
