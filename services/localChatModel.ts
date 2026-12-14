@@ -1,5 +1,5 @@
 // Optional: a small instruction-tuned language model (Qwen2.5-0.5B-Instruct, Apache-2.0) that phrases FusionBot's
-// answers from the retrieved style notes. Its weights (~0.5 GB) are not part of the repository; install them with
+// answers from the retrieved style notes. Its weights (512 MB) are not part of the repository; install them with
 // `npm run fetch-chat-model`. Without them FusionBot answers with the notes as written.
 import type { ChatSession } from './chat';
 
@@ -29,8 +29,8 @@ function load() {
   loaded ??= (async () => {
     await import('./runtime');
     const { pipeline, TextStreamer } = await import('@huggingface/transformers');
-    const webgpu = typeof navigator !== 'undefined' && 'gpu' in navigator && !!(await (navigator as any).gpu?.requestAdapter());
-    const gen = await pipeline('text-generation', MODEL, webgpu ? { dtype: 'q4f16', device: 'webgpu' } : { dtype: 'q8', device: 'wasm' });
+    // 8-bit on WebAssembly only: the 4-bit WebGPU export produced garbled text in Chrome on Apple Silicon (see MODEL_CARD_CHAT.md).
+    const gen = await pipeline('text-generation', MODEL, { dtype: 'q8', device: 'wasm' });
     return { gen: gen as unknown as Generator, Streamer: TextStreamer, tokenizer: (gen as any).tokenizer };
   })();
   loaded.catch(() => { loaded = null; });
