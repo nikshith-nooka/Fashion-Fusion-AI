@@ -222,8 +222,11 @@ export const ConfirmDialog: React.FC<{ title: string; children: React.ReactNode;
 export const Drawer: React.FC<{ title: string; onClose: () => void; children: React.ReactNode; footer?: React.ReactNode; wide?: boolean }> = ({ title, onClose, children, footer, wide }) => {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
+  const heading = useRef<HTMLHeadingElement>(null);
   const [phone] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches);
-  useEffect(() => { ref.current?.showModal(); }, []);
+  // Focus the heading, not the Close button: screen readers announce the drawer's title and no focus ring flashes on open.
+  // Tab still reaches Close first, and the dialog keeps focus trapped.
+  useEffect(() => { ref.current?.showModal(); heading.current?.focus(); }, []);
   return (
     <dialog ref={ref} onClose={onClose} onClick={e => { if (e.target === ref.current) onClose(); }} aria-labelledby={id}
       className={`p-0 m-0 bg-transparent max-w-none max-h-none backdrop:bg-ink/35 ${phone ? 'mt-auto w-full' : `ml-auto h-full ${wide ? 'w-[min(72rem,100vw)]' : 'w-[min(28rem,100vw)]'}`}`}>
@@ -231,7 +234,7 @@ export const Drawer: React.FC<{ title: string; onClose: () => void; children: Re
         initial={{ transform: phone ? 'translateY(100%)' : 'translateX(100%)' }} animate={{ transform: 'translate(0, 0)' }}
         transition={{ duration: dur.slow, ease: ease.drawer }}>
         <div className="flex items-center justify-between gap-4 px-6 h-16 border-b border-line shrink-0">
-          <h2 id={id} className="display text-xl">{title}</h2>
+          <h2 id={id} ref={heading} tabIndex={-1} className="display text-xl outline-none">{title}</h2>
           <IconButton label="Close" onClick={onClose}><CloseIcon /></IconButton>
         </div>
         <div className="flex-1 overflow-y-auto px-6 py-6 overscroll-contain">{children}</div>
