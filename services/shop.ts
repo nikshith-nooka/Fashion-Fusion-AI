@@ -99,3 +99,18 @@ export async function styleThisPiece(item: CatalogItem, base: OutfitRequest = {}
   }
   return { label: '', looks: [], req: base };
 }
+
+/** The design without its colour: "Nike Men Blue T-shirt" -> "nike men t-shirt". */
+const designOf = (i: CatalogItem) => i.name.toLowerCase().replace(i.colour.toLowerCase(), '').replace(/\s+/g, ' ').trim();
+
+/**
+ * Colour variants: the same design (name without the colour), type, brand and line in other colours that are really
+ * in the catalogue, one per colour. Empty when the sample has no other colour of this design.
+ */
+export function colourVariants(item: CatalogItem): CatalogItem[] {
+  const design = designOf(item);
+  const seen = new Set([item.colour]);
+  return CATALOG.filter(o => o.id !== item.id && o.type === item.type && o.gender === item.gender && o.brand === item.brand && designOf(o) === design)
+    .sort((a, b) => a.colour.localeCompare(b.colour) || a.id - b.id)
+    .filter(o => (seen.has(o.colour) ? false : (seen.add(o.colour), true)));
+}
