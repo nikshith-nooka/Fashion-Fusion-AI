@@ -25,6 +25,7 @@ import { ProfileProvider, useProfile } from './contexts/ProfileContext';
 import { FeatureStateProvider } from './contexts/FeatureStateContext';
 import { ToastProvider } from './components/Toast';
 import { LoadingSpinner } from './components/LoadingSpinner';
+import { AppStatus } from './components/AppStatus';
 import type { UserProfile } from './types';
 
 export type View = 'dashboard' | 'stylist' | 'discover' | 'bot' | 'trends' | 'quiz' | 'wardrobe' | 'profile' | 'library' | 'admin' | 'onboarding' | 'more' | 'saved'
@@ -98,6 +99,7 @@ const App: React.FC = () => {
   return (
     <MotionConfig reducedMotion="user">
       <ToastProvider>
+        <AppStatus />
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70] focus:bg-surface focus:px-4 focus:py-2 focus:rounded-ctl focus:shadow-pop">Skip to content</a>
         {authLoading ? (
           <div className="h-full flex items-center justify-center"><LoadingSpinner text="Opening Fashion Fusion" /></div>
