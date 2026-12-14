@@ -1,7 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTheme } from '../contexts/ThemeContext';
-import { BookIcon, BookmarkIcon, LogoutIcon, MoonIcon, ShieldIcon, SparkIcon, SunIcon, TrendIcon, UserIcon } from '../components/Icons';
+import { BookIcon, BookmarkIcon, ChatIcon, LogoutIcon, MoonIcon, ShieldIcon, SparkIcon, SunIcon, TrendIcon, UserIcon } from '../components/Icons';
 import { PageHeader } from '../components/ui';
 
 /** Phone menu for the screens that don't fit in the tab bar. */
@@ -9,6 +9,7 @@ export const More: React.FC<{ isAdmin: boolean; onLogout: () => void }> = ({ isA
   const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
   const links = [
+    { to: '/bot', label: 'FusionBot', hint: 'Ask what to wear or if colours go', Icon: ChatIcon },
     { to: '/saved', label: 'Saved looks', hint: 'Looks you kept to wear later', Icon: BookmarkIcon },
     { to: '/library', label: 'Style library', hint: 'Look up any style and get a starter look', Icon: BookIcon },
     { to: '/trends', label: 'Trend Pulse', hint: 'Styles people are reading about', Icon: TrendIcon },
