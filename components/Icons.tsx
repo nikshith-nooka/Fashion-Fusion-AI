@@ -32,3 +32,5 @@ export const EyeOffIcon = make(<><path d="M4 4l16 16" /><path d="M10 6c.6-.1 1.3
 export const CameraIcon = make(<><path d="M4 8.5h3l1.5-2.5h7L17 8.5h3v10H4z" /><circle cx="12" cy="13" r="3.2" /></>);
 export const DownloadIcon = make(<><path d="M12 4.5v10M7.5 10l4.5 4.5 4.5-4.5" /><path d="M5 19.5h14" /></>);
 export const AlertIcon = make(<><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5v5.5M12 16.2v.3" /></>);
+export const BookmarkIcon = make(<path d="M6.5 4.5h11v15L12 15.5l-5.5 4z" />);
+export const ClockIcon = make(<><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></>);
