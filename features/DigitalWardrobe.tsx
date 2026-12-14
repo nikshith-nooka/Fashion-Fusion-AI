@@ -25,7 +25,7 @@ const EditItemDialog: React.FC<{ item: WardrobeItem; onSave: (patch: Pick<Wardro
             className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-card bg-surface text-ink p-0 shadow-pop backdrop:bg-ink/40">
             <form className="p-6 space-y-5" onSubmit={e => { e.preventDefault(); if (name.trim()) onSave({ name: name.trim(), category, color }); }}>
                 <div className="flex gap-4 items-center">
-                    <img src={item.imageUrl} alt="" className="w-16 h-16 rounded-ctl object-cover" />
+                    <div className="w-16 h-16 rounded-ctl overflow-hidden bg-tile shrink-0"><img src={item.imageUrl} alt="" className="w-full h-full object-cover product" /></div>
                     <div>
                         <h2 className="text-lg font-semibold">Edit item</h2>
                         <p className="text-sm text-ink-3">Fix anything we read wrong.</p>
@@ -55,7 +55,7 @@ const EditItemDialog: React.FC<{ item: WardrobeItem; onSave: (patch: Pick<Wardro
 
 const WardrobeItemCard: React.FC<{ item: WardrobeItem; onRemove: (item: WardrobeItem) => void; onEdit: (item: WardrobeItem) => void }> = ({ item, onRemove, onEdit }) => (
     <li className="rounded-card bg-surface border border-line overflow-hidden flex flex-col">
-        <img src={item.imageUrl} alt={item.name} loading="lazy" decoding="async" className="w-full aspect-[4/5] object-cover bg-tile" />
+        <div className="bg-tile"><img src={item.imageUrl} alt={item.name} loading="lazy" decoding="async" className="w-full aspect-[4/5] object-cover product" /></div>
         <div className="p-3 flex-1 flex flex-col">
             <p className="font-semibold text-sm leading-snug line-clamp-2">{item.name}</p>
             <p className="text-xs text-ink-3 mt-1 flex items-center gap-1.5">
