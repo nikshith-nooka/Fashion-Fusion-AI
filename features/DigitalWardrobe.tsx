@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useProfile } from '../contexts/ProfileContext';
 import { analyzeClothingImage } from '../services/garments';
 import { savePrediction, recordCorrection } from '../services/dbService';
@@ -7,8 +7,8 @@ import { COLOURS, hexOf } from '../services/colour';
 import { CATALOG, pieceFromWardrobe } from '../services/outfits';
 import { BOTTOM_SIZES, SHOE_SIZES, TOP_SIZES } from '../services/personalise';
 import { useToast } from '../components/Toast';
-import { Button, Chip, ConfirmDialog, EmptyState, ErrorNote, Field, PageHeader, Switch, fieldClass } from '../components/ui';
-import { CameraIcon, CheckIcon, EyeIcon, EyeOffIcon, HangerIcon, HeartIcon, PencilIcon, PlusIcon, SearchIcon, TrashIcon } from '../components/Icons';
+import { Button, Chip, ConfirmDialog, EditorialImage, EmptyState, ErrorNote, Field, PageHeader, SHOTS, Switch, fieldClass } from '../components/ui';
+import { CameraIcon, CheckIcon, EyeIcon, EyeOffIcon, HeartIcon, PencilIcon, PlusIcon, SearchIcon, SparkIcon, TrashIcon } from '../components/Icons';
 import { WardrobeGaps, WardrobeOutfits } from './WardrobeLooks';
 import type { WardrobeItem } from '../types';
 
@@ -69,7 +69,7 @@ const ItemDialog: React.FC<{ state: DialogState; onSave: (d: Draft) => Promise<v
                 <div className="flex gap-4 items-center">
                     {item && <div className="w-16 h-20 rounded-ctl overflow-hidden bg-tile shrink-0"><img src={item.imageUrl} alt="" className="w-full h-full object-cover product" /></div>}
                     <div>
-                        <h2 id="item-title" className="text-lg font-semibold">{title}</h2>
+                        <h2 id="item-title" className="display text-2xl">{title}</h2>
                         <p className="text-sm text-ink-3">{intro}</p>
                     </div>
                 </div>
@@ -117,33 +117,38 @@ const ItemDialog: React.FC<{ state: DialogState; onSave: (d: Draft) => Promise<v
     );
 };
 
-const iconBtn = 'w-9 h-9 rounded-ctl flex items-center justify-center text-ink-2 hover:text-ink hover:bg-sunk transition-colors';
+const iconBtn = 'w-10 h-10 coarse:w-11 coarse:h-11 rounded-ctl flex items-center justify-center text-ink-2 hover:text-ink hover:bg-sunk transition-colors';
 
 const WardrobeItemCard: React.FC<{ item: WardrobeItem; selecting: boolean; selected: boolean; onToggleSelect: () => void; onEdit: () => void; onRemove: () => void;
     onPatch: (patch: Partial<Draft>) => void }> = ({ item, selecting, selected, onToggleSelect, onEdit, onRemove, onPatch }) => {
     const away = item.available === false;
     const details = [item.color, typeOf(item).toLowerCase(), item.size].filter(Boolean).join(', ');
     return (
-        <li className={`relative rounded-card bg-surface border overflow-hidden flex flex-col ${selected ? 'border-accent ring-2 ring-accent/30' : 'border-line'}`}>
+        <li className="relative flex flex-col">
             {selecting && (
                 <button onClick={onToggleSelect} aria-pressed={selected} className="absolute inset-0 z-10 text-left" aria-label={`${selected ? 'Unselect' : 'Select'} ${item.name}`}>
-                    <span className={`absolute top-2 left-2 w-6 h-6 rounded-md border-2 flex items-center justify-center ${selected ? 'bg-accent border-accent text-on-accent' : 'bg-surface/90 border-ink-3'}`}>
+                    <span className={`absolute top-2 left-2 w-7 h-7 rounded-ctl border-2 flex items-center justify-center ${selected ? 'bg-ink border-ink text-bg' : 'bg-surface/90 border-ink-3'}`}>
                         {selected && <CheckIcon className="w-4 h-4" />}
                     </span>
                 </button>
             )}
-            <div className="relative bg-tile">
+            <div className={`relative bg-tile rounded-card overflow-hidden ${selected ? 'ring-2 ring-ink' : ''}`}>
                 <img src={item.imageUrl} alt={item.name} loading="lazy" decoding="async" className={`w-full aspect-[4/5] object-cover product ${away ? 'opacity-50' : ''}`} />
                 {away && <span className="absolute bottom-2 left-2 rounded-full bg-surface text-ink text-xs font-semibold px-2 py-0.5 shadow-lift">Not available</span>}
                 {item.favourite && <HeartIcon className="absolute top-2 right-2 w-5 h-5 fill-current text-selvedge drop-shadow" />}
             </div>
-            <div className="p-3 flex-1 flex flex-col">
-                <p className="font-semibold text-sm leading-snug line-clamp-2">{item.name}</p>
+            <div className="pt-3 flex-1 flex flex-col">
+                <p className="display text-lg leading-snug line-clamp-2">{item.name}</p>
                 <p className="text-xs text-ink-3 mt-1 flex items-center gap-1.5">
                     <span className="w-3 h-3 rounded-full border border-ink/15 shrink-0" style={{ backgroundColor: hexOf(item.color) }} />
                     <span className="truncate">{details}</span>
                 </p>
                 {item.brand && <p className="text-xs text-ink-3 mt-0.5 truncate">{item.brand}</p>}
+                {!away && !selecting && (
+                    <Link to={`/stylist?piece=${item.id}`} className="mt-2 self-start inline-flex items-center gap-1.5 text-sm link-quiet">
+                        <SparkIcon className="w-3.5 h-3.5" />Style this piece<span className="sr-only">: {item.name}</span>
+                    </Link>
+                )}
                 <div className="flex mt-auto pt-2 -ml-1.5">
                     <button onClick={() => onPatch({ favourite: item.favourite ? undefined : true })} aria-pressed={!!item.favourite} aria-label={`Favourite ${item.name}`} title="Favourite" className={iconBtn}>
                         <HeartIcon className={`w-4 h-4 ${item.favourite ? 'fill-current text-selvedge' : ''}`} />
@@ -161,6 +166,8 @@ const WardrobeItemCard: React.FC<{ item: WardrobeItem; selecting: boolean; selec
 };
 
 type Show = '' | 'available' | 'away' | 'favourite';
+type Arrange = 'newest' | 'colour' | 'category';
+const COLOUR_ORDER = new Map(COLOURS.map((c, i) => [c.name, i]));
 
 const Pieces: React.FC = () => {
     const { uid, wardrobe, addWardrobeItem, updateWardrobeItem, removeWardrobeItems } = useProfile();
@@ -170,6 +177,7 @@ const Pieces: React.FC = () => {
     const [dialog, setDialog] = useState<DialogState | null>(null);
     const [category, setCategory] = useState<Category | ''>('');
     const [show, setShow] = useState<Show>('');
+    const [arrange, setArrange] = useState<Arrange>('newest');
     const [q, setQ] = useState('');
     const [selecting, setSelecting] = useState(false);
     const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -183,6 +191,15 @@ const Pieces: React.FC = () => {
             && (show !== 'available' || i.available !== false) && (show !== 'away' || i.available === false) && (show !== 'favourite' || i.favourite)
             && words.every(w => [i.name, i.brand, typeOf(i), i.color, i.notes, i.size].join(' ').toLowerCase().includes(w)));
     }, [wardrobe, category, show, q]);
+    // Arranged by colour or category, the grid splits into labelled groups.
+    const groups = useMemo<[string, WardrobeItem[]][]>(() => {
+        if (arrange === 'newest') return [['', shown]];
+        const keyOf = (i: WardrobeItem) => (arrange === 'colour' ? i.color : categoryLabel(i.category));
+        const order = (k: string) => (arrange === 'colour' ? COLOUR_ORDER.get(k) ?? 99 : (CATEGORIES.map(categoryLabel) as string[]).indexOf(k));
+        const m = new Map<string, WardrobeItem[]>();
+        shown.forEach(i => m.set(keyOf(i), [...(m.get(keyOf(i)) ?? []), i]));
+        return [...m].sort((a, b) => order(a[0]) - order(b[0]) || a[0].localeCompare(b[0]));
+    }, [shown, arrange]);
     const away = wardrobe.filter(i => i.available === false).length;
     const filtered = !!(category || show || q);
     const clearFilters = () => { setCategory(''); setShow(''); setQ(''); };
@@ -247,14 +264,15 @@ const Pieces: React.FC = () => {
             {error && <div className="mb-6"><ErrorNote>{error}</ErrorNote></div>}
 
             {wardrobe.length === 0 && !isLoading ? (
-                <EmptyState icon={<HangerIcon />} title="Your wardrobe is empty" action={<div className="flex flex-col sm:flex-row gap-2">{addButtons}</div>}>
-                    Photograph one piece at a time on a plain background and we name it, sort it and pick out its colour. Or add a piece by picking its type and colour. Everything stays on this device.
+                <EmptyState title="Start with the piece you wear most" action={<div className="flex flex-col sm:flex-row gap-2">{addButtons}</div>}
+                    aside={<EditorialImage shot={SHOTS.rail} imgClassName="object-[62%_20%]" alt="A clothes rail with jackets and shirts" sizes="(min-width: 768px) 40vw, 90vw" className="aspect-[4/3]" />}>
+                    Three pieces are enough for a first outfit. Photograph one at a time on a plain background and we name it, sort it and pick out its colour, or add one by type and colour. Everything stays on this device.
                 </EmptyState>
             ) : (
                 <>
                     <div className="flex flex-col sm:flex-row gap-2 mb-5">{addButtons}</div>
-                    <div className="rounded-card bg-surface border border-line p-4 mb-5 space-y-3">
-                        <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_13rem]">
+                    <div className="border-y border-line py-4 mb-5 space-y-3">
+                        <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_12rem_12rem]">
                             <div className="relative">
                                 <label htmlFor="w-q" className="sr-only">Search your wardrobe</label>
                                 <SearchIcon className="w-5 h-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-3 pointer-events-none" />
@@ -267,6 +285,14 @@ const Pieces: React.FC = () => {
                                     <option value="available">Ready to wear</option>
                                     <option value="away">Not available ({away})</option>
                                     <option value="favourite">Favourites</option>
+                                </select>
+                            </label>
+                            <label className="block">
+                                <span className="sr-only">Arrange by</span>
+                                <select name="arrange" value={arrange} onChange={e => setArrange(e.target.value as Arrange)} className={fieldClass}>
+                                    <option value="newest">Newest first</option>
+                                    <option value="colour">By colour</option>
+                                    <option value="category">By category</option>
                                 </select>
                             </label>
                         </div>
@@ -284,7 +310,7 @@ const Pieces: React.FC = () => {
 
                     <div className="flex flex-wrap items-center justify-between gap-2 mb-4 min-h-9">
                         <p className="text-sm text-ink-2" aria-live="polite">
-                            {selecting ? `${selected.size} selected` : `${shown.length} of ${wardrobe.length} pieces${away ? ` · ${away} not available` : ''}`}
+                            {selecting ? `${selected.size} selected` : `${shown.length} of ${wardrobe.length} pieces${away ? `, ${away} not available` : ''}`}
                         </p>
                         <div className="flex flex-wrap gap-1">
                             {selecting ? (
@@ -305,19 +331,31 @@ const Pieces: React.FC = () => {
                     </div>
 
                     {shown.length || isLoading ? (
-                        <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-                            {isLoading && (
-                                <li className="rounded-card border border-line overflow-hidden" aria-hidden="true">
-                                    <div className="skeleton aspect-[4/5]" />
-                                    <div className="p-3 space-y-2"><div className="skeleton h-4 w-3/4 rounded" /><div className="skeleton h-3 w-1/2 rounded" /></div>
-                                </li>
-                            )}
-                            {shown.map(item => (
-                                <WardrobeItemCard key={item.id} item={item} selecting={selecting} selected={selected.has(item.id)}
-                                    onToggleSelect={() => setSelected(s => { const n = new Set(s); if (n.has(item.id)) n.delete(item.id); else n.add(item.id); return n; })}
-                                    onEdit={() => setDialog({ mode: 'edit', item })} onRemove={() => setConfirm([item])} onPatch={p => patch(item, p)} />
+                        <div className="space-y-12">
+                            {groups.map(([label, items], gi) => (
+                                <section key={label || 'all'} aria-label={label || undefined}>
+                                    {label && (
+                                        <h3 className="flex items-center gap-3 mb-4 display text-2xl">
+                                            {arrange === 'colour' && <span className="w-5 h-5 rounded-full ring-1 ring-ink/15" style={{ backgroundColor: hexOf(label) }} aria-hidden="true" />}
+                                            {label}<span className="text-sm text-ink-3 num font-sans">{items.length}</span>
+                                        </h3>
+                                    )}
+                                    <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-4 gap-y-8">
+                                        {isLoading && gi === 0 && (
+                                            <li aria-hidden="true">
+                                                <div className="skeleton aspect-[4/5]" />
+                                                <div className="pt-3 space-y-2"><div className="skeleton h-4 w-3/4 rounded" /><div className="skeleton h-3 w-1/2 rounded" /></div>
+                                            </li>
+                                        )}
+                                        {items.map(item => (
+                                            <WardrobeItemCard key={item.id} item={item} selecting={selecting} selected={selected.has(item.id)}
+                                                onToggleSelect={() => setSelected(s => { const n = new Set(s); if (n.has(item.id)) n.delete(item.id); else n.add(item.id); return n; })}
+                                                onEdit={() => setDialog({ mode: 'edit', item })} onRemove={() => setConfirm([item])} onPatch={p => patch(item, p)} />
+                                        ))}
+                                    </ul>
+                                </section>
                             ))}
-                        </ul>
+                        </div>
                     ) : (
                         <EmptyState icon={<SearchIcon className="w-6 h-6" />} title="No pieces match" action={<Button variant="secondary" onClick={clearFilters}>Clear filters</Button>}>
                             Try another word or filter.
@@ -352,7 +390,7 @@ export const DigitalWardrobe: React.FC = () => {
                 <div className="flex gap-1 w-max">
                     {TABS.map(t => (
                         <button key={t.id} role="tab" id={`tab-${t.id}`} aria-selected={tab === t.id} aria-controls={`panel-${t.id}`} onClick={() => go(t.id)}
-                            className={`h-11 px-3.5 -mb-px border-b-2 text-sm font-semibold whitespace-nowrap transition-colors ${tab === t.id ? 'border-accent text-ink' : 'border-transparent text-ink-3 hover:text-ink'}`}>
+                            className={`h-12 px-3.5 -mb-px border-b-2 text-sm whitespace-nowrap transition-colors ${tab === t.id ? 'border-ink text-ink' : 'border-transparent text-ink-3 hover:text-ink'}`}>
                             {t.label}{t.id === 'pieces' && <span className="num text-xs ml-1.5 opacity-70">{wardrobe.length}</span>}
                         </button>
                     ))}
