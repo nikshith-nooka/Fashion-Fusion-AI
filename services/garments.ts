@@ -57,7 +57,9 @@ export function predict(heads: Heads, features: number[]): Omit<GarmentPredictio
 let loaded: Promise<{ extract: (img: unknown) => Promise<number[]>; heads: Heads }> | null = null;
 
 function load() {
+  let t0 = 0;
   loaded ??= (async () => {
+    t0 = performance.now();
     const { env } = await import('./runtime');
     const { AutoProcessor, AutoModel } = await import('@huggingface/transformers');
     const [processor, model, heads] = await Promise.all([
@@ -72,7 +74,7 @@ function load() {
       return pool(h.data as Float32Array, tokens, size);
     };
     return { extract, heads };
-  })();
+  })().then(m => { performance.measure('ff:photo-model-load', { start: t0 }); return m; });
   loaded.catch(() => { loaded = null; });
   return loaded;
 }
@@ -80,7 +82,9 @@ function load() {
 export async function classifyGarment(file: Blob): Promise<GarmentPrediction> {
   const { RawImage } = await import('@huggingface/transformers');
   const { extract, heads } = await load();
+  const t1 = performance.now();
   const features = await extract(await RawImage.fromBlob(file));
+  performance.measure('ff:photo-classify', { start: t1 });
   return { ...predict(heads, features), features };
 }
 
