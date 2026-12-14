@@ -3,7 +3,7 @@ import { useProfile } from '../contexts/ProfileContext';
 import { useFeatureState, type HomeLook } from '../contexts/FeatureStateContext';
 import { generateOutfitsForMood, pieceFromCatalog, shopUrl } from '../services/styleEngine';
 import { generateImageForOutfit } from '../services/collage';
-import { answeredCount, brandPicks, homeRequests, moodFromPreferences, OCCASION_CHOICES, withoutMoodQuote } from '../services/personalise';
+import { answeredCount, brandPicks, buildHomeLooks, moodFromPreferences, OCCASION_CHOICES, withoutMoodQuote } from '../services/personalise';
 import { Button, Card, ErrorNote, ProductImage, Skeleton, buttonClass } from '../components/ui';
 import { BookIcon, ChatIcon, ExternalIcon, HangerIcon, ShuffleIcon, SparkIcon, TrendIcon } from '../components/Icons';
 import type { View } from '../App';
@@ -51,11 +51,7 @@ export const Dashboard: React.FC<{ setView: (view: View) => void }> = ({ setView
     setLoading(true);
     setError(null);
     try {
-      const looks = await Promise.all(homeRequests(preferences).map(async r => ({
-        ...withoutMoodQuote(await generateOutfitsForMood(r.mood, r.occasion, gender, wardrobe.length > 0, wardrobe, styleDNA ?? undefined, bodyProfile), r.mood),
-        label: r.label, occasion: r.occasion, mood: r.mood,
-      })));
-      setHomeLooks(looks);
+      setHomeLooks(await buildHomeLooks(preferences, gender, wardrobe, styleDNA ?? undefined, bodyProfile));
     } catch (e) {
       console.error(e);
       setError("We couldn't put your looks together just now.");
