@@ -168,12 +168,12 @@ const DaysEditor: React.FC<EditorProps> = ({ value, onChange }) => (
 /** The question groups. Profile reuses the same editors to change answers later. */
 export const STEPS: { id: string; title: string; intro: string; fields: (keyof Preferences)[]; Editor: React.FC<EditorProps> }[] = [
   { id: 'category', title: 'Which collection should we show you?', intro: 'Pick one, or both.', fields: ['category'], Editor: CategoryEditor },
-  { id: 'about', title: 'A little about you', intro: 'Helps us pick sensible looks. Both questions are optional.', fields: ['ageRange', 'region'], Editor: AboutEditor },
+  { id: 'about', title: 'A little about you', intro: 'Kept with your profile for later. Both questions are optional.', fields: ['ageRange', 'region'], Editor: AboutEditor },
   { id: 'styles', title: 'Which styles feel like you?', intro: 'Choose as many as you like. Your looks lean towards these.', fields: ['styles'], Editor: StylesEditor },
   { id: 'colours', title: 'Colours you love wearing', intro: 'We bring these into your looks first.', fields: ['colours'], Editor: ColoursEditor },
-  { id: 'fit', title: 'Sizes and fit', intro: 'Saved to your profile so you have them handy when you shop.', fields: ['sizes', 'height', 'fit'], Editor: FitEditor },
-  { id: 'shopping', title: 'How you shop', intro: 'Your budget and the brands you reach for.', fields: ['budget', 'brands'], Editor: ShoppingEditor },
-  { id: 'days', title: 'Where you wear it', intro: 'Your home screen builds looks for these occasions and your weather.', fields: ['occasions', 'climate'], Editor: DaysEditor },
+  { id: 'fit', title: 'Sizes and fit', intro: 'Your fit leans your looks towards slimmer or looser pieces. Sizes are saved so you have them handy when you shop.', fields: ['sizes', 'height', 'fit'], Editor: FitEditor },
+  { id: 'shopping', title: 'How you shop', intro: 'Brands you pick show up more often in your looks. Budget is saved for when we can show prices.', fields: ['budget', 'brands'], Editor: ShoppingEditor },
+  { id: 'days', title: 'Where you wear it', intro: 'Your looks are built for these occasions, with pieces that suit your weather.', fields: ['occasions', 'climate'], Editor: DaysEditor },
 ];
 
 export const Onboarding: React.FC = () => {
