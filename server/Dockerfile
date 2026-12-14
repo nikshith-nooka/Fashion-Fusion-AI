@@ -19,9 +19,11 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY package.json ./
-# npm and corepack are not used at runtime (and carry their own CVEs), so they are removed. The uploads directory belongs to the
-# unprivileged "node" user, so a fresh Docker volume mounted on /data is writable.
-RUN rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+# Alpine fixes published after the base image was built are applied. npm and corepack are not used at runtime (and carry their
+# own CVEs), so they are removed. The uploads directory belongs to the unprivileged "node" user, so a fresh Docker volume
+# mounted on /data is writable.
+RUN apk upgrade --no-cache \
+ && rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
  && mkdir -p /data/uploads && chown -R node:node /data
 USER node
 EXPOSE 4000
