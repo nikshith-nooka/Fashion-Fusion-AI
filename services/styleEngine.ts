@@ -12,7 +12,7 @@ import type {
 } from '../types';
 
 type Category = WardrobeItem['category'];
-type Rng = () => number;
+export type Rng = () => number;
 
 export interface CatalogItem {
   id: number; name: string; type: string; category: Category; colour: string;
@@ -273,7 +273,7 @@ export interface GeneratedOutfit extends Outfit { pieces: Piece[] }
  */
 export async function generateOutfitsForMood(
   mood: string, occasion: string, gender: UserProfile['gender'], useWardrobe: boolean, wardrobe: WardrobeItem[],
-  styleDNA?: StyleDNA, bodyProfile?: BodyProfile, rng: Rng = Math.random,
+  styleDNA?: StyleDNA, bodyProfile?: BodyProfile, rng: Rng = Math.random, exclude: ReadonlySet<string> = new Set(),
 ): Promise<GeneratedOutfit> {
   const signals = readMood(mood);
   const occ = occasion || signals.occasion || '';
@@ -286,8 +286,9 @@ export async function generateOutfitsForMood(
   // The catalogue has a men's and a women's line; one outfit never mixes them. Without a gender, pick one per look.
   if (gender !== 'Male' && gender !== 'Female') gender = rng() < 0.5 ? 'Male' : 'Female';
 
-  const owned = useWardrobe ? wardrobe.map(pieceFromWardrobe).filter(p => p.category !== 'Unknown') : [];
-  const shop = CATALOG.map(pieceFromCatalog);
+  // `exclude` holds piece photos already used elsewhere (e.g. the other home look), so they are never picked again.
+  const owned = useWardrobe ? wardrobe.map(pieceFromWardrobe).filter(p => p.category !== 'Unknown' && !exclude.has(p.image)) : [];
+  const shop = CATALOG.map(pieceFromCatalog).filter(p => !exclude.has(p.image));
   const slots = plan(ctx, signals, gender, weights, bodyProfile, rng);
 
   const candidates = slots.map(slot => {
