@@ -8,7 +8,7 @@ Outputs:
   ml/data/labels.csv                    source, id, path, type, category, colour, split
 
 Labels. The app needs a category (Tops, Bottoms, Dresses, Outerwear, Footwear, Accessory) and a garment type
-for the item's name ("Navy Blue Shirt"). Fashion Product Images' articleType is mapped to 33 types (TYPE_OF),
+for the item's name ("Navy Blue Shirt"). Fashion Product Images' articleType is mapped to 35 types (TYPE_OF),
 each with one category (CATEGORY_OF). Personal care, innerwear and rare types are dropped. In the clothing
 dataset some labels are too coarse for a type ("Pants" mixes jeans and trousers, "Shoes" mixes every shoe), so
 those photos get a category but no type.
