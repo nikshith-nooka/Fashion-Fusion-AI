@@ -49,6 +49,22 @@ export interface StoredWardrobeItem extends Omit<WardrobeItemData, 'imageUrl'> {
 /** A catalogue piece you want to remember. */
 export interface WishlistEntry { id?: number; uid: string; itemId: number; at: string }
 
+/**
+ * One change you made, waiting for a sync server (V2.5). `key` is an idempotency key the server can use to ignore a resend;
+ * `at` (ms) is when you made the change, for last-write-wins. Only the newest pending change per thing is kept.
+ */
+export interface OutboxEntry {
+  seq?: number;  // order of changes on this device
+  key: string;
+  uid: string;
+  kind: 'profile' | 'saved' | 'feedback' | 'wishlist' | 'wardrobe';
+  ref: string;   // which thing changed: the profile uid, a look key, a catalogue id, a wardrobe item id
+  op: 'put' | 'delete' | 'clear';
+  data?: unknown; // the new value for 'put' (wardrobe photos stay in the wardrobe table)
+  at: number;
+  attempts: number;
+}
+
 class FusionDB extends Dexie {
   accounts!: Table<Account, string>;
   profiles!: Table<UserProfile, string>;
@@ -59,6 +75,7 @@ class FusionDB extends Dexie {
   feedback!: Table<FeedbackEvent, number>;
   wardrobe!: Table<StoredWardrobeItem, string>;
   wishlist!: Table<WishlistEntry, number>;
+  outbox!: Table<OutboxEntry, number>;
   constructor() {
     super('fashion-fusion');
     this.version(1).stores({
@@ -85,6 +102,8 @@ class FusionDB extends Dexie {
       });
       await tx.table('wardrobe').bulkPut(moved);
     });
+    // V2.4: an outbox of changes for a future sync server. One new table; nothing existing changes, and nothing from before is queued.
+    this.version(6).stores({ outbox: '++seq, &key, uid, [uid+kind+ref]' });
   }
 }
 
@@ -159,28 +178,51 @@ let lastAdded = 0;
 export async function addWardrobeItem(uid: string, fields: Omit<WardrobeItemData, 'id' | 'imageUrl'> & { id?: string }, photo?: Blob): Promise<WardrobeItemData> {
   lastAdded = Math.max(Date.now(), lastAdded + 1); // two pieces added in the same millisecond keep their order
   const row: StoredWardrobeItem = { ...fields, id: fields.id ?? crypto.randomUUID(), uid, added: lastAdded, ...(photo ? { photo } : {}) };
-  await db.wardrobe.add(row);
+  await db.transaction('rw', db.wardrobe, db.outbox, async () => {
+    await db.wardrobe.add(row);
+    await track(uid, 'wardrobe', row.id, 'put', wardrobeData(row));
+  });
   return toItem(row);
 }
 
 /** Changes a piece's details. The photo never changes. */
 export async function updateWardrobeItem(id: string, patch: Partial<Omit<WardrobeItemData, 'id' | 'imageUrl'>>): Promise<WardrobeItemData | null> {
-  const row = await db.wardrobe.get(id);
-  if (!row) return null;
-  const next = { ...row, ...patch };
-  for (const k of Object.keys(patch) as (keyof typeof patch)[]) if (patch[k] === undefined) delete next[k];
-  await db.wardrobe.put(next);
-  return toItem(next);
+  const next = await db.transaction('rw', db.wardrobe, db.outbox, async () => {
+    const row = await db.wardrobe.get(id);
+    if (!row) return null;
+    const next = { ...row, ...patch };
+    for (const k of Object.keys(patch) as (keyof typeof patch)[]) if (patch[k] === undefined) delete next[k];
+    await db.wardrobe.put(next);
+    await track(row.uid, 'wardrobe', id, 'put', wardrobeData(next));
+    return next;
+  });
+  return next && toItem(next);
 }
 
 /** Deletes pieces. Their predictions and corrections stay: a fixed label is still good training data. */
 export async function deleteWardrobeItems(ids: string[]): Promise<void> {
-  await db.wardrobe.bulkDelete(ids);
+  await db.transaction('rw', db.wardrobe, db.outbox, async () => {
+    for (const row of await db.wardrobe.bulkGet(ids)) if (row) await track(row.uid, 'wardrobe', row.id, 'delete');
+    await db.wardrobe.bulkDelete(ids);
+  });
 }
 
 const withWardrobe = async (p: UserProfile): Promise<UserProfile> => ({ ...normaliseProfile(p), wardrobe: await listWardrobe(p.uid) });
 
 export const db = new FusionDB();
+
+let lastAt = 0;
+/** Queues a change for sync, replacing an older pending change to the same thing. Call it inside the write's transaction. */
+async function track(uid: string, kind: OutboxEntry['kind'], ref: string | number, op: OutboxEntry['op'], data?: unknown): Promise<void> {
+  lastAt = Math.max(Date.now(), lastAt + 1); // two changes in the same millisecond keep their order for last-write-wins
+  await db.outbox.where({ uid, kind, ref: String(ref) }).delete();
+  await db.outbox.add({ key: crypto.randomUUID(), uid, kind, ref: String(ref), op, ...(data === undefined ? {} : { data }), at: lastAt, attempts: 0 });
+}
+/** A wardrobe piece as queued: its fields, without the photo Blob. */
+const wardrobeData = ({ photo, ...fields }: StoredWardrobeItem) => ({ ...fields, hasPhoto: !!(photo || fields.legacyImage) });
+
+/** Changes not yet synced, oldest first. */
+export const listOutbox = (uid?: string) => (uid ? db.outbox.where('uid').equals(uid).sortBy('seq') : db.outbox.orderBy('seq').toArray());
 const SESSION_KEY = 'fashion-fusion.session';
 const GUEST_UID = 'guest';
 
@@ -292,7 +334,11 @@ const stripWardrobe = ({ wardrobe: _w, ...rest }: UserProfile) => rest as UserPr
 
 /** Saves the profile's answers and settings. Wardrobe pieces are saved on their own (addWardrobeItem and friends). */
 export async function saveUserProfile(profile: UserProfile): Promise<void> {
-  await db.profiles.put(stripWardrobe(profile));
+  const row = stripWardrobe(profile);
+  await db.transaction('rw', db.profiles, db.outbox, async () => {
+    await db.profiles.put(row);
+    await track(profile.uid, 'profile', profile.uid, 'put', row);
+  });
 }
 
 /** Every profile on this device, with its wardrobe, for the admin page. */
@@ -339,13 +385,18 @@ const newestFirst = (a: StoredLook, b: StoredLook) => b.at.localeCompare(a.at) |
 
 export async function saveLook(uid: string, look: OutfitWithImage): Promise<void> {
   const key = lookKey(look);
-  await db.transaction('rw', db.saved, async () => {
-    if (!await db.saved.where({ uid, key }).first()) await db.saved.add({ uid, key, look, at: new Date().toISOString() });
+  await db.transaction('rw', db.saved, db.outbox, async () => {
+    if (await db.saved.where({ uid, key }).first()) return;
+    const row = { uid, key, look, at: new Date().toISOString() };
+    await db.saved.add(row);
+    await track(uid, 'saved', key, 'put', row);
   });
 }
 
 export async function unsaveLook(uid: string, key: string): Promise<void> {
-  await db.saved.where({ uid, key }).delete();
+  await db.transaction('rw', db.saved, db.outbox, async () => {
+    if (await db.saved.where({ uid, key }).delete()) await track(uid, 'saved', key, 'delete');
+  });
 }
 
 /** Newest first. */
@@ -378,9 +429,11 @@ export async function clearRecent(uid: string): Promise<void> {
  * `kind: null` takes a like or dislike back. "Not interested" (hide) is kept until you reset feedback.
  */
 export async function setFeedback(uid: string, e: Omit<FeedbackEvent, 'uid' | 'at' | 'id' | 'kind'> & { kind: FeedbackKind | null }): Promise<void> {
-  await db.transaction('rw', db.feedback, async () => {
+  await db.transaction('rw', db.feedback, db.outbox, async () => {
     if (e.kind !== 'hide') await db.feedback.where({ uid, key: e.key }).filter(x => x.kind !== 'hide').delete();
     if (e.kind) await db.feedback.add({ ...e, kind: e.kind, uid, at: new Date().toISOString() });
+    // A hide sits beside a like or dislike, so it is its own thing to sync.
+    await track(uid, 'feedback', e.kind === 'hide' ? `hide:${e.key}` : e.key, e.kind ? 'put' : 'delete', e.kind ? { ...e, kind: e.kind } : undefined);
   });
 }
 
@@ -390,18 +443,27 @@ export async function listFeedback(uid: string): Promise<FeedbackEvent[]> {
 
 /** Forgets every like, dislike and hidden look or piece for this account. */
 export async function clearFeedback(uid: string): Promise<void> {
-  await db.feedback.where('uid').equals(uid).delete();
+  await db.transaction('rw', db.feedback, db.outbox, async () => {
+    await db.feedback.where('uid').equals(uid).delete();
+    await db.outbox.where('uid').equals(uid).filter(x => x.kind === 'feedback').delete(); // the clear supersedes them
+    await track(uid, 'feedback', '*', 'clear');
+  });
 }
 
 // --- wishlist: catalogue pieces you want to remember ---
 export async function addToWishlist(uid: string, itemId: number): Promise<void> {
-  await db.transaction('rw', db.wishlist, async () => {
-    if (!await db.wishlist.where({ uid, itemId }).first()) await db.wishlist.add({ uid, itemId, at: new Date().toISOString() });
+  await db.transaction('rw', db.wishlist, db.outbox, async () => {
+    if (await db.wishlist.where({ uid, itemId }).first()) return;
+    const row = { uid, itemId, at: new Date().toISOString() };
+    await db.wishlist.add(row);
+    await track(uid, 'wishlist', itemId, 'put', row);
   });
 }
 
 export async function removeFromWishlist(uid: string, itemId: number): Promise<void> {
-  await db.wishlist.where({ uid, itemId }).delete();
+  await db.transaction('rw', db.wishlist, db.outbox, async () => {
+    if (await db.wishlist.where({ uid, itemId }).delete()) await track(uid, 'wishlist', itemId, 'delete');
+  });
 }
 
 /** Newest first. */
@@ -436,7 +498,8 @@ export async function exportUserData(uid: string) {
 
 /** Deletes an account (or the guest profile) and everything stored for it on this device, then signs out. */
 export async function deleteAccount(uid: string): Promise<void> {
-  await db.transaction('rw', [db.accounts, db.profiles, db.saved, db.recent, db.predictions, db.corrections, db.feedback, db.wardrobe, db.wishlist], async () => {
+  // Pending changes go too: there is nothing left on this device to sync. (Deleting a synced account on the server is V2.5.)
+  await db.transaction('rw', [db.accounts, db.profiles, db.saved, db.recent, db.predictions, db.corrections, db.feedback, db.wardrobe, db.wishlist, db.outbox], async () => {
     await db.accounts.where('uid').equals(uid).delete();
     await db.profiles.delete(uid);
     await db.saved.where('uid').equals(uid).delete();
@@ -446,6 +509,7 @@ export async function deleteAccount(uid: string): Promise<void> {
     await db.feedback.where('uid').equals(uid).delete();
     await db.wardrobe.where('uid').equals(uid).delete();
     await db.wishlist.where('uid').equals(uid).delete();
+    await db.outbox.where('uid').equals(uid).delete();
   });
   if (localStorage.getItem(SESSION_KEY) === uid) await logout();
 }
