@@ -1,0 +1,52 @@
+name: Deploy
+
+# Deploys the images the Images workflow just pushed for a main commit to Fly.io (API first, then web).
+# Does nothing until the FLY_API_TOKEN repository secret exists: the deploy job is skipped, not failed. Setup: docs/deploy.md.
+on:
+  workflow_run:
+    workflows: [Images]
+    types: [completed]
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: deploy-fly
+  cancel-in-progress: false # never stop a deploy halfway
+
+jobs:
+  check:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    permissions: {}
+    outputs:
+      enabled: ${{ steps.token.outputs.enabled }}
+    steps:
+      - id: token
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        run: |
+          if [ -n "$FLY_API_TOKEN" ]; then echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else echo "enabled=false" >> "$GITHUB_OUTPUT"; echo "::notice::FLY_API_TOKEN is not set; skipping the Fly deploy."; fi
+
+  deploy:
+    needs: check
+    if: needs.check.outputs.enabled == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    environment: production
+    env:
+      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      SHA: ${{ github.event.workflow_run.head_sha }}
+      REGISTRY: ghcr.io/${{ github.repository_owner }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - uses: superfly/flyctl-actions/setup-flyctl@v1
+      - name: Deploy the API
+        run: flyctl deploy --config deploy/fly.api.toml --image "$REGISTRY/fashion-fusion-api:$SHA" --strategy immediate --wait-timeout 300
+      - name: Deploy the web front
+        run: flyctl deploy --config deploy/fly.web.toml --image "$REGISTRY/fashion-fusion-web:$SHA" --wait-timeout 300
