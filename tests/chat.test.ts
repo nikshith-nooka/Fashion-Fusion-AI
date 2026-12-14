@@ -3,7 +3,10 @@ import './setup';
 import { intentOf, retrieve, sendMessageStream, startChat, NOTE_THRESHOLD } from '../services/chat';
 import type { UserProfile } from '../types';
 
-const profile: UserProfile = { uid: 'u', username: 'Asha', styleDNA: null, bodyProfile: { bodyType: '' }, gender: 'Female', wardrobe: [] };
+const profile: UserProfile = { uid: 'u', username: 'Asha', styleDNA: null, bodyProfile: { bodyType: '' }, gender: 'Female', wardrobe: [],
+  preferences: { category: 'womenswear', ageRange: '', region: '', styles: [], colours: [], sizes: { top: '', bottom: '', shoe: '' }, height: '', fit: '',
+    budget: '', brands: [], occasions: [], climate: [] },
+  onboarding: { done: true } };
 
 async function reply(message: string, p = profile) {
   let text = '';
