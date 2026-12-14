@@ -22,7 +22,8 @@ export const runtimeCaching: RuntimeCaching[] = [
 ];
 
 export default defineConfig({
-  server: { port: 3000, host: '0.0.0.0' },
+  // /api goes to the API server in development (server/, port 4000), so the app and the API share an origin and its cookies.
+  server: { port: 3000, host: '0.0.0.0', proxy: { '/api': process.env.API_PROXY ?? 'http://localhost:4000' } },
   plugins: [
     react(),
     // Service worker (Workbox): the app shell is precached, so the app opens without a connection. Catalogue photos and the
@@ -52,7 +53,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,woff2}'],
         globIgnores: ['models/**', 'catalog/**', '**/ort-wasm*'], // big files: cached on use or by the offline download
         navigateFallback: 'index.html',
-        navigateFallbackDenylist: [/^\/(models|catalog)\//],
+        navigateFallbackDenylist: [/^\/(models|catalog|api)\//],
         clientsClaim: true, // the first visit is controlled straight away, so photos it shows are cached
         cleanupOutdatedCaches: true,
         runtimeCaching,
