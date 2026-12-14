@@ -1,11 +1,12 @@
 // Accounts, profiles, wardrobe photos and wardrobe corrections, stored on this device (IndexedDB via Dexie).
 // Nothing leaves the browser. Same functions the app used before, with local storage underneath.
 import Dexie, { type Table } from 'dexie';
-import type { UserProfile, WardrobeItemData } from '../types';
+import type { FashionCategory, Preferences, UserProfile, WardrobeItemData } from '../types';
 
 interface Account {
-  usernameKey: string; // lower-cased username, unique
+  usernameKey: string; // lower-cased display name, unique on this device
   uid: string;
+  email?: string;      // lower-cased sign-in email, unique (accounts made before V2.0 have none)
   salt: string;        // base64
   hash: string;        // base64 PBKDF2-SHA256
 }
@@ -37,7 +38,28 @@ class FusionDB extends Dexie {
       predictions: 'itemId, uid',
       corrections: '++id, uid, itemId',
     });
+    // V2.0: sign-in email on accounts; onboarding answers on profiles. Existing data is kept as it is.
+    this.version(2).stores({ accounts: 'usernameKey, uid, &email' }).upgrade(tx =>
+      tx.table('profiles').toCollection().modify((p: UserProfile) => { Object.assign(p, normaliseProfile(p)); }),
+    );
   }
+}
+
+// --- profile shape ---
+export const genderFor = (c: FashionCategory): UserProfile['gender'] => (c === 'menswear' ? 'Male' : c === 'womenswear' ? 'Female' : '');
+export const categoryFor = (g: UserProfile['gender']): FashionCategory => (g === 'Male' ? 'menswear' : g === 'Female' ? 'womenswear' : '');
+
+export function emptyPreferences(category: FashionCategory = ''): Preferences {
+  return { category, ageRange: '', region: '', styles: [], colours: [], sizes: { top: '', bottom: '', shoe: '' }, height: '', fit: '',
+    budget: '', brands: [], occasions: [], climate: [] };
+}
+
+/** Fills in fields added after a profile was saved. A profile from before V2.0 keeps its gender, which sets its category. */
+export function normaliseProfile(p: UserProfile): UserProfile {
+  const base = emptyPreferences(categoryFor(p.gender));
+  const prefs = { ...base, ...(p.preferences ?? {}), sizes: { ...base.sizes, ...(p.preferences?.sizes ?? {}) } };
+  return { ...p, bodyProfile: p.bodyProfile ?? { bodyType: '' }, wardrobe: p.wardrobe ?? [], preferences: prefs,
+    onboarding: p.onboarding ?? { done: false } };
 }
 
 export const db = new FusionDB();
@@ -45,7 +67,8 @@ const SESSION_KEY = 'fashion-fusion.session';
 const GUEST_UID = 'guest';
 
 export class AuthError extends Error {
-  constructor(public code: 'invalid-credential' | 'username-taken' | 'weak-password' | 'invalid-username', message: string) {
+  constructor(public code: 'invalid-credential' | 'username-taken' | 'weak-password' | 'invalid-username' | 'invalid-email' | 'email-taken',
+              message: string) {
     super(message);
   }
 }
@@ -70,9 +93,12 @@ async function hashPassword(password: string, salt: Uint8Array): Promise<string>
   return b64(bits);
 }
 
-function newProfile(uid: string, username: string): UserProfile {
-  return { uid, username, styleDNA: null, bodyProfile: { bodyType: '' }, gender: '', wardrobe: [] };
+function newProfile(uid: string, username: string, email?: string): UserProfile {
+  return { uid, username, ...(email ? { email } : {}), styleDNA: null, bodyProfile: { bodyType: '' }, gender: '', wardrobe: [],
+    preferences: emptyPreferences(), onboarding: { done: false } };
 }
+
+export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 function startSession(profile: UserProfile) {
   localStorage.setItem(SESSION_KEY, profile.uid);
@@ -80,36 +106,45 @@ function startSession(profile: UserProfile) {
   return profile;
 }
 
-/** Creates a local account (username + password, hashed with PBKDF2) and an empty profile. */
-export async function createUser(username: string, password: string): Promise<UserProfile> {
+/**
+ * Creates a local account and an empty profile. The password is hashed with PBKDF2; the email is the sign-in name
+ * (optional only for callers from before V2.0). Accounts live on this device until accounts move to a server.
+ */
+export async function createUser(username: string, password: string, email?: string): Promise<UserProfile> {
   const name = username.trim();
-  if (!/^[\w.\- ]{2,30}$/.test(name)) throw new AuthError('invalid-username', 'Usernames are 2-30 letters, numbers, spaces, dots or dashes.');
-  if (password.length < 6) throw new AuthError('weak-password', 'Password should be at least 6 characters.');
+  const mail = email?.trim().toLowerCase();
+  if (!/^[\w.\- ]{2,30}$/.test(name)) throw new AuthError('invalid-username', 'Use 2 to 30 letters, numbers, spaces, dots or dashes.');
+  if (email !== undefined && !EMAIL_RE.test(mail!)) throw new AuthError('invalid-email', 'Enter an email like name@example.com.');
+  if (password.length < 6) throw new AuthError('weak-password', 'Use at least 6 characters.');
   const usernameKey = name.toLowerCase();
   const salt = crypto.getRandomValues(new Uint8Array(16));
-  const account: Account = { usernameKey, uid: crypto.randomUUID(), salt: b64(salt), hash: await hashPassword(password, salt) };
-  const profile = newProfile(account.uid, name);
+  const account: Account = { usernameKey, uid: crypto.randomUUID(), ...(mail ? { email: mail } : {}), salt: b64(salt),
+    hash: await hashPassword(password, salt) };
+  const profile = newProfile(account.uid, name, mail);
   await db.transaction('rw', db.accounts, db.profiles, async () => {
-    if (await db.accounts.get(usernameKey)) throw new AuthError('username-taken', 'A user with that username already exists. Please try logging in.');
+    if (mail && await db.accounts.where('email').equals(mail).first()) throw new AuthError('email-taken', 'An account with this email already exists on this device. Log in instead.');
+    if (await db.accounts.get(usernameKey)) throw new AuthError('username-taken', 'Someone on this device already uses that name. Try another.');
     await db.accounts.add(account);
     await db.profiles.put(profile);
   });
   return startSession(profile);
 }
 
-/** Checks the password and opens the profile. */
-export async function loginUser(username: string, password: string): Promise<UserProfile> {
-  const account = await db.accounts.get(username.trim().toLowerCase());
-  const bad = new AuthError('invalid-credential', 'Invalid username or password. Please try again.');
+/** Checks the password and opens the profile. Sign in with the email, or the name for accounts made before V2.0. */
+export async function loginUser(identifier: string, password: string): Promise<UserProfile> {
+  const key = identifier.trim().toLowerCase();
+  const account = key.includes('@') ? await db.accounts.where('email').equals(key).first() : await db.accounts.get(key);
+  const bad = new AuthError('invalid-credential', "That email and password don't match an account on this device.");
   if (!account) throw bad;
   if ((await hashPassword(password, unb64(account.salt))) !== account.hash) throw bad;
-  const profile = (await db.profiles.get(account.uid)) ?? newProfile(account.uid, username.trim());
+  const stored = await db.profiles.get(account.uid);
+  const profile = stored ? normaliseProfile(stored) : newProfile(account.uid, identifier.trim(), account.email);
   return startSession(profile);
 }
 
 /** A profile without a password, for trying the app. */
 export async function continueAsGuest(): Promise<UserProfile> {
-  let profile = await db.profiles.get(GUEST_UID);
+  let profile = await db.profiles.get(GUEST_UID).then(p => p && normaliseProfile(p));
   if (!profile) {
     profile = newProfile(GUEST_UID, 'Guest');
     await db.profiles.put(profile);
@@ -119,7 +154,8 @@ export async function continueAsGuest(): Promise<UserProfile> {
 
 export async function getCurrentUser(): Promise<UserProfile | null> {
   const uid = localStorage.getItem(SESSION_KEY);
-  return uid ? ((await db.profiles.get(uid)) ?? null) : null;
+  const p = uid ? await db.profiles.get(uid) : undefined;
+  return p ? normaliseProfile(p) : null;
 }
 
 export async function logout(): Promise<void> {
@@ -128,7 +164,8 @@ export async function logout(): Promise<void> {
 }
 
 export async function getUserProfile(uid: string): Promise<UserProfile | null> {
-  return (await db.profiles.get(uid)) ?? null;
+  const p = await db.profiles.get(uid);
+  return p ? normaliseProfile(p) : null;
 }
 
 export async function saveUserProfile(profile: UserProfile): Promise<void> {
@@ -137,7 +174,7 @@ export async function saveUserProfile(profile: UserProfile): Promise<void> {
 
 /** Every profile on this device, for the admin page. */
 export async function getAllUsers(): Promise<UserProfile[]> {
-  return db.profiles.toArray();
+  return (await db.profiles.toArray()).map(normaliseProfile);
 }
 
 /** Stores a wardrobe photo as a JPEG data URL (longest side 512 px) inside the profile. */
