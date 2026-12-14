@@ -113,7 +113,7 @@ const YourData: React.FC = () => {
 
   return (
     <Card className="p-5 sm:p-6">
-      <h2 className="text-lg font-semibold">Your data</h2>
+      <h2 className="display text-2xl">Your data</h2>
       <p className="text-sm text-ink-2 mt-1">{onServer ? 'Kept in this browser and, for syncing, on the account server.' : 'Everything is kept in this browser on this device. Nothing is sent anywhere.'}</p>
       <div className="mt-5 space-y-3">
         <Button variant="secondary" className="w-full" onClick={download}><DownloadIcon className="w-4 h-4" />Download my data</Button>
@@ -169,11 +169,11 @@ export const Profile: React.FC<{ setView: (view: View) => void }> = ({ setView }
             </Card>
           )}
           <Card className="p-5 sm:p-6">
-            <h2 className="text-lg font-semibold mb-5">Your answers</h2>
+            <h2 className="display text-2xl mb-5">Your answers</h2>
             <ul className="divide-y divide-line">{STEPS.map(s => <Section key={s.id} step={s} />)}</ul>
           </Card>
           <Card className="p-5 sm:p-6">
-            <h2 className="text-lg font-semibold">Body shape</h2>
+            <h2 className="display text-2xl">Body shape</h2>
             <p className="text-sm text-ink-2 mt-1 mb-4">Optional. Adds a fit tip to each look and favours pieces that suit your shape.</p>
             <div className="flex flex-wrap gap-2">
               {bodyTypes.map(type => (
@@ -190,7 +190,7 @@ export const Profile: React.FC<{ setView: (view: View) => void }> = ({ setView }
         <div className="space-y-6">
           <Card className="p-5 sm:p-6">
             <div className="flex items-center gap-3">
-              <span className="w-12 h-12 rounded-full bg-accent-soft text-accent font-semibold text-lg flex items-center justify-center shrink-0">{username.charAt(0).toUpperCase()}</span>
+              <span className="w-12 h-12 rounded-full bg-ink text-bg display text-xl flex items-center justify-center shrink-0">{username.charAt(0).toUpperCase()}</span>
               <div className="min-w-0">
                 <p className="font-semibold truncate">{username}</p>
                 <p className="text-sm text-ink-3 truncate">{email ?? (uid === 'guest' ? 'Guest' : 'Signs in with name')}</p>
@@ -205,7 +205,7 @@ export const Profile: React.FC<{ setView: (view: View) => void }> = ({ setView }
           </Card>
 
           <Card className="p-5 sm:p-6">
-            <h2 className="text-lg font-semibold">Style DNA</h2>
+            <h2 className="display text-2xl">Style DNA</h2>
             {styleDNA ? (
               <>
                 <p className="display text-xl mt-3">{styleDNA.title}</p>
