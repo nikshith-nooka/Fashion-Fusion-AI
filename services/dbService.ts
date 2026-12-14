@@ -1,7 +1,7 @@
-// Accounts, profiles, wardrobe photos and wardrobe corrections, stored on this device (IndexedDB via Dexie).
+// Accounts, profiles, wardrobe photos, saved and recent looks, and wardrobe corrections, stored on this device (IndexedDB via Dexie).
 // Nothing leaves the browser. Same functions the app used before, with local storage underneath.
 import Dexie, { type Table } from 'dexie';
-import type { FashionCategory, Preferences, UserProfile, WardrobeItemData } from '../types';
+import type { FashionCategory, OutfitWithImage, Preferences, UserProfile, WardrobeItemData } from '../types';
 
 interface Account {
   usernameKey: string; // lower-cased display name, unique on this device
@@ -25,11 +25,23 @@ export interface Correction extends Prediction {
   at: string;
 }
 
+/** A look kept for later (saved) or one you opened (recent). `key` names the pieces, so the same look is stored once. */
+export interface StoredLook {
+  id?: number;
+  uid: string;
+  key: string;
+  look: OutfitWithImage;
+  at: string; // ISO time saved or last opened
+}
+export const RECENT_LIMIT = 12;
+
 class FusionDB extends Dexie {
   accounts!: Table<Account, string>;
   profiles!: Table<UserProfile, string>;
   predictions!: Table<Prediction, string>;
   corrections!: Table<Correction, number>;
+  saved!: Table<StoredLook, number>;
+  recent!: Table<StoredLook, number>;
   constructor() {
     super('fashion-fusion');
     this.version(1).stores({
@@ -42,6 +54,8 @@ class FusionDB extends Dexie {
     this.version(2).stores({ accounts: 'usernameKey, uid, &email' }).upgrade(tx =>
       tx.table('profiles').toCollection().modify((p: UserProfile) => { Object.assign(p, normaliseProfile(p)); }),
     );
+    // V2.1: saved looks and recently opened looks, per account. Two new tables; nothing existing changes.
+    this.version(3).stores({ saved: '++id, uid, &[uid+key]', recent: '++id, uid, [uid+key]' });
   }
 }
 
@@ -205,4 +219,79 @@ export async function recordCorrection(itemId: string, corrected: Correction['co
 
 export async function getCorrections(): Promise<Correction[]> {
   return db.corrections.toArray();
+}
+
+// --- saved and recent looks ---
+/** The same pieces make the same look, whatever its name or description. */
+export const lookKey = (look: Pick<OutfitWithImage, 'items'>) => look.items.map(i => i.image ?? i.name).join('|');
+
+const newestFirst = (a: StoredLook, b: StoredLook) => b.at.localeCompare(a.at) || b.id! - a.id!;
+
+export async function saveLook(uid: string, look: OutfitWithImage): Promise<void> {
+  const key = lookKey(look);
+  await db.transaction('rw', db.saved, async () => {
+    if (!await db.saved.where({ uid, key }).first()) await db.saved.add({ uid, key, look, at: new Date().toISOString() });
+  });
+}
+
+export async function unsaveLook(uid: string, key: string): Promise<void> {
+  await db.saved.where({ uid, key }).delete();
+}
+
+/** Newest first. */
+export async function listSaved(uid: string): Promise<StoredLook[]> {
+  return (await db.saved.where('uid').equals(uid).toArray()).sort(newestFirst);
+}
+
+/** Puts a look at the top of "recently viewed"; keeps the newest RECENT_LIMIT. */
+export async function addRecent(uid: string, look: OutfitWithImage): Promise<void> {
+  const key = lookKey(look);
+  await db.transaction('rw', db.recent, async () => {
+    await db.recent.where({ uid, key }).delete();
+    await db.recent.add({ uid, key, look, at: new Date().toISOString() });
+    const old = (await db.recent.where('uid').equals(uid).toArray()).sort(newestFirst).slice(RECENT_LIMIT);
+    await db.recent.bulkDelete(old.map(r => r.id!));
+  });
+}
+
+export async function listRecent(uid: string): Promise<StoredLook[]> {
+  return (await db.recent.where('uid').equals(uid).toArray()).sort(newestFirst);
+}
+
+export async function clearRecent(uid: string): Promise<void> {
+  await db.recent.where('uid').equals(uid).delete();
+}
+
+// --- your data ---
+/** A look without its moodboard picture or your own photos (both are large data URLs), for the export file. */
+const lean = (s: StoredLook) => ({ name: s.look.name, description: s.look.description, at: s.at,
+  items: s.look.items.map(({ image, ...i }) => ({ ...i, ...(image && !image.startsWith('data:') ? { image } : {}) })) });
+
+/** Everything this device keeps about one account, as plain JSON. No password data and no photos. */
+export async function exportUserData(uid: string) {
+  const [account, profile, saved, recent] = await Promise.all([db.accounts.where('uid').equals(uid).first(), getUserProfile(uid), listSaved(uid), listRecent(uid)]);
+  if (!profile) throw new Error('No profile for this account on this device.');
+  const { wardrobe, ...rest } = profile;
+  return {
+    exportedAt: new Date().toISOString(),
+    app: 'Fashion Fusion',
+    account: { username: profile.username, email: account?.email ?? profile.email ?? null, guest: uid === GUEST_UID },
+    profile: rest,
+    wardrobe: wardrobe.map(({ imageUrl: _photo, ...item }) => item),
+    savedLooks: saved.map(lean),
+    recentlyViewed: recent.map(lean),
+  };
+}
+
+/** Deletes an account (or the guest profile) and everything stored for it on this device, then signs out. */
+export async function deleteAccount(uid: string): Promise<void> {
+  await db.transaction('rw', [db.accounts, db.profiles, db.saved, db.recent, db.predictions, db.corrections], async () => {
+    await db.accounts.where('uid').equals(uid).delete();
+    await db.profiles.delete(uid);
+    await db.saved.where('uid').equals(uid).delete();
+    await db.recent.where('uid').equals(uid).delete();
+    await db.predictions.where('uid').equals(uid).delete();
+    await db.corrections.where('uid').equals(uid).delete();
+  });
+  if (localStorage.getItem(SESSION_KEY) === uid) await logout();
 }
