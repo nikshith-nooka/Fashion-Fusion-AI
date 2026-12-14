@@ -109,3 +109,23 @@ export const ShopNote: React.FC<{ className?: string }> = ({ className = '' }) =
     Pieces come from a sample of Myntra listings (2011 to 2017). "Search on Myntra" opens a search for similar items; the exact piece may no longer be sold.
   </p>
 );
+
+/** "Are you sure?" on a native <dialog>: focus stays inside, Escape or the backdrop cancels. */
+export const ConfirmDialog: React.FC<{ title: string; children: React.ReactNode; confirmLabel: string; danger?: boolean; busy?: boolean;
+  onConfirm: () => void; onClose: () => void }> = ({ title, children, confirmLabel, danger, busy, onConfirm, onClose }) => {
+  const ref = React.useRef<HTMLDialogElement>(null);
+  React.useEffect(() => { ref.current?.showModal(); }, []);
+  return (
+    <dialog ref={ref} onClose={onClose} onClick={e => { if (e.target === ref.current && !busy) onClose(); }} aria-labelledby="confirm-title"
+      className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-card bg-surface text-ink p-0 shadow-pop backdrop:bg-ink/40">
+      <div className="p-6">
+        <h2 id="confirm-title" className="text-lg font-semibold">{title}</h2>
+        <div className="text-sm text-ink-2 mt-2 space-y-2">{children}</div>
+        <div className="flex gap-3 mt-6">
+          <Button variant="secondary" className="flex-1" onClick={onClose} disabled={busy}>Cancel</Button>
+          <Button variant={danger ? 'danger' : 'primary'} className="flex-1" onClick={onConfirm} disabled={busy}>{busy ? 'Working…' : confirmLabel}</Button>
+        </div>
+      </div>
+    </dialog>
+  );
+};
