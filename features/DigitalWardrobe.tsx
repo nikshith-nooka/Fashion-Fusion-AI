@@ -264,10 +264,13 @@ const Pieces: React.FC = () => {
             {error && <div className="mb-6"><ErrorNote>{error}</ErrorNote></div>}
 
             {wardrobe.length === 0 && !isLoading ? (
+                // The tab bar above already draws the rule, so the empty state drops its own top border.
+                <div className="[&>div]:border-t-0 [&>div]:pt-4">
                 <EmptyState title="Start with the piece you wear most" action={<div className="flex flex-col sm:flex-row gap-2">{addButtons}</div>}
                     aside={<EditorialImage shot={SHOTS.rail} imgClassName="object-[62%_20%]" alt="A clothes rail with jackets and shirts" sizes="(min-width: 768px) 40vw, 90vw" className="aspect-[4/3]" />}>
                     Three pieces are enough for a first outfit. Photograph one at a time on a plain background and we name it, sort it and pick out its colour, or add one by type and colour. Everything stays on this device.
                 </EmptyState>
+                </div>
             ) : (
                 <>
                     <div className="flex flex-col sm:flex-row gap-2 mb-5">{addButtons}</div>
