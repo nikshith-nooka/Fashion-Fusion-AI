@@ -14,7 +14,7 @@ There is no API key, no cloud AI and no account server. Accounts, profiles and w
 | **Style DNA quiz** | 5 questions drawn from a bank of 10. Each answer points to one of 7 archetypes; the top two give the title ("Polished Romantic"), summary, traits and a 5-colour palette. |
 | **Fashion Library** | 37 styles with Wikipedia descriptions. Search by name, alias, or a description ("hiking clothes worn in the city" finds Gorpcore). A starter look is built from the catalogue. If nothing matches by name it says which style is the closest match. |
 | **Trend Pulse** | Ranked from Wikipedia page views of 10 style articles over the last 12 months, with the source links. |
-| **FusionBot** (chat) | Outfit requests go to the stylist, wardrobe and Style DNA questions are answered from your profile, "what is X" from the library, and everything else from 53 written style notes found by sentence similarity. Off-topic questions get a polite "not my area". Optionally, a small local language model (Qwen2.5-0.5B-Instruct) rewords the notes into a reply. |
+| **FusionBot** (chat) | Outfit requests go to the stylist, wardrobe and Style DNA questions are answered from your profile, "what is X" from the library, and everything else from 53 written style notes found by sentence similarity. Off-topic questions get a polite "not my area". Optionally, a small local language model (Qwen2.5-0.5B-Instruct) can reword the notes into a reply; it is slower and less accurate than the notes, so it is not installed by default. |
 | **Accounts, profile, admin** | Local accounts (PBKDF2-hashed passwords) or guest mode. The admin view lists the accounts on this device and exports wardrobe corrections. |
 
 Every screen has its own address (`/stylist`, `/library`, `/bot`, `/trends`, `/wardrobe`, `/profile`, `/quiz`, `/admin`), and the look, layout, colours and dark mode are the same as the original app.
@@ -51,7 +51,7 @@ npm run lint           # TypeScript check
 npm run build          # production build in dist/
 ```
 
-Optional chat model (about 1 GB download, then offline):
+Optional chat model (512 MB download, then offline; see [MODEL_CARD_CHAT.md](MODEL_CARD_CHAT.md) for why it is off by default):
 
 ```bash
 npm run fetch-chat-model
