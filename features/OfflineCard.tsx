@@ -1,5 +1,5 @@
 // Profile > Offline: download the catalogue photos and both on-device models, see the storage used, remove the copies,
-// install the app, and how many changes are waiting for a sync server (none exists yet, so they stay on this device).
+// install the app, and how many changes are waiting to sync (server accounts) or stay on this device (guest and device accounts).
 import React, { useCallback, useEffect, useState } from 'react';
 import { useProfile } from '../contexts/ProfileContext';
 import { useInstall, useOnline } from '../contexts/usePwa';
@@ -7,7 +7,7 @@ import { useLive } from '../contexts/useLive';
 import { useToast } from '../components/Toast';
 import { Button, Card } from '../components/ui';
 import { CheckIcon, DownloadIcon, TrashIcon } from '../components/Icons';
-import { db } from '../services/dbService';
+import { accountKind, db } from '../services/dbService';
 import { CATALOG } from '../services/outfits';
 import { MODEL_CACHE, PHOTO_CACHE, countCached, fillCache, formatBytes, modelUrls, photoUrls, removeOfflineCopies, requestPersist,
   storageInfo, type StorageInfo } from '../services/offline';
@@ -116,8 +116,9 @@ export const OfflineCard: React.FC = () => {
           : ios ? <p className="text-ink-2">To install on iPhone or iPad, tap Share, then Add to Home Screen.</p>
           : null}
         <p className="text-ink-2">
-          {pending ? `${pending.toLocaleString()} ${pending === 1 ? 'change' : 'changes'} saved on this device.` : 'Saved on this device.'}{' '}
-          There is no sync server yet, so nothing is sent anywhere.
+          {accountKind(uid) === 'server'
+            ? (pending ? `${pending.toLocaleString()} ${pending === 1 ? 'change' : 'changes'} saved on this device, waiting to sync.` : 'Everything on this device is synced.')
+            : `${pending ? `${pending.toLocaleString()} ${pending === 1 ? 'change' : 'changes'} saved on this device.` : 'Saved on this device.'} This account isn't on the server, so nothing is sent anywhere.`}
         </p>
         <p className="text-xs text-ink-3">"Search on Myntra" links open the web, so they need a connection. Everything else works offline.</p>
       </div>
