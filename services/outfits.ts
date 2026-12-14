@@ -79,7 +79,7 @@ export const OCCASIONS: Record<string, Context> = {
   'Date Night': { usages: ['Party', 'Casual', 'Smart Casual'], noun: ['Date Night Look', 'Dinner Date Look'], phrase: 'date night',
     ban: ['Track Pants', 'Flip Flops', 'Sports Shoes', 'Backpack', 'Cap', 'Sweatshirt', 'Tie', 'Leggings'], outer: 0.3, dress: 0.6, shoes: 'add polish without trying too hard' },
   'Office / Professional': { usages: ['Formal', 'Smart Casual'], noun: ['Office Edit', 'Workday Look', 'Boardroom Look'], phrase: 'the office',
-    ban: ['T-Shirt', 'Sweatshirt', 'Track Pants', 'Shorts', 'Leggings', 'Flip Flops', 'Sports Shoes', 'Cap', 'Backpack', 'Jumpsuit', 'Sunglasses', 'Earrings'], outer: 0.5, dress: 0.25, shoes: 'keep it sharp from desk to meeting' },
+    ban: ['T-Shirt', 'Sweatshirt', 'Track Pants', 'Shorts', 'Jeans', 'Leggings', 'Flip Flops', 'Sports Shoes', 'Cap', 'Backpack', 'Jumpsuit', 'Sunglasses', 'Earrings'], outer: 0.5, dress: 0.25, shoes: 'keep it sharp from desk to meeting' },
   'Formal Event': { usages: ['Formal', 'Party', 'Ethnic'], noun: ['Evening Look', 'Occasion Edit'], phrase: 'a formal event',
     ban: ['T-Shirt', 'Sweatshirt', 'Track Pants', 'Shorts', 'Leggings', 'Flip Flops', 'Sports Shoes', 'Casual Shoes', 'Cap', 'Backpack', 'Jeans', 'Sandals'], outer: 0.5, dress: 0.6, shoes: 'finish the line properly' },
   'Creative / Artsy': { usages: ['Casual', 'Smart Casual'], noun: ['Studio Look', 'Gallery Day Look'], phrase: 'a creative day out',
@@ -382,6 +382,7 @@ function allowed(p: Piece, s: ScoreInput, line: Line): boolean {
   if (ctx.seasons && p.season && isGarment(p) && !ctx.seasons.includes(p.season)) return false;
   if (ctx.neutral && !colourInfo(p.colour)?.neutral) return false;
   if (sportyAtDressy(p, ctx)) return false;
+  if (ethnicAtWork(p, ctx)) return false;
   return true;
 }
 
@@ -391,6 +392,10 @@ const SPORT_BRANDS = new Set(['adidas', 'nike', 'puma', 'reebok', 'fila', 'asics
 export const isSporty = (p: Piece) => p.usage === 'Sports' || (p.category === 'Footwear' && SPORT_BRANDS.has(p.brand?.toLowerCase() ?? ''));
 const sportyAtDressy = (p: Piece, ctx: Context) =>
   !p.owned && isSporty(p) && !ctx.usages.includes('Sports') && !ctx.usages.includes('Casual');
+
+/** Ethnic garments (a Nehru jacket, a kurta) don't mix into formal western looks unless the occasion is ethnic too. */
+const ethnicAtWork = (p: Piece, ctx: Context) =>
+  !p.owned && p.usage === 'Ethnic' && isGarment(p) && ctx.usages.includes('Formal') && !ctx.usages.includes('Ethnic');
 
 // Seasons apply to garments only: the dataset's season tag on shoes and accessories is close to arbitrary.
 const isGarment = (p: Piece) => ['Tops', 'Bottoms', 'Dresses', 'Outerwear'].includes(p.category);
