@@ -29,5 +29,5 @@
     "allowImportingTsExtensions": true,
     "noEmit": true
   },
-  "exclude": ["node_modules", "dist", "ml", "server"]
+  "exclude": ["node_modules", "dist", "ml", "server", "playwright-report", "test-results"]
 }
