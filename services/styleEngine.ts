@@ -25,7 +25,7 @@ export interface StyleEntry {
 /** One garment in a generated outfit, with what the collage needs. */
 export interface Piece {
   name: string; type: string; category: Category; colour: string; image: string; owned: boolean;
-  usage: string; gender?: 'Men' | 'Women';
+  usage: string; gender?: 'Men' | 'Women'; season?: string;
 }
 
 export const CATALOG = catalogData as CatalogItem[];
@@ -211,7 +211,7 @@ export function pieceFromWardrobe(item: WardrobeItem): Piece {
   return { name: item.name, type, category: item.category, colour, image: item.imageUrl, owned: true, usage: TYPE_USAGE[type] ?? 'Casual' };
 }
 export const pieceFromCatalog = (i: CatalogItem): Piece => ({ name: i.name, type: i.type, category: i.category, colour: i.colour,
-  image: `${import.meta.env?.BASE_URL ?? '/'}${i.image}`, owned: false, usage: i.usage, gender: i.gender });
+  image: `${import.meta.env?.BASE_URL ?? '/'}${i.image}`, owned: false, usage: i.usage, gender: i.gender, season: i.season });
 
 type Slot = { category: Category; optional?: boolean };
 
@@ -230,8 +230,36 @@ function plan(ctx: Context, signals: MoodSignals, gender: UserProfile['gender'],
   return base;
 }
 
+/**
+ * Profile answers the engine reads on every look (personalise.ts builds this from onboarding).
+ * Each is a small nudge, smaller than words you type, so a typed mood still decides the look.
+ */
+export interface Taste {
+  colours?: string[];  // favourite colours
+  styles?: string[];   // archetype keys
+  brands?: string[];   // brand names as they start catalogue product names
+  seasons?: string[];  // catalogue seasons that suit your climate
+  fit?: string;        // 'Slim' | 'Regular' | 'Relaxed'
+}
+// The catalogue has no fit data, so fit leans on garment types that are loose or tailored by nature.
+const FIT_TYPES: Record<string, string[]> = {
+  Relaxed: ['Sweatshirt', 'Sweater', 'Kurta', 'Track Pants', 'Shorts', 'Jumpsuit'],
+  Slim: ['Shirt', 'Blazer', 'Trousers', 'Leggings'],
+};
+export const TASTE_WEIGHTS = { colour: 0.6, brand: 0.6, season: 0.4, fit: 0.3, styles: 0.3 };
+const brandMatch = (p: Piece, brands: string[] = []) => brands.find(b => p.name.toLowerCase().startsWith(`${b.toLowerCase()} `));
+
+export function tasteScore(p: Piece, t: Taste = {}): number {
+  let v = 0;
+  if (t.colours?.includes(p.colour)) v += TASTE_WEIGHTS.colour;
+  if (!p.owned && brandMatch(p, t.brands)) v += TASTE_WEIGHTS.brand;
+  if (p.season && t.seasons?.includes(p.season)) v += TASTE_WEIGHTS.season;
+  if (t.fit && FIT_TYPES[t.fit]?.includes(p.type)) v += TASTE_WEIGHTS.fit;
+  return v;
+}
+
 interface ScoreInput {
-  ctx: Context; signals: MoodSignals; weights: Record<Archetype, number>; palette: string[]; body?: BodyProfile; rng: Rng;
+  ctx: Context; signals: MoodSignals; weights: Record<Archetype, number>; palette: string[]; body?: BodyProfile; rng: Rng; taste?: Taste;
 }
 function scorePiece(p: Piece, s: ScoreInput): number {
   let v = 0;
@@ -248,6 +276,7 @@ function scorePiece(p: Piece, s: ScoreInput): number {
   if (s.signals.avoid.includes(p.type)) v -= 3;
   if (s.body?.bodyType) v += BODY[s.body.bodyType].adjust(p);
   if (p.owned) v += 1.5;
+  v += tasteScore(p, s.taste);
   return v + s.rng() * 0.6;
 }
 
@@ -268,12 +297,12 @@ export interface GeneratedOutfit extends Outfit { pieces: Piece[] }
  * 1. Read the mood: archetype weights (sentence embeddings) + keyword rules (weather, colours, occasion words).
  * 2. Plan the slots: top + bottom or a dress, shoes, usually an accessory, sometimes outerwear.
  * 3. Score every allowed garment: occasion fit, archetype colours and types, colours you asked for, your Style DNA
- *    palette, body-type rules, a bonus for your own wardrobe, and a little randomness so repeats differ.
+ *    palette, body-type rules, your profile answers (Taste), a bonus for your own wardrobe, and a little randomness.
  * 4. Try the top 5 per slot in every combination and keep the best total, where the colour-pairing rule counts double.
  */
 export async function generateOutfitsForMood(
   mood: string, occasion: string, gender: UserProfile['gender'], useWardrobe: boolean, wardrobe: WardrobeItem[],
-  styleDNA?: StyleDNA, bodyProfile?: BodyProfile, rng: Rng = Math.random, exclude: ReadonlySet<string> = new Set(),
+  styleDNA?: StyleDNA, bodyProfile?: BodyProfile, rng: Rng = Math.random, exclude: ReadonlySet<string> = new Set(), taste: Taste = {},
 ): Promise<GeneratedOutfit> {
   const signals = readMood(mood);
   const occ = occasion || signals.occasion || '';
@@ -281,8 +310,10 @@ export async function generateOutfitsForMood(
   const weights = await moodArchetypes(mood);
   const dnaKeys = archetypesOfDNA(styleDNA);
   dnaKeys.forEach((k, i) => { weights[k] += i === 0 ? 0.35 : 0.15; }); // your Style DNA nudges the look
+  const liked = (taste.styles ?? []).filter((k): k is Archetype => k in ARCHETYPES);
+  liked.forEach(k => { weights[k] += TASTE_WEIGHTS.styles / liked.length; }); // and so do the styles you picked
   const palette = (styleDNA?.colorPalette.hexCodes ?? []).map(h => nearestColour(hexRgb(h)).name);
-  const s: ScoreInput = { ctx, signals, weights, palette, body: bodyProfile, rng };
+  const s: ScoreInput = { ctx, signals, weights, palette, body: bodyProfile, rng, taste };
   // The catalogue has a men's and a women's line; one outfit never mixes them. Without a gender, pick one per look.
   if (gender !== 'Male' && gender !== 'Female') gender = rng() < 0.5 ? 'Male' : 'Female';
 
@@ -320,7 +351,7 @@ export async function generateOutfitsForMood(
     const extras = pieces.filter(p => !p.owned && ['Accessory', 'Outerwear'].includes(p.category));
     while (pieces.filter(p => !p.owned).length > 2 && extras.length) { const x = extras.pop(); pieces = pieces.filter(p => p !== x); }
   }
-  return writeOutfit(pieces, { mood, occ, ctx, signals, weights, palette, styleDNA, bodyProfile, gender, useWardrobe, owned: owned.length, rng });
+  return writeOutfit(pieces, { mood, occ, ctx, signals, weights, palette, styleDNA, bodyProfile, gender, useWardrobe, owned: owned.length, rng, taste });
 }
 
 function hexRgb(h: string): [number, number, number] {
@@ -347,7 +378,7 @@ export function shopUrl(p: Piece | { colour: string; type: string; gender?: 'Men
 
 interface WriteInput {
   mood: string; occ: string; ctx: Context; signals: MoodSignals; weights: Record<Archetype, number>; palette: string[];
-  styleDNA?: StyleDNA; bodyProfile?: BodyProfile; gender: UserProfile['gender']; useWardrobe: boolean; owned: number; rng: Rng;
+  styleDNA?: StyleDNA; bodyProfile?: BodyProfile; gender: UserProfile['gender']; useWardrobe: boolean; owned: number; rng: Rng; taste: Taste;
 }
 
 function writeOutfit(pieces: Piece[], w: WriteInput): GeneratedOutfit {
@@ -360,7 +391,9 @@ function writeOutfit(pieces: Piece[], w: WriteInput): GeneratedOutfit {
 
   const items: ClothingItem[] = pieces.map(p => {
     const why = p.owned ? 'Already in your wardrobe.'
-      : w.signals.colours.includes(p.colour) ? `In the ${p.colour.toLowerCase()} you asked for.`
+      : w.signals.colours.includes(p.colour) && !w.taste.colours?.includes(p.colour) ? `In the ${p.colour.toLowerCase()} you asked for.`
+      : w.taste.colours?.includes(p.colour) ? `${p.colour} is one of your colours.`
+      : brandMatch(p, w.taste.brands) ? `From ${brandMatch(p, w.taste.brands)}, a brand you like.`
       : w.palette.includes(p.colour) && w.styleDNA ? `Matches your ${w.styleDNA.colorPalette.name} palette.`
       : ARCHETYPES[a1].colours.includes(p.colour) ? `${cap(an(ARCHETYPES[a1].modifier))} ${ARCHETYPES[a1].modifier.toLowerCase()} favourite colour.`
       : colourInfo(p.colour)?.neutral ? 'An easy neutral that goes with everything here.' : `A pop of ${p.colour.toLowerCase()}.`;
