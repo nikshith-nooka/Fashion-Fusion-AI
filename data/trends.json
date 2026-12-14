@@ -1,0 +1,580 @@
+{
+ "meta": {
+  "fetched": "2026-12-14",
+  "from": "2025-12",
+  "to": "2026-11",
+  "source": "Wikimedia REST API, monthly page views, en.wikipedia, all-access, user agents (CC0)"
+ },
+ "trends": [
+  {
+   "styleName": "Y2K",
+   "article": "Y2K aesthetic",
+   "monthly": [
+    {
+     "month": "202512",
+     "views": 9124
+    },
+    {
+     "month": "202601",
+     "views": 11338
+    },
+    {
+     "month": "202602",
+     "views": 11243
+    },
+    {
+     "month": "202603",
+     "views": 12329
+    },
+    {
+     "month": "202604",
+     "views": 12388
+    },
+    {
+     "month": "202605",
+     "views": 13835
+    },
+    {
+     "month": "202606",
+     "views": 10782
+    },
+    {
+     "month": "202607",
+     "views": 11285
+    },
+    {
+     "month": "202608",
+     "views": 13252
+    },
+    {
+     "month": "202609",
+     "views": 13742
+    },
+    {
+     "month": "202610",
+     "views": 12917
+    },
+    {
+     "month": "202611",
+     "views": 372
+    }
+   ],
+   "recentMonthly": 9010,
+   "earlierMonthly": 11731,
+   "momentum": 0.768
+  },
+  {
+   "styleName": "Cottagecore",
+   "article": "Cottagecore",
+   "monthly": [
+    {
+     "month": "202512",
+     "views": 17101
+    },
+    {
+     "month": "202601",
+     "views": 8597
+    },
+    {
+     "month": "202602",
+     "views": 8348
+    },
+    {
+     "month": "202603",
+     "views": 8519
+    },
+    {
+     "month": "202604",
+     "views": 9670
+    },
+    {
+     "month": "202605",
+     "views": 8278
+    },
+    {
+     "month": "202606",
+     "views": 8007
+    },
+    {
+     "month": "202607",
+     "views": 7640
+    },
+    {
+     "month": "202608",
+     "views": 7931
+    },
+    {
+     "month": "202609",
+     "views": 8026
+    },
+    {
+     "month": "202610",
+     "views": 8391
+    },
+    {
+     "month": "202611",
+     "views": 314
+    }
+   ],
+   "recentMonthly": 5577,
+   "earlierMonthly": 9343,
+   "momentum": 0.597
+  },
+  {
+   "styleName": "Gorpcore",
+   "article": "Gorpcore",
+   "monthly": [
+    {
+     "month": "202512",
+     "views": 10101
+    },
+    {
+     "month": "202601",
+     "views": 11312
+    },
+    {
+     "month": "202602",
+     "views": 9417
+    },
+    {
+     "month": "202603",
+     "views": 9000
+    },
+    {
+     "month": "202604",
+     "views": 9262
+    },
+    {
+     "month": "202605",
+     "views": 9766
+    },
+    {
+     "month": "202606",
+     "views": 9288
+    },
+    {
+     "month": "202607",
+     "views": 8789
+    },
+    {
+     "month": "202608",
+     "views": 11954
+    },
+    {
+     "month": "202609",
+     "views": 11664
+    },
+    {
+     "month": "202610",
+     "views": 11720
+    },
+    {
+     "month": "202611",
+     "views": 399
+    }
+   ],
+   "recentMonthly": 7928,
+   "earlierMonthly": 9877,
+   "momentum": 0.803
+  },
+  {
+   "styleName": "Normcore",
+   "article": "Normcore",
+   "monthly": [
+    {
+     "month": "202512",
+     "views": 4896
+    },
+    {
+     "month": "202601",
+     "views": 5027
+    },
+    {
+     "month": "202602",
+     "views": 3993
+    },
+    {
+     "month": "202603",
+     "views": 4161
+    },
+    {
+     "month": "202604",
+     "views": 4373
+    },
+    {
+     "month": "202605",
+     "views": 4138
+    },
+    {
+     "month": "202606",
+     "views": 3485
+    },
+    {
+     "month": "202607",
+     "views": 3492
+    },
+    {
+     "month": "202608",
+     "views": 4132
+    },
+    {
+     "month": "202609",
+     "views": 4248
+    },
+    {
+     "month": "202610",
+     "views": 3968
+    },
+    {
+     "month": "202611",
+     "views": 126
+    }
+   ],
+   "recentMonthly": 2781,
+   "earlierMonthly": 4189,
+   "momentum": 0.664
+  },
+  {
+   "styleName": "Athleisure",
+   "article": "Athleisure",
+   "monthly": [
+    {
+     "month": "202512",
+     "views": 5279
+    },
+    {
+     "month": "202601",
+     "views": 4804
+    },
+    {
+     "month": "202602",
+     "views": 4683
+    },
+    {
+     "month": "202603",
+     "views": 4679
+    },
+    {
+     "month": "202604",
+     "views": 4635
+    },
+    {
+     "month": "202605",
+     "views": 5778
+    },
+    {
+     "month": "202606",
+     "views": 6004
+    },
+    {
+     "month": "202607",
+     "views": 4215
+    },
+    {
+     "month": "202608",
+     "views": 4317
+    },
+    {
+     "month": "202609",
+     "views": 5750
+    },
+    {
+     "month": "202610",
+     "views": 5005
+    },
+    {
+     "month": "202611",
+     "views": 124
+    }
+   ],
+   "recentMonthly": 3626,
+   "earlierMonthly": 4933,
+   "momentum": 0.735
+  },
+  {
+   "styleName": "Dark Academia",
+   "article": "Dark academia",
+   "monthly": [
+    {
+     "month": "202512",
+     "views": 11520
+    },
+    {
+     "month": "202601",
+     "views": 10758
+    },
+    {
+     "month": "202602",
+     "views": 9827
+    },
+    {
+     "month": "202603",
+     "views": 9890
+    },
+    {
+     "month": "202604",
+     "views": 9490
+    },
+    {
+     "month": "202605",
+     "views": 9851
+    },
+    {
+     "month": "202606",
+     "views": 9078
+    },
+    {
+     "month": "202607",
+     "views": 8780
+    },
+    {
+     "month": "202608",
+     "views": 10828
+    },
+    {
+     "month": "202609",
+     "views": 10460
+    },
+    {
+     "month": "202610",
+     "views": 9794
+    },
+    {
+     "month": "202611",
+     "views": 331
+    }
+   ],
+   "recentMonthly": 6862,
+   "earlierMonthly": 10002,
+   "momentum": 0.686
+  },
+  {
+   "styleName": "Old Money",
+   "article": "Quiet luxury",
+   "monthly": [
+    {
+     "month": "202512",
+     "views": 3897
+    },
+    {
+     "month": "202601",
+     "views": 4184
+    },
+    {
+     "month": "202602",
+     "views": 3419
+    },
+    {
+     "month": "202603",
+     "views": 3346
+    },
+    {
+     "month": "202604",
+     "views": 4193
+    },
+    {
+     "month": "202605",
+     "views": 4332
+    },
+    {
+     "month": "202606",
+     "views": 3588
+    },
+    {
+     "month": "202607",
+     "views": 3287
+    },
+    {
+     "month": "202608",
+     "views": 3051
+    },
+    {
+     "month": "202609",
+     "views": 2776
+    },
+    {
+     "month": "202610",
+     "views": 2570
+    },
+    {
+     "month": "202611",
+     "views": 80
+    }
+   ],
+   "recentMonthly": 1809,
+   "earlierMonthly": 3700,
+   "momentum": 0.489
+  },
+  {
+   "styleName": "Coquette",
+   "article": "Coquette aesthetic",
+   "monthly": [
+    {
+     "month": "202512",
+     "views": 2974
+    },
+    {
+     "month": "202601",
+     "views": 2839
+    },
+    {
+     "month": "202602",
+     "views": 2679
+    },
+    {
+     "month": "202603",
+     "views": 2993
+    },
+    {
+     "month": "202604",
+     "views": 3019
+    },
+    {
+     "month": "202605",
+     "views": 3026
+    },
+    {
+     "month": "202606",
+     "views": 2708
+    },
+    {
+     "month": "202607",
+     "views": 2658
+    },
+    {
+     "month": "202608",
+     "views": 2629
+    },
+    {
+     "month": "202609",
+     "views": 2629
+    },
+    {
+     "month": "202610",
+     "views": 2331
+    },
+    {
+     "month": "202611",
+     "views": 72
+    }
+   ],
+   "recentMonthly": 1677,
+   "earlierMonthly": 2836,
+   "momentum": 0.591
+  },
+  {
+   "styleName": "Balletcore",
+   "article": "Ballet and fashion",
+   "monthly": [
+    {
+     "month": "202512",
+     "views": 574
+    },
+    {
+     "month": "202601",
+     "views": 528
+    },
+    {
+     "month": "202602",
+     "views": 485
+    },
+    {
+     "month": "202603",
+     "views": 565
+    },
+    {
+     "month": "202604",
+     "views": 655
+    },
+    {
+     "month": "202605",
+     "views": 697
+    },
+    {
+     "month": "202606",
+     "views": 567
+    },
+    {
+     "month": "202607",
+     "views": 528
+    },
+    {
+     "month": "202608",
+     "views": 476
+    },
+    {
+     "month": "202609",
+     "views": 482
+    },
+    {
+     "month": "202610",
+     "views": 467
+    },
+    {
+     "month": "202611",
+     "views": 18
+    }
+   ],
+   "recentMonthly": 322,
+   "earlierMonthly": 564,
+   "momentum": 0.572
+  },
+  {
+   "styleName": "Western",
+   "article": "Western wear",
+   "monthly": [
+    {
+     "month": "202512",
+     "views": 4330
+    },
+    {
+     "month": "202601",
+     "views": 4288
+    },
+    {
+     "month": "202602",
+     "views": 4227
+    },
+    {
+     "month": "202603",
+     "views": 4604
+    },
+    {
+     "month": "202604",
+     "views": 4595
+    },
+    {
+     "month": "202605",
+     "views": 4809
+    },
+    {
+     "month": "202606",
+     "views": 5710
+    },
+    {
+     "month": "202607",
+     "views": 4432
+    },
+    {
+     "month": "202608",
+     "views": 4224
+    },
+    {
+     "month": "202609",
+     "views": 4286
+    },
+    {
+     "month": "202610",
+     "views": 3978
+    },
+    {
+     "month": "202611",
+     "views": 105
+    }
+   ],
+   "recentMonthly": 2790,
+   "earlierMonthly": 4580,
+   "momentum": 0.609
+  }
+ ]
+}
