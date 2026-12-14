@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { createUser, loginUser, continueAsGuest, AuthError, EMAIL_RE } from '../services/dbService';
 import { CATALOG, pieceFromCatalog } from '../services/styleEngine';
@@ -8,9 +7,9 @@ import { Wordmark } from '../components/Sidebar';
 import { Button, Field, ErrorNote, fieldClass, buttonClass } from '../components/ui';
 import { ArrowLeftIcon, EyeIcon, EyeOffIcon, MoonIcon, SunIcon } from '../components/Icons';
 
-// A lookbook wall from the catalogue: one piece of each kind, across both lines.
-const WALL_TYPES = ['Dress', 'Blazer', 'Sports Shoes', 'Kurta', 'Handbag', 'Jacket', 'Heels', 'Sunglasses', 'Jeans'];
-const WALL = WALL_TYPES.map(t => CATALOG.find(i => i.type === t)!).filter(Boolean).map(i => ({ src: pieceFromCatalog(i).image, alt: i.name }));
+// A lookbook wall of nine hand-picked catalogue photos, alternating the women's and men's lines.
+const WALL_IDS = [8483, 31729, 10289, 30777, 30709, 16196, 7304, 9810, 26991];
+const WALL = WALL_IDS.map(id => CATALOG.find(i => i.image === `catalog/${id}.jpg`)).filter(i => !!i).map(i => ({ src: pieceFromCatalog(i).image, alt: i.name }));
 
 const ThemeButton: React.FC = () => {
   const { theme, toggleTheme } = useTheme();
@@ -22,15 +21,13 @@ const ThemeButton: React.FC = () => {
   );
 };
 
-/** The photo wall: the one animated moment, tiles settling in from a slight blur. */
+/** The photo wall: a full grid of sharp catalogue photos on the shared grey tile. */
 const LookbookWall: React.FC<{ className?: string; count?: number }> = ({ className = '', count = 9 }) => (
   <div className={`grid grid-cols-3 gap-3 ${className}`} aria-hidden="true">
-    {WALL.slice(0, count).map((w, i) => (
-      <motion.div key={w.src} className={`bg-tile rounded-card overflow-hidden aspect-[3/4] ${i % 3 === 1 ? 'translate-y-6' : ''}`}
-        initial={{ opacity: 0, filter: 'blur(8px)' }} animate={{ opacity: 1, filter: 'blur(0px)' }}
-        transition={{ duration: 0.7, delay: 0.05 * i, ease: [0.22, 1, 0.36, 1] }}>
-        <img src={w.src} alt="" width={240} height={320} className="w-full h-full object-contain product" />
-      </motion.div>
+    {WALL.slice(0, count).map(w => (
+      <div key={w.src} className="bg-tile rounded-card overflow-hidden aspect-[3/4] p-2">
+        <img src={w.src} alt="" width={240} height={320} decoding="async" className="w-full h-full object-contain product" />
+      </div>
     ))}
   </div>
 );
@@ -42,7 +39,7 @@ const Frame: React.FC<{ children: React.ReactNode }> = ({ children }) => (
       <main id="main" className="flex-1 flex flex-col justify-center py-10 w-full max-w-md mx-auto lg:mx-0 lg:max-w-lg">{children}</main>
     </div>
     <div className="hidden lg:flex w-[46%] max-w-[720px] bg-surface border-l border-line items-center justify-center p-12 overflow-hidden">
-      <LookbookWall className="w-full max-w-[520px] -mt-6" />
+      <LookbookWall className="w-full max-w-[520px]" />
     </div>
   </div>
 );
@@ -63,7 +60,7 @@ const Welcome: React.FC = () => {
   };
   return (
     <Frame>
-      <LookbookWall className="lg:hidden mb-10 max-w-xs" count={3} />
+      <LookbookWall className="lg:hidden mb-10" count={3} />
       <h1 className="display text-4xl sm:text-5xl">Outfits for your day, from real clothes.</h1>
       <p className="mt-4 text-lg text-ink-2 max-w-md">Tell us what you like and where you're going. We put together looks from real catalogue pieces and the clothes you already own.</p>
       <div className="mt-8 flex flex-col sm:flex-row gap-3">
