@@ -59,10 +59,12 @@ export const AIStylist: React.FC = () => {
     // A look opened from Home, Saved or Recently viewed: find its pieces so it can be changed here too.
     useEffect(() => {
         setOpenedLook(null);
-        if (openedPieces) describeLook(openedPieces, { ...baseReq, feedback: fb.model }, { name: opened!.name }).then(setOpenedLook).catch(console.error);
+        if (openedPieces) describeLook(openedPieces, { ...baseReq, feedback: fb.model }, { name: opened!.name }).then(l => { setOpenedLook(l); showLook(); }).catch(console.error);
     }, [opened]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const scrollToResult = () => requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    // An opened look sits below the form: bring it into view and move focus to it, so keyboard and screen reader users land on it.
+    const showLook = () => requestAnimationFrame(() => { resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); resultRef.current?.focus({ preventScroll: true }); });
 
     const run = useCallback(async (make: () => Promise<StylistList>, done: string) => {
         setIsLoading(true);
@@ -180,7 +182,7 @@ export const AIStylist: React.FC = () => {
                 </div>
             )}
 
-            <div ref={resultRef} className="scroll-mt-24 mt-14">
+            <div ref={resultRef} tabIndex={-1} className="scroll-mt-24 mt-14 outline-none">
                 {isLoading ? (
                     <>
                         <p role="status" className="text-sm text-ink-2 mb-6">Picking pieces for you…</p>
@@ -225,7 +227,7 @@ export const AIStylist: React.FC = () => {
                                     initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: dur.fast, ease: ease.out }}>
                                     {pageLooks.map((o, i) => (
                                         <li key={o.key} className={i % 3 === 1 ? 'lg:mt-16' : ''}>
-                                            <LookCard look={o} score={compatibility(o, list.outfits).score} compare={compare.propsFor(o)} onOpen={() => { setOpen(o); scrollToResult(); }} />
+                                            <LookCard look={o} score={compatibility(o, list.outfits).score} compare={compare.propsFor(o)} onOpen={() => { setOpen(o); showLook(); }} />
                                         </li>
                                     ))}
                                 </motion.ul>
@@ -248,7 +250,7 @@ export const AIStylist: React.FC = () => {
                     <ErrorNote action={<Button size="sm" variant="secondary" onClick={regenerate}>New looks</Button>}>You've hidden every look in this list.</ErrorNote>
                 ) : null}
             </div>
-            <CompareTray compare={compare} reference={list?.outfits ?? []} onOpenLook={l => { setOpen(l); scrollToResult(); }} />
+            <CompareTray compare={compare} reference={list?.outfits ?? []} onOpenLook={l => { setOpen(l); showLook(); }} />
         </div>
     );
 };
