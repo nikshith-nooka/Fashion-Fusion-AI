@@ -181,7 +181,7 @@ const TYPE_USAGE: Record<string, string> = { 'Formal Shoes': 'Formal', Blazer: '
 
 export function pieceFromWardrobe(item: WardrobeItem): Piece {
   const n = item.name.toLowerCase();
-  const type = TYPES.find(t => n.includes(t.toLowerCase())) ?? DEFAULT_TYPE[item.category];
+  const type = item.type || (TYPES.find(t => n.includes(t.toLowerCase())) ?? DEFAULT_TYPE[item.category]);
   const colour = colourInfo(item.color)?.name ?? item.color;
   return { name: item.name, type, category: item.category, colour, image: item.imageUrl, owned: true, usage: TYPE_USAGE[type] ?? 'Casual' };
 }
@@ -279,7 +279,9 @@ export interface OutfitRequest {
   category?: string;      // a Discover category id ('streetwear'); wins over occasion
   gender?: UserProfile['gender']; // 'Male' / 'Female' pick one line; anything else gives looks from both lines
   useWardrobe?: boolean;
-  wardrobe?: WardrobeItem[];
+  wardrobe?: WardrobeItem[];      // pieces marked unavailable (in the wash, lent out) are left out
+  wardrobeOnly?: boolean;         // with useWardrobe: only your own pieces, never the shop
+  anchor?: Piece;                 // "style this piece": every look is built around it
   styleDNA?: StyleDNA;
   bodyProfile?: BodyProfile;
   taste?: Taste;
@@ -291,7 +293,7 @@ export interface OutfitRequest {
 interface Prep {
   ctx: Context; occasionLabel: string; signals: MoodSignals; weights: Record<Archetype, number>; palette: string[];
   body?: BodyProfile; taste: Taste; fb: FeedbackModel; lines: Line[]; owned: Piece[]; useWardrobe: boolean; colour?: string;
-  styleDNA?: StyleDNA; mood: string; gender: UserProfile['gender'];
+  styleDNA?: StyleDNA; mood: string; gender: UserProfile['gender']; wardrobeOnly: boolean; anchor?: Piece;
 }
 
 const moodCache = new Map<string, Promise<Record<Archetype, number>>>();
@@ -331,11 +333,14 @@ async function prepare(req: OutfitRequest): Promise<Prep> {
   const gender = req.gender ?? '';
   const useWardrobe = !!req.useWardrobe;
   const exclude = req.exclude ?? new Set<string>();
-  const owned = useWardrobe ? (req.wardrobe ?? []).map(pieceFromWardrobe).filter(p => p.category !== 'Unknown' && !exclude.has(p.image)) : [];
+  const owned = useWardrobe ? (req.wardrobe ?? []).filter(i => i.available !== false).map(pieceFromWardrobe)
+    .filter(p => p.category !== 'Unknown' && !exclude.has(p.image)) : [];
+  const anchor = req.anchor;
+  const lines: Line[] = anchor?.gender ? [anchor.gender] : gender === 'Male' ? ['Men'] : gender === 'Female' ? ['Women'] : ['Men', 'Women'];
   return {
     ctx, occasionLabel: label, signals, weights, body: req.bodyProfile, taste, fb, owned, useWardrobe, colour: f.colour,
     palette: (req.styleDNA?.colorPalette.hexCodes ?? []).map(h => nearestColour(hexRgb(h)).name),
-    lines: gender === 'Male' ? ['Men'] : gender === 'Female' ? ['Women'] : ['Men', 'Women'], styleDNA: req.styleDNA, mood, gender,
+    lines, styleDNA: req.styleDNA, mood, gender, wardrobeOnly: useWardrobe && !!req.wardrobeOnly, anchor,
   };
 }
 /** How much a liked or disliked style (affinity -1..1) moves that style's weight. */
@@ -485,20 +490,23 @@ function comboTotal(pieces: Scored[], prep: Prep, dressBias: number): number {
 
 /** Candidate looks for one line, best first. Beam search: best pieces per slot, best pairs, then shoes and extras. */
 function candidates(prep: Prep, s: ScoreInput, line: Line): Combo[] {
-  const { ctx, owned, signals, weights, body } = prep;
+  const { ctx, owned, signals, weights, body, anchor } = prep;
   const pool = (cat: Category, k: number): Scored[] => {
+    if (anchor?.category === cat) return allowed(anchor, s, line) ? [{ p: anchor, v: scorePiece(anchor, s) }] : [];
     const mine = owned.filter(p => p.category === cat && allowed(p, s, line));
-    const src = mine.length ? mine : SHOP.filter(p => p.category === cat && allowed(p, s, line));
+    const src = mine.length || prep.wardrobeOnly ? mine : SHOP.filter(p => p.category === cat && allowed(p, s, line));
     return src.map(p => ({ p, v: scorePiece(p, s) })).sort((a, b) => b.v - a.v).slice(0, k);
   };
   const b = body?.bodyType ? BODY[body.bodyType] : undefined;
   const dressBias = 2 * (ctx.dress + (b?.dress ?? 0) + 0.25 * (weights.glam + weights.bohemian) - 0.25 * (weights.streetwear + weights.minimalist)
     + (signals.types.includes('Dress') ? 0.2 : 0) - 0.35);
-  const tops = pool('Tops', 16), bottoms = pool('Bottoms', 16);
-  const dresses = line === 'Women' && ctx.dress > 0 ? pool('Dresses', 16) : [];
+  const anchored = (c: Category) => anchor?.category === c;
+  // An anchored dress needs no top or bottom; an anchored top or bottom rules dresses out. Anchored extras are always added.
+  const tops = anchored('Dresses') ? [] : pool('Tops', 16), bottoms = anchored('Dresses') ? [] : pool('Bottoms', 16);
+  const dresses = anchored('Dresses') || (!anchored('Tops') && !anchored('Bottoms') && line === 'Women' && ctx.dress > 0) ? pool('Dresses', 16) : [];
   const shoes = pool('Footwear', 10);
-  const accs = ctx === OCCASIONS['Cozy Day In'] ? [] : pool('Accessory', 8);
-  const outers = outerChance(prep) >= 0.5 ? pool('Outerwear', 6) : [];
+  const accs = ctx === OCCASIONS['Cozy Day In'] && !anchored('Accessory') ? [] : pool('Accessory', 8);
+  const outers = outerChance(prep) >= 0.5 || anchored('Outerwear') ? pool('Outerwear', 6) : [];
   if (!shoes.length) return [];
 
   const bases: Scored[][] = [...tops.flatMap(t => bottoms.map(bt => [t, bt])), ...dresses.map(d => [d])]; // every top with every bottom
@@ -522,6 +530,7 @@ function candidates(prep: Prep, s: ScoreInput, line: Line): Combo[] {
         }
         if (ruleViolations(look.map(x => x.p), ctx).length) continue;
         if (prep.colour && !look.some(x => x.p.colour === prep.colour)) continue;
+        if (anchor && !look.some(x => x.p === anchor)) continue;
         combos.push({ pieces: look, total: comboTotal(look, prep, dressBias) });
       }
     }
@@ -552,7 +561,7 @@ const SAME_SLOT_COLOUR = 0.25;
 // A top, bottom or dress appears in at most 2 looks of one list; shoes, accessories and layers in at most 6.
 const MAX_USES = { main: 2, extra: 6 };
 
-function diversify(combos: Combo[], n: number, prior: Piece[][]): Combo[] {
+function diversify(combos: Combo[], n: number, prior: Piece[][], anchor?: Piece): Combo[] {
   if (!combos.length) return [];
   const hi = combos[0].total, lo = combos[combos.length - 1].total;
   const norm = (t: number) => (hi === lo ? 1 : (t - lo) / (hi - lo));
@@ -565,7 +574,7 @@ function diversify(combos: Combo[], n: number, prior: Piece[][]): Combo[] {
     let bi = -1, bv = -Infinity;
     for (let i = 0; i < pool.length; i++) {
       if (taken.has(i)) continue;
-      const over = pool[i].pieces.some(({ p }) => !p.owned && (uses.get(p.image) ?? 0) >= (['Tops', 'Bottoms', 'Dresses'].includes(p.category) ? MAX_USES.main : MAX_USES.extra));
+      const over = pool[i].pieces.some(({ p }) => !p.owned && p !== anchor && (uses.get(p.image) ?? 0) >= (['Tops', 'Bottoms', 'Dresses'].includes(p.category) ? MAX_USES.main : MAX_USES.extra));
       if (over) continue;
       const v = MMR_LAMBDA * norm(pool[i].total) - (1 - MMR_LAMBDA) * sims[i];
       if (v > bv) { bv = v; bi = i; }
@@ -601,10 +610,11 @@ export async function rankOutfits(req: OutfitRequest, opts: RankOptions = {}): P
   const boost = like ? { colours: like.pieces.map(p => p.colour), types: like.pieces.map(p => p.type), brands: like.pieces.map(p => p.brand ?? '').filter(Boolean) } : undefined;
   const s: ScoreInput = { prep, rng, jitter: 0.3, exclude: req.exclude ?? new Set(), boost };
   const avoidKeys = new Set((opts.avoid ?? []).map(o => o.key));
+  const seen = new Set<string>(); // your own pieces have no line, so both lines can build the same look: keep it once
   const combos = prep.lines.flatMap(line => candidates(prep, s, line))
-    .filter(c => { const k = keyOf(c.pieces.map(x => x.p)); return !avoidKeys.has(k) && !prep.fb.hiddenLooks.has(k); })
-    .sort((a, b) => b.total - a.total);
-  const picked = diversify(combos, opts.n ?? 24, (opts.avoid ?? []).map(o => o.pieces));
+    .sort((a, b) => b.total - a.total)
+    .filter(c => { const k = keyOf(c.pieces.map(x => x.p)); if (seen.has(k)) return false; seen.add(k); return !avoidKeys.has(k) && !prep.fb.hiddenLooks.has(k); });
+  const picked = diversify(combos, opts.n ?? 24, (opts.avoid ?? []).map(o => o.pieces), prep.anchor);
   return picked.map((c, i) => finish(c.pieces.map(x => x.p), c.total, prep, seeded(seed * 7919 + i)));
 }
 
@@ -724,13 +734,19 @@ export async function describeLook(pieces: Piece[], req: OutfitRequest, keep: { 
 }
 
 const BY_IMAGE = new Map(CATALOG.map(i => [i.image, i]));
+/** The catalogue item a piece photo belongs to ('/catalog/123.jpg' or the full URL), if it is one. */
+export const catalogItemOf = (image = '') => (image.startsWith('data:') ? undefined : BY_IMAGE.get(image.slice(image.indexOf('catalog/'))));
+// A no-photo wardrobe piece is drawn with its id inside (dbService.swatchImage), so it is found again after an edit.
+const swatchIdOf = (img: string) => (img.startsWith('data:image/svg+xml') ? /ff-wardrobe-item:(.*?)-->/.exec(decodeURIComponent(img))?.[1] : undefined);
+
 /** The pieces of a stored look (catalogue photos and your own photos), or null if one can't be found any more. */
 export function piecesFromItems(items: ClothingItem[], wardrobe: WardrobeItem[] = []): Piece[] | null {
   const out: Piece[] = [];
   for (const it of items) {
     const img = it.image ?? '';
-    const c = BY_IMAGE.get(img.slice(img.indexOf('catalog/')));
-    const w = c ? undefined : wardrobe.find(x => x.imageUrl === img);
+    const c = catalogItemOf(img);
+    const sid = c ? undefined : swatchIdOf(img);
+    const w = c ? undefined : wardrobe.find(x => x.imageUrl === img || (sid !== undefined && x.id === sid));
     if (c) out.push(pieceFromCatalog(c));
     else if (w) out.push(pieceFromWardrobe(w));
     else return null;
@@ -823,7 +839,7 @@ function writeOutfit(pieces: Piece[], w: WriteInput): GeneratedOutfit {
   if (w.bodyProfile?.bodyType) parts.push(BODY[w.bodyProfile.bodyType].tip);
   if (w.useWardrobe) {
     const n = pieces.filter(p => p.owned).length;
-    parts.push(w.owned === 0 ? 'Your wardrobe is empty, so these pieces come from the shop. Add your clothes to style what you own.'
+    parts.push(w.owned === 0 ? 'No pieces in your wardrobe are ready to wear, so these come from the shop. Add your clothes to style what you own.'
       : n === pieces.length ? 'Every piece is already in your wardrobe.'
       : `${n} of these ${pieces.length} pieces are already in your wardrobe.`);
   }
