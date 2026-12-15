@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # The web image: the Vite build (app, service worker, models, catalogue photos) served by unprivileged Nginx, which also proxies
 # /api to the API. Build from the repository root: docker build -t fashion-fusion-web .
-FROM node:22-slim AS build
+FROM node:26-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
