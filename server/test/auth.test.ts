@@ -86,6 +86,8 @@ describe('CSRF and CORS', () => {
     const noToken = await ctx.app.inject({ method: 'POST', url: '/api/auth/login', payload: { email: 'a@b.co', password: 'x' } });
     expect(noToken.statusCode).toBe(403);
     expect(noToken.json().error.code).toBe('csrf');
+    const odd = await ctx.app.inject({ method: 'POST', url: '/api/auth/login', headers: { cookie: 'ff_csrf=%C3%A9', 'x-csrf-token': 'a' }, payload: { email: 'a@b.co', password: 'x' } });
+    expect(odd.statusCode).toBe(403); // same length as text, not as bytes
     const c = client(ctx);
     const evil = await c.req('POST', '/api/auth/login', { email: 'a@b.co', password: 'x' }, { headers: { origin: 'https://evil.example' } });
     expect(evil.status).toBe(403);
@@ -127,6 +129,18 @@ describe('password reset', () => {
     const r = await client(ctx).post('/api/auth/password/forgot', { email: 'ghost@example.com' });
     expect(r.status).toBe(202);
     expect(ctx.mail).toHaveLength(0);
+  });
+
+  it('a used link cancels the other links sent for the same account', async () => {
+    ctx.deps.config.RESET_TOKEN_TTL_MIN = 60;
+    const { email } = await client(ctx).signup();
+    ctx.mail.length = 0;
+    const anon = client(ctx);
+    await anon.post('/api/auth/password/forgot', { email });
+    await anon.post('/api/auth/password/forgot', { email });
+    const [first, second] = ctx.mail.map(m => tokenIn(m.text));
+    expect((await anon.post('/api/auth/password/reset', { token: second, password: 'a brand new one' })).status).toBe(200);
+    expect((await anon.post('/api/auth/password/reset', { token: first, password: 'another new one' })).status).toBe(400);
   });
 
   it('a reset token expires', async () => {
