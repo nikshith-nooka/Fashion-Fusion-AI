@@ -82,7 +82,7 @@ ml/.venv/bin/python ml/prepare.py           # labels.csv and the resized trainin
 node scripts/extract_features.ts            # DINOv2 features for every photo (~11 min)
 ml/.venv/bin/python ml/train_garments.py    # heads, test report
 ml/.venv/bin/python ml/build_catalog.py     # shop catalogue and ml/reports/catalog.json
-npx vite-node scripts/eval_engine.ts        # outfit engine report: ml/reports/engine.json
+npx vite-node@3 scripts/eval_engine.ts      # outfit engine report: ml/reports/engine.json
 ml/.venv/bin/python ml/build_styles.py      # style library (needs internet)
 ml/.venv/bin/python ml/fetch_trends.py      # trend data (needs internet)
 ```
