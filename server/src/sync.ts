@@ -28,7 +28,12 @@ export async function syncRoutes(app: App, d: Deps) {
     const uid = req.uid!;
     const results: ChangeResult[] = [];
     for (const c of req.body.changes) {
-      if (await mongo.syncKeys.findOne({ uid, key: c.key })) { results.push({ key: c.key, status: 'duplicate' }); continue; }
+      if (await mongo.syncKeys.findOne({ uid, key: c.key })) {
+        // A resend can follow a failed photo upload, so say again whether the photo is still missing.
+        const piece = c.kind === 'wardrobe' && c.op === 'put' ? await store.get(uid, 'wardrobe', c.ref) : null;
+        results.push({ key: c.key, status: 'duplicate', ...(piece ? { hasPhoto: !!piece.photo } : {}) });
+        continue;
+      }
       let r;
       if (c.op === 'clear') {
         if (c.kind !== 'feedback') { results.push({ key: c.key, status: 'invalid', error: 'only feedback can be cleared' }); continue; }
