@@ -14,7 +14,7 @@ To look before publishing, run `npm run build`, `node cloudflare/prepare.mjs`, t
 | File | What it does |
 |---|---|
 | `prepare.mjs` | Copies `dist/`, splits files Cloudflare would refuse (over 25 MiB), writes the security and cache headers and the Wrangler settings |
-| `worker.js` | Joins the split files again when a browser asks for one; everything else is served as a plain file |
+| `worker.js` | Joins the split files again when a browser asks for one; answers a missing file with a 404 and a screen's address with the app. Everything else is a plain file |
 
 This publishes the web app only. Without the optional account server, accounts stay in the browser, and the check for `/api/health` answers 404.
 
