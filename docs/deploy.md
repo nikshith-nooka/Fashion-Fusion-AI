@@ -1,4 +1,6 @@
-# Deploy
+# Deploy with the account server
+
+The live site does not use this: it is the web app alone on Cloudflare, see [cloudflare/README.md](../cloudflare/README.md). The setup below adds the API and is not deployed today.
 
 Two images, both built from this repository:
 
@@ -85,7 +87,7 @@ Steps for the owner (run with your own account; nothing here has been run agains
    ```
 8. **Images:** push to main once so `images.yml` publishes both images, then make the two packages public (GitHub, your profile, Packages, each package, Package settings, Change visibility). Fly pulls public images without credentials.
 9. **First deploy:** `fly deploy -c deploy/fly.api.toml`, then `fly deploy -c deploy/fly.web.toml`. Then, once, give the volume to the API's user: `fly ssh console -a fashion-fusion-api -C "chown -R 1000:1000 /data"` (Fly mounts volumes as root, and the API runs as `node`, uid 1000; until then, photo uploads fail and everything else works).
-10. **Automatic deploys:** `fly tokens create org` (one token for both apps), and add it as the `FLY_API_TOKEN` repository secret (GitHub, Settings, Secrets and variables, Actions). Every later push to main then builds, scans, pushes and deploys. The deploy job uses a `production` environment, where you can add required reviewers.
+10. **Automatic deploys:** `fly tokens create org` (one token for both apps), and add it as the `FLY_API_TOKEN` repository secret (GitHub, Settings, Secrets and variables, Actions). Every later push to main then builds, scans, pushes and deploys (not verified: no deploy has run). The deploy job uses a `production` environment, where you can add required reviewers.
 11. **Check:** `curl https://fashion-fusion-web.fly.dev/api/health` and open the app.
 
 `fly.toml` was not linted with `flyctl` (no Fly CLI was used); both files parse as TOML and use only documented keys.
