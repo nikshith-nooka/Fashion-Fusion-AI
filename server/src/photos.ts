@@ -19,14 +19,16 @@ const ALLOWED = new Set(['jpeg', 'png', 'webp']);
 
 /** Returns a clean JPEG, or throws 415 for anything that isn't a real JPEG, PNG or WebP image. */
 export async function sanitise(input: Buffer): Promise<Buffer> {
+  const refuse = () => new AppError(415, 'unsupported_media', 'Upload a JPEG, PNG or WebP photo.');
   let format: string | undefined;
   try { format = (await sharp(input, { limitInputPixels: 40e6 }).metadata()).format; } catch { /* not an image */ }
-  if (!format || !ALLOWED.has(format)) throw new AppError(415, 'unsupported_media', 'Upload a JPEG, PNG or WebP photo.');
+  if (!format || !ALLOWED.has(format)) throw refuse();
   return sharp(input, { limitInputPixels: 40e6 })
     .rotate() // apply the EXIF orientation before it is dropped
     .resize(1024, 1024, { fit: 'inside', withoutEnlargement: true })
     .jpeg({ quality: 85, mozjpeg: true }) // sharp writes no metadata unless asked (no withMetadata())
-    .toBuffer();
+    .toBuffer()
+    .catch(() => { throw refuse(); }); // a real header with a broken or cut-off image behind it
 }
 
 export const photoKey = (uid: string) => `${uid}/${randomUUID()}.jpg`;
