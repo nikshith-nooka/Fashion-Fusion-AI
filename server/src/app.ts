@@ -26,7 +26,7 @@ export interface Deps { config: Config; mongo: Mongo; redis: Redis; store: Store
 export type App = FastifyInstance<RawServerDefault, RawRequestDefaultExpression, RawReplyDefaultExpression, FastifyBaseLogger, ZodTypeProvider>;
 
 const UNSAFE = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
-const same = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
+const same = (a: string, b: string) => { const [x, y] = [Buffer.from(a), Buffer.from(b)]; return x.length === y.length && timingSafeEqual(x, y); };
 
 export async function buildApp(d: Deps): Promise<App> {
   const c = d.config;
