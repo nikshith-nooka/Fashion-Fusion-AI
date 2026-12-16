@@ -49,8 +49,9 @@ export function createStore(m: Mongo) {
       return r;
     },
 
-    setPhoto: (uid: string, ref: string, photo: NonNullable<ItemDoc['photo']>) =>
-      m.items('wardrobe').findOneAndUpdate({ uid, ref, deleted: false }, { $set: { photo, updatedAt: new Date() } }, { returnDocument: 'before' }),
+    /** Takes a new change number, so devices that already pulled the piece come back for its photo. */
+    setPhoto: async (uid: string, ref: string, photo: NonNullable<ItemDoc['photo']>) =>
+      m.items('wardrobe').findOneAndUpdate({ uid, ref, deleted: false }, { $set: { photo, seq: await nextSeq(uid), updatedAt: new Date() } }, { returnDocument: 'before' }),
 
     get: (uid: string, kind: Kind, ref: string) => m.items(kind).findOne({ uid, ref, deleted: false }),
 
