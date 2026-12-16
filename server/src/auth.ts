@@ -73,9 +73,10 @@ export function tokens(d: Deps) {
       if (uid) await r.srem(`utok:${uid}`, key);
       return uid;
     },
-    async revokeAll(uid: string) {
-      const keys = await r.smembers(`utok:${uid}`);
-      await r.del(...keys, `utok:${uid}`);
+    /** Cancels every pending token, or only those of one purpose. */
+    async revokeAll(uid: string, purpose = '') {
+      const keys = (await r.smembers(`utok:${uid}`)).filter(k => k.startsWith(`tok:${purpose}`));
+      if (keys.length) await r.multi().del(...keys).srem(`utok:${uid}`, ...keys).exec();
     },
   };
 }
@@ -102,7 +103,7 @@ export function requireUser(d: Deps) {
 }
 
 /** Per-route limits, counted in Redis so they hold across instances. */
-const limit = (max: number, timeWindow: string, key?: (req: FastifyRequest) => string) =>
+export const limit = (max: number, timeWindow: string, key?: (req: FastifyRequest) => string) =>
   ({ rateLimit: { max, timeWindow, ...(key ? { keyGenerator: key } : {}) } });
 
 export async function authRoutes(app: App, d: Deps) {
@@ -212,6 +213,7 @@ export async function authRoutes(app: App, d: Deps) {
     const uid = await tk.consume('reset', req.body.token);
     const res = uid && await d.mongo.users.updateOne({ _id: uid }, { $set: { passwordHash: await hash(req.body.password, ARGON), updatedAt: new Date() } });
     if (!uid || !res || !res.matchedCount) throw new AppError(400, 'invalid_token', 'This reset link has expired or was already used. Ask for a new one.');
+    await tk.revokeAll(uid, 'reset'); // other links sent earlier stop working too
     const n = await s.revokeAll(uid);
     await audit(d, req, 'password.reset', uid, { sessionsRevoked: n });
     return ok({});
