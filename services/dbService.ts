@@ -578,10 +578,10 @@ export async function applyRemote(uid: string, c: RemoteChange, photo?: { blob: 
         const mine = await db.wardrobe.get(c.ref);
         if (mine && mine.uid !== uid) return; // an id clash with another account on this device: never touch theirs
         if (c.op === 'delete') { await db.wardrobe.delete(c.ref); break; }
-        const { hasPhoto, photoUrl: _u, ref: _r, at: _a, uid: _o, ...fields } = d as Record<string, unknown>;
+        const { hasPhoto: _h, photoUrl: _u, ref: _r, at: _a, uid: _o, ...fields } = d as Record<string, unknown>;
         const row = { ...(fields as unknown as StoredWardrobeItem), id: c.ref, uid };
         if (photo) Object.assign(row, { photo: photo.blob, photoV: photo.v });
-        else if (hasPhoto && mine?.photo) Object.assign(row, { photo: mine.photo, photoV: mine.photoV });
+        else if (mine?.photo) Object.assign(row, { photo: mine.photo, photoV: mine.photoV });
         await db.wardrobe.put(row);
         break;
       }
