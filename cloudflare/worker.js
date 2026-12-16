@@ -27,11 +27,9 @@ export default {
       return new Response(readable, { headers });
     }
     if (url.pathname.startsWith('/api/')) return new Response('Not found', { status: 404, headers: HEADERS });
-    const res = await env.ASSETS.fetch(request);
-    // A missing file must be a 404, not the app's page.
-    if (/\.[a-z0-9]+$/i.test(url.pathname) && !url.pathname.endsWith('.html') && res.headers.get('Content-Type')?.startsWith('text/html')) {
-      return new Response('Not found', { status: 404, headers: HEADERS });
-    }
-    return res;
+    // Only paths with no file get here. A missing file must be a 404 (the service worker would keep the app's page as that
+    // file); anything else is a screen of the app.
+    if (/\.[^/]*$/.test(url.pathname)) return new Response('Not found', { status: 404, headers: HEADERS });
+    return env.ASSETS.fetch(new Request(new URL('/', url), request));
   },
 };
