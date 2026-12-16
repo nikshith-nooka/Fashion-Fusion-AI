@@ -4,6 +4,8 @@ A personal stylist that runs entirely in your browser. It builds ranked lists of
 
 Accounts, profiles and wardrobe photos are stored in your browser (IndexedDB), and every answer comes from a model that runs on your device, a real dataset, or a written rule. It installs as an app and works offline (see "Offline and install"). An optional server (see "Server") adds accounts that sync across devices, password reset by email and, only if its operator sets a Gemini key, cloud phrasing of what the on-device engine found; without it, nothing leaves the browser.
 
+**Live site:** https://fashion.nikshith.cv. It is the web app alone, as static files on Cloudflare. The server is not deployed, so accounts there stay in your browser, nothing syncs, and there is no password reset or cloud AI.
+
 ## Screenshots
 
 The editorial "atelier" design, in light and dark, on a 1440 px desktop and a 390 px phone. Taken from the production build with a test account (`docs/screenshots/`).
@@ -39,7 +41,7 @@ On a phone:
 | **Fashion Library** | 37 styles with Wikipedia descriptions. Search by name, alias, or a description ("hiking clothes worn in the city" finds Gorpcore). A starter look is built from the catalogue. If nothing matches by name it says which style is the closest match. |
 | **Trend Pulse** | Ranked from Wikipedia page views of 10 style articles over the last 12 months, with the source links. |
 | **FusionBot** (chat) | Outfit requests go to the stylist, wardrobe and Style DNA questions are answered from your profile, "what is X" from the library, and everything else from 53 written style notes found by sentence similarity. Off-topic questions get a polite "not my area". Optionally, a small local language model (Qwen2.5-0.5B-Instruct) can reword the notes into a reply; it is slower and less accurate than the notes, so it is not installed by default. |
-| **Accounts, onboarding, profile, admin** | Local accounts with an email and a display name (PBKDF2-hashed passwords), or guest mode. After sign-up, optional questions (collection, age range, region, styles, colours, sizes and fit, budget, brands, occasions, climate) shape the home screen and the looks. Every answer can be skipped and changed later in Profile. Looks can be saved with one tap, the last 12 looks you opened are kept, and Profile lets you download your data, clear your answers, or delete your account and everything stored for it. The admin view lists the accounts on this device and exports wardrobe corrections. |
+| **Accounts, onboarding, profile, admin** | Local accounts with an email and a display name (PBKDF2-hashed passwords), or guest mode. After sign-up, optional questions (collection, age range, region, styles, colours, sizes and fit, budget, brands, occasions, climate) shape the home screen and the looks. Every answer can be skipped and changed later in Profile. Looks can be saved with one tap, the last 12 looks you opened are kept, and Profile lets you download your data, clear your answers, or delete your account and everything stored for it. The admin view lists the accounts on this device and exports wardrobe corrections; it opens for the display name "Nikki", which is a convenience and not a permission check, because it only shows what this browser already holds. |
 
 ## Screens
 
@@ -63,7 +65,7 @@ On a phone:
 | Style DNA quiz | `/quiz` | Five questions, a style name and a palette |
 | Profile | `/profile` | Every onboarding answer, editable in place, plus body shape, account, Style DNA and "Your data": download my data (JSON), clear my answers, delete my account (guests: clear guest data; server accounts confirm with the password and are deleted on the server too), "Account and sync" (account kind, last sync, changes waiting, Sync now, Sign out of all devices, or Move to a server account) and "Offline" (download photos and models, storage used, Install app) |
 | More | `/more` | On phones: shop, wishlist, saved looks, FusionBot and the other screens that are not in the bottom tab bar, theme and log out |
-| Admin | `/admin` | Accounts on this device and wardrobe corrections export (admin account only) |
+| Admin | `/admin` | Accounts on this device and wardrobe corrections export (only for the display name "Nikki"; other names are sent home) |
 
 On phones and tablets the main screens (Home, Discover, Studio, Wardrobe, Chat, More) sit in a bottom tab bar; on wide screens they are in a top bar. Light and dark themes follow the system setting and can be switched in the app. Product photos are the real catalogue photos; shop links say "Search on Myntra" and open a search, because the listings are from 2011 to 2017 and prices or stock are not known.
 
@@ -184,7 +186,11 @@ The finder only knows the catalogue's types and colours and the written rules; i
 
 ## Architecture
 
-![Architecture: in the browser, the React PWA calls the style engine and FusionBot, which use the on-device models, and saves every change to IndexedDB with an outbox. For server accounts only, a sync client pushes the outbox to and pulls changes through Nginx, which serves the build and proxies /api to the optional Fastify API. The API keeps data in MongoDB, sessions, rate limits and an email queue in Redis, and wardrobe photos on a volume or an S3-compatible bucket; an email worker sends reset and verification emails over SMTP, and only with a key the API asks Gemini to phrase what the engine found. CI publishes the web and API images to GHCR on main; the Fly.io deploy stays dormant without its token.](docs/architecture.svg)
+![Architecture. Live: a visitor loads the React app and its models from a Cloudflare Worker, and everything else happens in the browser: the style engine and FusionBot use on-device models, and every change goes to IndexedDB. Optional and not deployed: for server accounts the app syncs through Nginx to the Fastify API, which uses MongoDB, Redis and photo storage, SMTP only with SMTP_HOST and Gemini only with GEMINI_API_KEY. CI publishes images to GHCR; the Fly.io deploy is skipped without its token.](docs/architecture.svg)
+
+The main request, from a mood to a saved look:
+
+![Sequence. The Outfit Studio sends the mood and occasion to the outfit engine, which turns the mood into an embedding with MiniLM, scores pieces, applies the rules and returns 24 ranked looks. Saving a look writes it and an outbox entry to IndexedDB. Only for server accounts, the app then pushes the outbox to the API, which keeps the newest write in MongoDB, and pulls changes from other devices.](docs/outfit-request.svg)
 
 | Path | Contents |
 |---|---|
@@ -203,6 +209,9 @@ The finder only knows the catalogue's types and colours and the written rules; i
 | `services/api.ts`, `services/serverSync.ts`, `services/cloudAI.ts` | The API client (cookie session, CSRF, timeouts), the sync transport, pulls and the first sign-in move, optional cloud AI with on-device fallback |
 | `features/Account.tsx` | Profile > Account and sync: account type, sync status, sign out of all devices, move to a server account |
 | `server/` | The optional API (Fastify, MongoDB, Redis): see [Server](#server-v25) |
+| `cloudflare/` | Prepares the build for the live site: headers, split files, the worker |
+| `deploy/`, `Dockerfile`, `docker-compose*.yml` | Nginx and Fly.io settings, the web image, the production-like and development stacks |
+| `tests/`, `server/test/`, `e2e/` | Unit, server and end-to-end tests |
 | `services/offline.ts`, `components/AppStatus.tsx`, `features/OfflineCard.tsx` | Offline copies of photos and models, storage, the offline indicator, the update prompt, Profile > Offline |
 | `services/personalise.ts` | Onboarding choices; turns answers into mood words, home requests and the engine's Taste |
 | `data/` | Catalogue (1,904 items), styles, trends, quiz, archetypes, style notes |
@@ -211,7 +220,7 @@ The finder only knows the catalogue's types and colours and the written rules; i
 
 ## Run it
 
-Requirements: Node 20+.
+Requirements: Node 22.12 or newer (Vitest 5 needs it). Docker for the optional server and the end-to-end tests.
 
 ```bash
 npm install
@@ -219,11 +228,11 @@ npm run dev            # http://localhost:3000
 ```
 
 ```bash
-npm test               # Vitest: colour rule, classifier maths, style engine, chat, storage and schema v6, the sync outbox and drain, the API transport, pulls and the first sign-in move, offline copies and service worker routes, wardrobe migration and editing, wishlist, shop search and filters, Style this piece, gap finder, onboarding, personalisation, preferences, saved and recent looks, export and delete, catalogue, ranked lists, swaps, feedback, Discover categories (164 tests)
+npm test               # Vitest: colour rule, classifier maths, style engine, chat, storage and schema v6, the sync outbox and drain, the API transport, pulls and the first sign-in move, offline copies and service worker routes, wardrobe migration and editing, wishlist, shop search and filters, Style this piece, gap finder, onboarding, personalisation, preferences, saved and recent looks, export and delete, catalogue, ranked lists, swaps, feedback, Discover categories (166 tests)
 npm run lint           # TypeScript check
 npm run build          # production build in dist/, with the service worker (dist/sw.js)
 npx vite preview       # serve the build; the service worker only runs in a build, not in npm run dev
-npx vite-node scripts/eval_engine.ts   # outfit engine report: ml/reports/engine.json
+npx vite-node@3 scripts/eval_engine.ts # outfit engine report: ml/reports/engine.json (version 3: newer ones fail on the ?url imports)
 ```
 
 Optional chat model (512 MB download, then offline; see [MODEL_CARD_CHAT.md](MODEL_CARD_CHAT.md) for why it is off by default):
@@ -250,8 +259,8 @@ The models the app needs (about 47 MB) and the catalogue photos (1,904 photos, 1
 
 | Suite | Command | What it covers |
 |---|---|---|
-| Unit | `npm test` | 164 Vitest tests over the engine, storage, sync and offline code (list under "Run it") |
-| Server | `npm --prefix server test` | 52 tests over auth, data, sync, uploads, cloud AI and email (see "Server tests") |
+| Unit | `npm test` | 166 Vitest tests over the engine, storage, sync and offline code (list under "Run it") |
+| Server | `npm --prefix server test` | 45 tests over auth, data, sync, uploads, cloud AI and email (see "Server tests") |
 | End to end | `npm run e2e` | 9 Playwright journeys in Chromium against the production build and the built API, 12 runs with the phone viewport |
 | Types | `npm run lint`, `npm --prefix server run lint` | `tsc --noEmit` |
 
@@ -305,7 +314,7 @@ Cold times here leave out the download itself: from a local server the 72 MB of 
 
 ## Server (V2.5)
 
-An optional API in `server/` (its own `package.json` and lockfile, so the app's install, build and CI stay as they were). It adds server accounts that sync across devices, password reset by email, and optional cloud AI. Everything in the app still works without it, offline and as a guest.
+An optional API in `server/` (its own `package.json` and lockfile, so the app's install, build and CI stay as they were). It adds server accounts that sync across devices, password reset by email, and optional cloud AI. Everything in the app still works without it, offline and as a guest. **It is not deployed anywhere today**: run it on your machine ("Run it") or with Docker Compose ("Deploy").
 
 | Choice | Why |
 |---|---|
@@ -342,7 +351,7 @@ Every variable is documented in [server/.env.example](server/.env.example); copy
 
 | Variable | Default | What it does |
 |---|---|---|
-| `APP_ORIGIN` | `http://localhost:5193` | The only origin CORS allows and writes accept; base of email links |
+| `APP_ORIGIN` | `http://localhost:3000` | The only origin CORS allows and writes accept; base of email links |
 | `MONGO_URL`, `REDIS_URL` | local dev compose | Databases |
 | `TRUST_PROXY` | `false` | `true` behind a TLS proxy, so client IPs and HTTPS come from `X-Forwarded-*` |
 | `COOKIE_SECURE` | `true` in production | HTTPS-only cookies |
@@ -373,7 +382,7 @@ The web app reads `VITE_API_URL` (default: same origin, `/api`). In development 
 
 The app writes every change to IndexedDB and its outbox (schema v6, V2.4), so nothing waits for the network. For a server account, `services/serverSync.ts` plugs the API in as the outbox transport and syncs on sign-in, on reconnect, a moment after each change and every 30 seconds:
 
-- **Push.** Each queued change goes to `POST /api/sync/push` with its idempotency key and the time it was made. A key the server has seen answers `duplicate`. If the server's copy is newer it answers `conflict` with its time, and the app drops its change (last write wins); `force` overwrites when the app's copy is newer. A feedback "clear" removes likes made before it, not newer ones from another device. A wardrobe piece whose photo the server lacks has its photo uploaded next.
+- **Push.** Each queued change goes to `POST /api/sync/push` with its idempotency key and the time it was made. A key the server has seen answers `duplicate`. If the server's copy is newer it answers `conflict` with its time, and the app drops its change (last write wins); `force` overwrites when the app's copy is newer. A feedback "clear" removes likes made before it, not newer ones from another device. A wardrobe piece whose photo the server lacks has its photo uploaded next, and an upload that fails is tried again with the same change. A new photo gets its own change number, so devices that already pulled the piece fetch it.
 - **Pull.** `GET /api/sync/pull?since=<cursor>` returns every change after the account's change number, oldest first and paged; the app applies them without queueing them again, fetches wardrobe photos only when they changed, and skips a pulled change when a newer one of its own is still waiting to be sent.
 - **First sign-in.** A guest or device account can move to a server account (Profile > Account and sync). Its data is pulled first, then everything on the device is moved to the server account and queued once. The same look, wishlist piece or like already on the server is kept once (same key); a profile already on the server wins; old wardrobe pieces with short numeric ids get fresh UUIDs so they can't clash; the device account and its password are removed. Signing in on the login screen with a device account's email still opens the device account when the server doesn't know it.
 - **Signed out elsewhere.** A 401 during sync (sign out of all devices, password reset, account deleted) signs the device out; changes not yet sent stay queued for that account.
@@ -386,10 +395,10 @@ Optional, server side only (`GEMINI_API_KEY` never reaches the browser), and onl
 
 - **Passwords:** argon2id; at least 8 characters for server accounts; unknown emails take as long as wrong passwords, and both get the same answer.
 - **Sessions:** a random 256-bit token in an `httpOnly`, `SameSite=Lax`, `Secure` (production) cookie; Redis stores only its SHA-256. Login always issues a new token and revokes the one presented (rotation). Logout, sign out of all devices, password reset and account deletion revoke sessions.
-- **Reset and verification tokens:** random, stored hashed, single use, expiring (60 minutes, 48 hours). The forgot-password answer is the same whether or not the email has an account.
+- **Reset and verification tokens:** random, stored hashed, single use, expiring (60 minutes, 48 hours). Using one reset link cancels the others. The forgot-password answer is the same whether or not the email has an account.
 - **CSRF:** double-submit token (`ff_csrf` cookie must equal the `X-CSRF-Token` header) on every POST, PUT and DELETE, plus the `Origin` header must be the app's.
-- **Headers and limits:** helmet (CSP `default-src 'none'`, nosniff, frame-ancestors none, and the rest), CORS for `APP_ORIGIN` only, 1 MB JSON bodies (8 MB for a sync batch), rate limits in Redis: login 10 per 15 minutes per IP, signup 5 an hour, forgot password 5 an hour, reset 10 an hour, AI 20 a minute.
-- **Uploads:** the format is read from the bytes (JPEG, PNG or WebP only, 415 otherwise), size capped (413), decoded with a pixel limit, re-encoded to JPEG with EXIF, GPS and every other metadata dropped, stored under a random name in a per-account folder, and served only through `GET /api/wardrobe/:ref/photo` after an ownership check. There are no public photo URLs.
+- **Headers and limits:** helmet (CSP `default-src 'none'`, nosniff, frame-ancestors none, and the rest), CORS for `APP_ORIGIN` only, 1 MB JSON bodies (8 MB for a sync batch), rate limits in Redis: login 10 per 15 minutes per IP, signup 5 an hour, forgot password 5 an hour, reset 10 an hour, account deletion 10 password tries per 15 minutes, AI 20 a minute.
+- **Uploads:** the format is read from the bytes (JPEG, PNG or WebP only; anything else, or a damaged image, is a 415), size capped (413), decoded with a pixel limit, re-encoded to JPEG with EXIF, GPS and every other metadata dropped, stored under a random name in a per-account folder, and served only through `GET /api/wardrobe/:ref/photo` after an ownership check. There are no public photo URLs.
 - **Authorization:** every data route takes the account from the session, never from the request; documents are always looked up by `{ uid, ... }`. A sync profile change for another account is refused.
 - **Account deletion** (needs the password) removes the user, every item document, every photo file, idempotency keys, AI history, the account's audit entries, all sessions and pending tokens, then writes one `account.deleted` audit entry without the account id.
 - **Logs:** JSON (pino) with request ids; cookies, the CSRF header and `Set-Cookie` are redacted; email bodies (which hold reset links) are never logged.
@@ -410,11 +419,22 @@ Recently viewed looks, wardrobe model predictions and corrections, offline copie
 
 ### Server tests
 
-`npm --prefix server test` (52 tests, Vitest): signup, login, rotation, logout and sign out everywhere, login rate limit, CSRF and CORS, security headers, reset tokens (hashed, single use, expiring, sessions revoked), verification, "email not configured"; authorization across accounts, validation errors, pagination; uploads (EXIF stripped, re-encoded, random names, non-images and oversize refused); sync (batch order, idempotency, last write wins, force, feedback clear, invalid changes, pull cursor and paging); complete account deletion; cloud AI (grounded answer, no key, switched off, timeout with abort, malformed and ungrounded output, rate limit); health with Redis down; migrations, indexes and validators; the OpenAPI document; the email queue through BullMQ. MongoDB comes from `mongodb-memory-server` (or `TEST_MONGO_URL`); Redis is a real one, database 15 of the dev compose Redis by default (`TEST_REDIS_URL`). CI runs MongoDB and Redis as service containers.
+`npm --prefix server test` (45 tests, Vitest): signup, login, rotation, logout and sign out everywhere, login rate limit, CSRF and CORS, security headers, reset tokens (hashed, single use, expiring, sessions revoked), verification, "email not configured"; authorization across accounts, validation errors, pagination; uploads (EXIF stripped, re-encoded, random names, non-images and oversize refused); sync (batch order, idempotency, last write wins, force, feedback clear, invalid changes, pull cursor and paging); complete account deletion; cloud AI (grounded answer, no key, switched off, timeout with abort, malformed and ungrounded output, rate limit); health with Redis down; migrations, indexes and validators; the OpenAPI document; the email queue through BullMQ. MongoDB comes from `mongodb-memory-server` (or `TEST_MONGO_URL`); Redis is a real one, database 15 of the dev compose Redis by default (`TEST_REDIS_URL`). CI runs MongoDB and Redis as service containers.
 
 ## Deploy
 
-Production runs as two images: **web** (unprivileged Nginx serving the build and proxying `/api`) and **api** (the Fastify server as a non-root user). Full guide: [docs/deploy.md](docs/deploy.md).
+### The live site: Cloudflare
+
+The web app alone, as static files with a small worker ([cloudflare/](cloudflare/README.md)). Pushing to GitHub does not publish it; the owner runs `npm run deploy`. To try the same build locally without an account:
+
+```bash
+npm run build && node cloudflare/prepare.mjs
+npx wrangler@4 dev --config .cloudflare/wrangler.json --local
+```
+
+### With the server: two Docker images
+
+Not deployed today. **web** is unprivileged Nginx serving the build and proxying `/api`; **api** is the Fastify server as a non-root user. Full guide: [docs/deploy.md](docs/deploy.md).
 
 ```bash
 cp .env.example .env          # set MONGO_ROOT_PASSWORD and REDIS_PASSWORD
@@ -423,7 +443,7 @@ docker compose up -d --build  # Nginx, API, MongoDB, Redis on http://localhost:8
 
 - **Nginx** (`deploy/nginx.conf.template`): hashed assets cached for a year and everything else revalidated, so `sw.js` and `index.html` are never stale; SPA fallback for routes only, so missing files are real 404s; precompressed gzip; a CSP that allows only this origin plus WebAssembly for the on-device models; 8 MB bodies.
 - **CI** (`.github/workflows/images.yml`): both images are built and scanned with Trivy (fails on fixable HIGH or CRITICAL) on every PR and push. On main they are pushed to GHCR as `:<sha>` and `:latest` from a job that alone has `packages: write`. Dependabot updates npm, Actions and base images weekly.
-- **Fly.io** (`deploy/fly.*.toml`, `.github/workflows/deploy.yml`): a public web app and a private API app, MongoDB Atlas, Upstash Redis, photos on a Fly volume. The deploy workflow does nothing until the `FLY_API_TOKEN` secret is set. The setup steps, backups, monitoring and rollback (redeploy an earlier sha) are in the guide.
+- **Fly.io** (`deploy/fly.*.toml`, `.github/workflows/deploy.yml`): a public web app and a private API app, MongoDB Atlas, Upstash Redis, photos on a Fly volume. Not set up: the deploy workflow does nothing until the `FLY_API_TOKEN` secret is set. The setup steps, backups, monitoring and rollback (redeploy an earlier sha) are in the guide.
 
 ## Results
 
@@ -491,5 +511,7 @@ See also [CHANGELOG.md](CHANGELOG.md), [SECURITY.md](SECURITY.md) and [CONTRIBUT
 - **No prices, sizes or stock.** The catalogue has no prices, sizes or stock, so the budget answer is stored but not used, neither Discover nor the Shop has a budget filter, and no screen shows a price or says a piece is available. The only shopping link is "Search on Myntra", a search for similar items; there are no links to Myntra product pages.
 - **Thin spots in the catalogue.** Only 6 blazers passed the cleaning (4 men's, 2 women's), few garments are tagged for winter, and men's bottoms are mostly blue or black, so some lists lean on the same colours. Product names and labels in the dataset sometimes disagree; the build drops or corrects the clear cases (see [DATASET.md](DATASET.md)).
 - **Guests and device accounts stay on one device.** Only server accounts sync, and clearing the browser's site data deletes device accounts and their wardrobes. A server account keeps its copy on the server.
-- **Sync is last write wins per thing.** Two devices editing the same profile offline keep the later edit whole; fields are not merged.
+- **Sync is last write wins per thing.** Two devices editing the same profile offline keep the later edit whole; fields are not merged. The time comes from the device, so a device whose clock runs ahead wins over later edits from the others.
+- **The server has no storage quota.** Uploads are capped per photo, not per account; add a limit before opening sign-up to the public.
+- **Build-time audit findings.** `npm audit` reports 4 moderate findings in `glob` and `minimatch`, used by vite-plugin-pwa while building. Nothing shipped to users has known findings (`npm audit --omit=dev` is clean).
 - **Offline needs one online visit first,** and reading wardrobe photos offline needs the photo model downloaded (Make available offline, or one photo read online). Browsers may clear offline data when space runs low unless they grant persistent storage.
