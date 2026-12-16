@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { client, setupApp } from './helpers.js';
-import { profile } from './data.test.js';
+import sharp from 'sharp';
+import { client, multipart, profile, setupApp } from './helpers.js';
 
 const ctx = setupApp();
 const key = () => randomUUID();
@@ -73,6 +73,19 @@ describe('push', () => {
     const r = await c.post('/api/sync/push', { changes: [{ key: key(), kind: 'wardrobe', ref: 'w1', op: 'put', at: 1,
       data: { id: 'w1', name: 'Red Top', category: 'Tops', color: 'Red', added: 1, hasPhoto: true } }] });
     expect(r.body.data.results[0]).toMatchObject({ status: 'ok', hasPhoto: false });
+  });
+
+  it('a resend still says the photo is missing, and a photo uploaded later reaches devices that already pulled the piece', async () => {
+    const c = client(ctx);
+    await c.signup();
+    const change = { key: key(), kind: 'wardrobe', ref: 'w1', op: 'put', at: 1, data: { id: 'w1', name: 'Red Top', category: 'Tops', color: 'Red', added: 1, hasPhoto: true } };
+    await c.post('/api/sync/push', { changes: [change] }); // then the photo upload fails and the app sends the change again
+    expect((await c.post('/api/sync/push', { changes: [change] })).body.data.results[0]).toEqual({ key: change.key, status: 'duplicate', hasPhoto: false });
+    const { cursor } = (await c.get('/api/sync/pull?since=0')).body.data; // another device catches up before the photo arrives
+    const jpeg = await sharp({ create: { width: 8, height: 8, channels: 3, background: '#f00' } }).jpeg().toBuffer();
+    expect((await c.req('PUT', '/api/wardrobe/w1/photo', undefined, multipart('photo', 'p.jpg', 'image/jpeg', jpeg))).status).toBe(200);
+    expect((await c.get(`/api/sync/pull?since=${cursor}`)).body.data.changes).toMatchObject([{ ref: 'w1', data: { hasPhoto: true } }]);
+    expect((await c.post('/api/sync/push', { changes: [change] })).body.data.results[0]).toMatchObject({ status: 'duplicate', hasPhoto: true });
   });
 });
 
