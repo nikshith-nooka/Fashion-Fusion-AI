@@ -15,6 +15,11 @@ import type { CloudAI } from '../src/ai.js';
 
 export const ORIGIN = 'http://localhost:5193';
 
+/** A valid profile, for tests that only need one. */
+export const prefs = { category: 'womenswear', ageRange: '', region: '', styles: [], colours: ['Navy Blue'], sizes: { top: 'M', bottom: '', shoe: '' },
+  height: '', fit: '', budget: '', brands: [], occasions: [], climate: [] };
+export const profile = { username: 'Asha', styleDNA: null, bodyProfile: { bodyType: '' }, gender: 'Female', preferences: prefs, onboarding: { done: true } };
+
 export interface Ctx { app: App; deps: Deps; mail: Mail[]; ai: { reply: (prompt: string, signal: AbortSignal) => Promise<string>; configured: boolean }; uploadDir: string }
 
 /** Call at the top of a test file; `ctx` is fresh for every test. */
