@@ -1,14 +1,11 @@
 import sharp from 'sharp';
 import { readdir } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
-import { client, multipart, setupApp } from './helpers.js';
+import { client, multipart, prefs, profile, setupApp } from './helpers.js';
 
 const ctx = setupApp({ MAX_UPLOAD_MB: '1' });
 
 const piece = (id: string) => ({ id, name: 'Blue Shirt', category: 'Tops', color: 'Blue', added: 1, hasPhoto: false });
-const prefs = { category: 'womenswear', ageRange: '', region: '', styles: [], colours: ['Navy Blue'], sizes: { top: 'M', bottom: '', shoe: '' },
-  height: '', fit: '', budget: '', brands: [], occasions: [], climate: [] };
-export const profile = { username: 'Asha', styleDNA: null, bodyProfile: { bodyType: '' }, gender: 'Female', preferences: prefs, onboarding: { done: true } };
 
 async function photoWithExif(format: 'jpeg' | 'png' = 'jpeg') {
   const img = sharp({ create: { width: 1600, height: 1200, channels: 3, background: '#3355aa' } })
@@ -117,6 +114,8 @@ describe('wardrobe photo upload', () => {
     expect(r.status).toBe(415);
     const gif = await sharp({ create: { width: 10, height: 10, channels: 3, background: '#000' } }).gif().toBuffer();
     expect((await c.req('PUT', '/api/wardrobe/w1/photo', undefined, multipart('photo', 'x.gif', 'image/gif', gif))).status).toBe(415);
+    const cut = (await photoWithExif()).subarray(0, 2000); // a real header, then the file stops
+    expect((await c.req('PUT', '/api/wardrobe/w1/photo', undefined, multipart('photo', 'cut.jpg', 'image/jpeg', cut))).status).toBe(415);
   });
 
   it('rejects files over the size cap', async () => {
@@ -152,6 +151,8 @@ describe('account deletion', () => {
 
     expect((await c.del('/api/account', { password: 'wrong one' })).status).toBe(403);
     expect((await c.del('/api/account', { password: u.password })).status).toBe(200);
+    for (let i = 0; i < 8; i++) expect((await keeper.del('/api/account', { password: 'a guess' })).status).toBe(403);
+    expect((await keeper.del('/api/account', { password: 'a guess' })).status).toBe(429); // 10 tries per 15 minutes
 
     const m = ctx.deps.mongo;
     expect(await m.users.countDocuments({ _id: u.id })).toBe(0);
