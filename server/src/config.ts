@@ -9,7 +9,7 @@ const Env = z.object({
   HOST: z.string().default('0.0.0.0'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   /** The web app's origin: the only one CORS allows, and the base of links in emails. */
-  APP_ORIGIN: z.string().url().default('http://localhost:5193'),
+  APP_ORIGIN: z.string().url().default('http://localhost:3000'),
   /** Behind a TLS-terminating proxy (Fly, Nginx): trust X-Forwarded-* so req.ip and req.protocol are the client's. */
   TRUST_PROXY: bool.default(false),
   /** Secure cookies (HTTPS only). Defaults to on in production. */
