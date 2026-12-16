@@ -3,7 +3,7 @@
 // (mean pairwise Jaccard of their pieces), rule violations, and time per request. Swaps and "another colour"
 // are checked for every piece of every top-12 look. The rule checks here are written separately from the
 // engine's own (services/outfits.ts ruleViolations), so the engine is not grading itself.
-// Usage: npx vite-node scripts/eval_engine.ts
+// Usage: npx vite-node@3 scripts/eval_engine.ts
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import '../tests/setup';
