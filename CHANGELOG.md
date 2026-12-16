@@ -1,15 +1,22 @@
 # Changelog
 
-What changed in each release, from the git history and tags. V2.6 and V3.0 are on the `dev` branch and not tagged yet.
+What changed in each release, from the git history and tags. V2.6 and V3.0 are on `main` and not tagged yet.
 
-## V3.0 (dev, untagged): end-to-end tests and docs
+## Unreleased: fixes
+
+- **Sync.** A wardrobe photo whose upload failed once was never sent, and the next pull removed it from the device too; it is now sent again and kept. A photo that arrives after another device pulled the piece now reaches that device.
+- **Server.** Using a reset link cancels the others, account deletion limits password tries, and a damaged photo or an odd CSRF token gets a clear refusal instead of a 500. `APP_ORIGIN` defaults to the dev server's port (3000), so signing up works in development.
+- **Cloudflare.** A missing file is a 404 instead of the app's page. Takes effect at the next `npm run deploy`.
+- **Docs.** The diagrams show what is live and what is optional.
+
+## V3.0 (untagged): end-to-end tests and docs
 
 - **End-to-end tests.** Playwright (Chromium) runs 9 journeys against the production build and the built API, 12 runs counting the Pixel 7 viewport: guest browsing to a product page and wishlist; sign-up, onboarding, Home, and open, replace, compare and save in the Studio; a wardrobe piece from a photo styled into looks; a second browser seeing the saved look, wishlist and wardrobe piece; an offline change that waits and then syncs; password reset through the Mailpit email, signing out the old session; account deletion; sign-up falling back to "This device only" when the API is down; FusionBot answering a suggested prompt on the device.
 - **CI.** A new `e2e` job with MongoDB, Redis and Mailpit service containers, cached Chromium and the Playwright report uploaded on failure.
 - **Fixed.** On a phone, opening "Replace" or "Change colour" on a look let the options rail widen the page, so the whole look page zoomed out and controls sat under other content. The look grid now has a single shrinkable column below the desktop breakpoint.
 - **Docs.** Fresh screenshots of the redesign (1440 and 390 px, light and dark), a Testing section, the architecture redrawn with Nginx, the email worker, GHCR and Fly.io, and this changelog, `SECURITY.md` and `CONTRIBUTING.md`.
 
-## V2.6 (dev, untagged): production images and the atelier redesign
+## V2.6 (untagged): production images and the atelier redesign
 
 - **Deploy.** A non-root multi-stage API image with a health check; a web image with the Vite build on unprivileged Nginx (SPA fallback for routes only, `/api` proxy, CSP, precompressed files); a production-like `docker-compose.yml`; Fly.io configs for a public web app and a private API app.
 - **CI.** Both images are built and scanned with Trivy on every push and PR, and pushed to GHCR only from `main`. A Fly deploy workflow that does nothing until `FLY_API_TOKEN` is set. Weekly Dependabot updates.
