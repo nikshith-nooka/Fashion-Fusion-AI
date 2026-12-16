@@ -1,4 +1,4 @@
-# Weekly dependency updates. Minor and patch bumps come as one grouped PR per ecosystem and directory; majors come one by one.
+# Weekly dependency updates. Minor and patch bumps come as one grouped PR per ecosystem and directory; majors come one by one, except packages that only work together.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -7,6 +7,11 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+      # These only install together: one by one, npm ci fails on their peer versions.
+      react:
+        patterns: [react, react-dom, "@types/react", "@types/react-dom"]
+      vite:
+        patterns: [vite, "@vitejs/plugin-react"]
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
