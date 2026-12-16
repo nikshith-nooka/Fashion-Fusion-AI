@@ -62,7 +62,7 @@ export const AccountCard: React.FC = () => {
   const sync = useSyncStatus();
   const toast = useToast();
   const reachable = useServerReachable();
-  const pending = useLive(() => db.outbox.where('uid').equals(uid).count(), [uid]) ?? 0;
+  const pending = useLive(() => db.outbox.where('uid').equals(uid).count(), [uid]); // undefined until it is counted
   const [ask, setAsk] = useState<'move' | 'all' | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -77,7 +77,7 @@ export const AccountCard: React.FC = () => {
         <div className="flex justify-between gap-3"><dt className="text-ink-3">Account</dt><dd className="font-medium text-right">{KIND_LABEL[kind]}</dd></div>
         {kind === 'server' && <>
           <div className="flex justify-between gap-3"><dt className="text-ink-3">Sync</dt><dd className="font-medium text-right" role="status">{syncText}</dd></div>
-          <div className="flex justify-between gap-3"><dt className="text-ink-3">Waiting to sync</dt><dd className="num font-medium">{pending ? `${pending.toLocaleString()} ${pending === 1 ? 'change' : 'changes'}` : 'Nothing'}</dd></div>
+          <div className="flex justify-between gap-3"><dt className="text-ink-3">Waiting to sync</dt><dd className="num font-medium">{pending === undefined ? null : pending ? `${pending.toLocaleString()} ${pending === 1 ? 'change' : 'changes'}` : 'Nothing'}</dd></div>
         </>}
       </dl>
       {kind === 'server' ? (
