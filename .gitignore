@@ -38,3 +38,4 @@ test-results
 
 # Optional chat model (npm run fetch-chat-model)
 public/models/qwen2.5-0.5b-instruct
+.cloudflare/
