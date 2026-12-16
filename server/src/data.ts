@@ -4,7 +4,7 @@
 import { verify } from '@node-rs/argon2';
 import { z } from 'zod';
 import type { App, Deps } from './app.js';
-import { audit, requireUser, sessions, tokens, SESSION_COOKIE } from './auth.js';
+import { audit, limit, requireUser, sessions, tokens, SESSION_COOKIE } from './auth.js';
 import { AppError, notFound, ok, Page } from './http.js';
 import type { ItemDoc, Kind } from './db.js';
 import { photoKey, sanitise } from './photos.js';
@@ -130,7 +130,7 @@ export async function dataRoutes(app: App, d: Deps) {
     });
 
   // --- account deletion: every trace, on every store ---
-  app.delete('/account', { preHandler: auth, schema: { tags: ['account'], summary: 'Delete your account and all its data (needs your password)', body: z.object({ password: z.string().min(1).max(200) }) } },
+  app.delete('/account', { preHandler: auth, config: limit(10, '15 minutes'), schema: { tags: ['account'], summary: 'Delete your account and all its data (needs your password)', body: z.object({ password: z.string().min(1).max(200) }) } },
     async (req, reply) => {
       const uid = req.uid!;
       const u = await d.mongo.users.findOne({ _id: uid });
