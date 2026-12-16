@@ -20,6 +20,7 @@ function fakeServer() {
   const keys = new Set<string>();
   const photos = new Map<string, Blob>();
   const calls: string[] = [];
+  const failPhotos = { left: 0 }; // how many photo uploads fail first
   let seq = 0;
   const json = (data: unknown, status = 200) => new Response(JSON.stringify(status < 400 ? { ok: true, data } : { ok: false, error: data }), { status, headers: { 'content-type': 'application/json' } });
   globalThis.fetch = (async (input: string, init: RequestInit = {}) => {
@@ -31,8 +32,8 @@ function fakeServer() {
     if (url.pathname === '/api/sync/push') {
       const { changes } = JSON.parse(String(init.body));
       return json({ results: changes.map((c: Doc & { key: string; op: string; force: boolean }) => {
-        if (keys.has(c.key)) return { key: c.key, status: 'duplicate' };
         const id = `${c.kind}:${c.ref}`;
+        if (keys.has(c.key)) return { key: c.key, status: 'duplicate', ...(c.kind === 'wardrobe' ? { hasPhoto: !!docs.get(id)?.photo } : {}) };
         const theirs = docs.get(id);
         if (theirs && theirs.at > c.at && !c.force) return { key: c.key, status: 'conflict', at: theirs.at };
         keys.add(c.key);
@@ -49,6 +50,7 @@ function fakeServer() {
     }
     const photo = /^\/api\/wardrobe\/([^/]+)\/photo$/.exec(url.pathname);
     if (photo && method === 'PUT') {
+      if (failPhotos.left-- > 0) return json({ code: 'internal', message: 'no' }, 500);
       const file = (init.body as FormData).get('photo') as Blob;
       const v = `v${++seq}`;
       photos.set(photo[1], file);
@@ -64,7 +66,7 @@ function fakeServer() {
     if (photoBlob) photos.set(ref, photoBlob);
     docs.set(`${kind}:${ref}`, { kind, ref, data, at, seq: ++seq, deleted: !data, photo: v });
   };
-  return { docs, calls, remoteWrite };
+  return { docs, calls, failPhotos, remoteWrite };
 }
 
 const look = (n: number) => ({ name: `Look ${n}`, description: 'A look.', imagePrompt: '', imageUrl: '',
@@ -103,6 +105,26 @@ describe('API transport', () => {
     expect(s.calls).toContain(`PUT /api/wardrobe/${w.id}/photo`);
     expect((await dbs.db.wardrobe.get(w.id))!.photoV).toBe(s.docs.get(`wardrobe:${w.id}`)!.photo);
     expect(await dbs.db.outbox.count()).toBe(1); // the other account's change was not sent
+  });
+
+  it('a photo upload that fails is tried again, and the photo stays on this device', async () => {
+    const s = fakeServer();
+    s.failPhotos.left = 1;
+    const w = await dbs.addWardrobeItem(user.id, { name: 'Red Top', category: 'Tops', color: 'Red' }, new Blob(['jpeg'], { type: 'image/jpeg' }));
+    expect((await drain({ transport: apiTransport, uid: user.id, ...noSleep })).pending).toBe(0);
+    expect(s.docs.get(`wardrobe:${w.id}`)!.photo).toBeTruthy();
+    await pull(user.id);
+    expect((await dbs.db.wardrobe.get(w.id))!.photo).toBeTruthy();
+  });
+
+  it('an edit from another device before our photo is uploaded does not remove the photo', async () => {
+    const s = fakeServer();
+    const w = await dbs.addWardrobeItem(user.id, { name: 'Red Top', category: 'Tops', color: 'Red' }, new Blob(['jpeg'], { type: 'image/jpeg' }));
+    s.remoteWrite('wardrobe', w.id, { id: w.id, name: 'Scarlet Top', category: 'Tops', color: 'Red', added: 1 }, Date.now() + 60_000);
+    await pull(user.id);
+    const row = (await dbs.db.wardrobe.get(w.id))!;
+    expect(row.name).toBe('Scarlet Top');
+    expect(row.photo).toBeTruthy();
   });
 });
 
