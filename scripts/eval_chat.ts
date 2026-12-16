@@ -2,7 +2,7 @@
 // turned away? The questions below are reworded by hand (not the notes' own wording) and were written after the
 // notes and the 0.45 threshold were fixed. They were written by the same person as the notes, so this is a sanity
 // check, not a benchmark. Writes ml/reports/chat.json.
-// Usage: npx vite-node scripts/eval_chat.ts
+// Usage: npx vite-node@3 scripts/eval_chat.ts
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import '../tests/setup.ts';
