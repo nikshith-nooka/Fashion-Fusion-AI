@@ -15,6 +15,7 @@ import { LookCollage, Swatches } from '../components/OutfitCard';
 import { Button, EditorialImage, ErrorNote, Field, LookPlaceholder, ProductImage, SHOTS, WebLinkNote, fieldClass, buttonClass } from '../components/ui';
 import { ArrowLeftIcon, ExternalIcon, EyeIcon, EyeOffIcon } from '../components/Icons';
 import { dur, ease } from '../components/motion';
+import { safeNext } from '../services/next';
 
 /** Image credits for the bundled editorial photos (also in README.md and DATASET.md). */
 export const CREDITS = [
@@ -50,7 +51,7 @@ function useExplore() {
   const explore = async (to = '/discover') => {
     setBusy(true);
     setError(null);
-    navigate(to);
+    navigate(to, { state: { exploring: true } });
     try { await continueAsGuest(); } catch (e) { console.error(e); navigate('/'); setError("Couldn't open a guest session. Check that this browser allows site storage, then try again."); setBusy(false); }
   };
   return { explore, busy, error };
@@ -63,7 +64,7 @@ export function useServerReachable(): boolean | null {
   return ok;
 }
 
-const Masthead: React.FC = () => (
+export const Masthead: React.FC = () => (
   <header className="mx-auto max-w-page px-5 sm:px-8 h-16 lg:h-20 flex items-center gap-4">
     <Link to="/" aria-label="Fashion Fusion, home"><Wordmark className="text-[1.3rem] sm:text-[1.55rem]" /></Link>
     <nav aria-label="Account" className="ml-auto flex items-center gap-0 sm:gap-3">
@@ -347,6 +348,8 @@ const DeviceOnlyNote: React.FC<{ online: boolean | null }> = ({ online }) => (
 const AuthForm: React.FC<{ mode: 'signup' | 'login' }> = ({ mode }) => {
   const signup = mode === 'signup';
   const navigate = useNavigate();
+  const { search } = useLocation();
+  const next = safeNext(new URLSearchParams(search).get('next'));
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -384,7 +387,8 @@ const AuthForm: React.FC<{ mode: 'signup' | 'login' }> = ({ mode }) => {
         }
       } else if (signup) await createUser(name, password, email);
       else await loginUser(email, password);
-      navigate(signup ? '/onboarding' : '/', { replace: true });
+      // Back to the page asked for; a new account answers the setup questions on the way (App.tsx keeps the page).
+      navigate(next ?? (signup ? '/onboarding' : '/'), { replace: true });
     } catch (err) {
       if (err instanceof ApiError) {
         const fields = err.details as { path: string; message: string }[] | undefined;
@@ -430,7 +434,7 @@ const AuthForm: React.FC<{ mode: 'signup' | 'login' }> = ({ mode }) => {
       </form>
       <p className="mt-8 text-sm text-ink-2">
         {signup ? 'Already have an account?' : 'New here?'}{' '}
-        <Link to={signup ? '/login' : '/signup'} className="text-ink underline">{signup ? 'Log in' : 'Create an account'}</Link>
+        <Link to={(signup ? '/login' : '/signup') + search} className="text-ink underline">{signup ? 'Log in' : 'Create an account'}</Link>
         {!signup && online && <>{' · '}<Link to="/forgot" className="text-ink underline">Forgot password?</Link></>}
       </p>
       <DeviceOnlyNote online={online} />

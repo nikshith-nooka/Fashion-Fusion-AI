@@ -53,7 +53,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,woff2}'],
         globIgnores: ['models/**', 'catalog/**', '**/ort-wasm*'], // big files: cached on use or by the offline download
         navigateFallback: 'index.html',
-        navigateFallbackDenylist: [/^\/(models|catalog|api)\//],
+        navigateFallbackDenylist: [/^\/(models|catalog|api)\//, /^\/(sitemap\.xml|robots\.txt)$/],
         clientsClaim: true, // the first visit is controlled straight away, so photos it shows are cached
         cleanupOutdatedCaches: true,
         runtimeCaching,

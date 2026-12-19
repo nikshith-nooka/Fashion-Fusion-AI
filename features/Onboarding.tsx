@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { safeNext } from '../services/next';
 import { useProfile } from '../contexts/ProfileContext';
 import { useToast } from '../components/Toast';
 import { Wordmark } from '../components/Sidebar';
@@ -289,13 +290,14 @@ export const Onboarding: React.FC = () => {
     setDraft(restored);
     go(index + 1);
   };
+  const from = safeNext((useLocation().state as { from?: string } | null)?.from);
   const finish = async (to: string, skipped: boolean) => {
     setSaving(true);
     try {
       await savePreferences(draft);
       await finishOnboarding(skipped);
       toast(skipped ? 'You can finish your profile any time from Profile.' : 'Your profile is set up.');
-      navigate(to, { replace: true });
+      navigate(to === '/' && from ? from : to, { replace: true });
     } catch (e) { console.error(e); toast("Couldn't save your answers. Try again.", 'error'); setSaving(false); }
   };
   const name = username === 'Guest' ? '' : `, ${username}`;

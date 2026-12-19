@@ -58,7 +58,7 @@ writeFileSync(join(site, '_headers'), `/*\n  Cache-Control: ${REVALIDATE}, no-tr
 
 writeFileSync(join(out, 'big.json'), JSON.stringify(big));
 writeFileSync(join(out, 'headers.json'), JSON.stringify(headers));
-cpSync(join(import.meta.dirname, 'worker.js'), join(out, 'worker.js'));
+for (const f of ['worker.js', 'routes.js']) cpSync(join(import.meta.dirname, f), join(out, f));
 writeFileSync(join(out, 'wrangler.json'), JSON.stringify({
   name: `nikshith-${NAME}`,
   main: 'worker.js',

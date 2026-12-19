@@ -32,9 +32,9 @@ export const ThemeToggle: React.FC = () => {
   );
 };
 
-const here = (active: View, view: View) => active === view || (view === 'shop' && active === 'product');
+const here = (active: View | undefined, view: View) => active === view || (view === 'shop' && active === 'product');
 
-export const TopBar: React.FC<{ activeView: View; setActiveView: (view: View) => void }> = ({ activeView, setActiveView }) => {
+export const TopBar: React.FC<{ activeView: View | undefined; setActiveView: (view: View) => void }> = ({ activeView, setActiveView }) => {
   const { username } = useProfile();
   return (
     <header className="sticky top-0 z-30 bg-bg border-b border-line">
@@ -84,13 +84,13 @@ const TABS: { view: View; label: string; Icon: React.FC<{ className?: string }> 
   { view: 'bot', label: 'Chat', Icon: ChatIcon },
   { view: 'more', label: 'More', Icon: MoreIcon },
 ];
-const UNDER_MORE: View[] = ['more', 'library', 'trends', 'profile', 'quiz', 'corrections', 'shop', 'product', 'wishlist', 'saved'];
+const UNDER_MORE: View[] = ['more', 'library', 'trends', 'profile', 'quiz', 'corrections', 'about', 'shop', 'product', 'wishlist', 'saved'];
 
-export const BottomTabs: React.FC<{ activeView: View; setActiveView: (view: View) => void }> = ({ activeView, setActiveView }) => (
+export const BottomTabs: React.FC<{ activeView: View | undefined; setActiveView: (view: View) => void }> = ({ activeView, setActiveView }) => (
   <nav aria-label="Main" className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-surface border-t border-line pb-[env(safe-area-inset-bottom)]">
     <ul className="grid grid-cols-6 max-w-xl mx-auto">
       {TABS.map(({ view, label, Icon }) => {
-        const active = view === 'more' ? UNDER_MORE.includes(activeView) : activeView === view;
+        const active = view === 'more' ? !!activeView && UNDER_MORE.includes(activeView) : activeView === view;
         return (
           <li key={view} className="relative">
             <button onClick={() => setActiveView(view)} aria-current={active ? 'page' : undefined}

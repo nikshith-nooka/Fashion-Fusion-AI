@@ -2,6 +2,7 @@
 // (BIG lists them) and this joins the parts again when one is requested.
 import BIG from './big.json';
 import HEADERS from './headers.json';
+import { APP_ROUTES } from './routes.js';
 
 export default {
   async fetch(request, env) {
@@ -30,6 +31,11 @@ export default {
     // Only paths with no file get here. A missing file must be a 404 (the service worker would keep the app's page as that
     // file); anything else is a screen of the app.
     if (/\.[^/]*$/.test(url.pathname)) return new Response('Not found', { status: 404, headers: HEADERS });
-    return env.ASSETS.fetch(new Request(new URL('/', url), request));
+    if (APP_ROUTES.test(url.pathname)) return env.ASSETS.fetch(new Request(new URL('/', url), request));
+    // Not a screen: the app's own "not found" page, with status 404. No conditional headers, so it is always the full page.
+    const page = await env.ASSETS.fetch(new Request(new URL('/', url)));
+    const headers = new Headers(page.headers);
+    headers.set('Cache-Control', 'no-store, no-transform'); // no-transform: Cloudflare adds no analytics script
+    return new Response(page.body, { status: 404, headers });
   },
 };
