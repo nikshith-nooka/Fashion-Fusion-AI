@@ -23,7 +23,7 @@ const DigitalWardrobe = named(() => import('./features/DigitalWardrobe'), 'Digit
 const Profile = named(() => import('./features/Profile'), 'Profile');
 const FashionLibrary = named(() => import('./features/FashionLibrary'), 'FashionLibrary');
 const Auth = named(() => import('./features/Auth'), 'Auth');
-const AdminStats = named(() => import('./features/AdminStats'), 'AdminStats');
+const Corrections = named(() => import('./features/Corrections'), 'Corrections');
 const Onboarding = named(() => import('./features/Onboarding'), 'Onboarding');
 const More = named(() => import('./features/More'), 'More');
 const Saved = named(() => import('./features/Saved'), 'Saved');
@@ -32,13 +32,13 @@ const Shop = named(() => import('./features/Shop'), 'Shop');
 const Product = named(() => import('./features/Product'), 'Product');
 const Wishlist = named(() => import('./features/Wishlist'), 'Wishlist');
 
-export type View = 'dashboard' | 'stylist' | 'discover' | 'bot' | 'trends' | 'quiz' | 'wardrobe' | 'profile' | 'library' | 'admin' | 'onboarding' | 'more' | 'saved'
+export type View = 'dashboard' | 'stylist' | 'discover' | 'bot' | 'trends' | 'quiz' | 'wardrobe' | 'profile' | 'library' | 'corrections' | 'onboarding' | 'more' | 'saved'
   | 'shop' | 'product' | 'wishlist';
 
 // One URL per screen.
 export const PATHS: Record<View, string> = {
   dashboard: '/', stylist: '/stylist', discover: '/discover', library: '/library', bot: '/bot', trends: '/trends',
-  wardrobe: '/wardrobe', profile: '/profile', quiz: '/quiz', admin: '/admin', onboarding: '/onboarding', more: '/more', saved: '/saved',
+  wardrobe: '/wardrobe', profile: '/profile', quiz: '/quiz', corrections: '/corrections', onboarding: '/onboarding', more: '/more', saved: '/saved',
   shop: '/shop', product: '/shop/', wishlist: '/wishlist', // a product is /shop/<catalogue id>
 };
 const viewOf = (path: string) => (/^\/shop\/\d+\/?$/.test(path) ? 'product'
@@ -50,23 +50,22 @@ const ScreenFallback: React.FC = () => <div className="py-24"><LoadingSpinner te
 
 /** The signed-in app: navigation, the current screen, and the onboarding gate. */
 const Shell: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
-  const { uid, username, onboarding } = useProfile();
+  const { uid, onboarding } = useProfile();
   const location = useLocation();
   const navigate = useNavigate();
   const activeView = viewOf(location.pathname);
-  const isAdmin = username.toLowerCase() === 'nikki';
   const setActiveView = (view: View) => navigate(PATHS[view]);
 
   useEffect(() => { window.scrollTo(0, 0); }, [location.pathname]);
 
-  if (!activeView || (activeView === 'admin' && !isAdmin)) return <Navigate to="/" replace />;
+  if (!activeView) return <Navigate to="/" replace />;
   if (!onboarding.done && activeView !== 'onboarding' && !(uid === 'guest' && OPEN_TO_GUESTS.includes(activeView))) return <Navigate to="/onboarding" replace />;
   if (activeView === 'onboarding') return <Suspense fallback={<ScreenFallback />}><Onboarding /></Suspense>;
 
   const screens: Record<Exclude<View, 'onboarding'>, React.ReactNode> = {
     dashboard: <Dashboard setView={setActiveView} />, stylist: <AIStylist />, discover: <Discover />, bot: <FusionBot />, trends: <TrendPulse />,
     quiz: <StyleQuiz setView={setActiveView} />, wardrobe: <DigitalWardrobe />, profile: <Profile setView={setActiveView} />,
-    library: <FashionLibrary />, admin: <AdminStats />, more: <More isAdmin={isAdmin} onLogout={onLogout} />, saved: <Saved setView={setActiveView} />,
+    library: <FashionLibrary />, corrections: <Corrections />, more: <More onLogout={onLogout} />, saved: <Saved setView={setActiveView} />,
     shop: <Shop />, product: <Product key={location.pathname} />, wishlist: <Wishlist />,
   };
 

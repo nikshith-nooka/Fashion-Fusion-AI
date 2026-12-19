@@ -342,11 +342,6 @@ export async function saveUserProfile(profile: UserProfile): Promise<void> {
   });
 }
 
-/** Every profile on this device, with its wardrobe, for the admin page. */
-export async function getAllUsers(): Promise<UserProfile[]> {
-  return Promise.all((await db.profiles.toArray()).map(withWardrobe));
-}
-
 /** Shrinks a wardrobe photo to a JPEG Blob, longest side 512 px. */
 export async function uploadWardrobeImage(file: Blob): Promise<Blob> {
   const bmp = await createImageBitmap(file);
@@ -374,8 +369,9 @@ export async function recordCorrection(itemId: string, corrected: Correction['co
   return !same;
 }
 
-export async function getCorrections(): Promise<Correction[]> {
-  return db.corrections.toArray();
+/** One account's wardrobe corrections: nobody else's, even on a shared browser. */
+export async function getCorrections(uid: string): Promise<Correction[]> {
+  return db.corrections.where('uid').equals(uid).toArray();
 }
 
 // --- saved and recent looks ---

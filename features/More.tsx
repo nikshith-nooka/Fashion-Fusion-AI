@@ -5,7 +5,7 @@ import { BagIcon, BookIcon, BookmarkIcon, ChatIcon, HeartIcon, LogoutIcon, MoonI
 import { PageHeader } from '../components/ui';
 
 /** Phone menu for the screens that don't fit in the tab bar. */
-export const More: React.FC<{ isAdmin: boolean; onLogout: () => void }> = ({ isAdmin, onLogout }) => {
+export const More: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
   const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
   const links = [
@@ -17,7 +17,7 @@ export const More: React.FC<{ isAdmin: boolean; onLogout: () => void }> = ({ isA
     { to: '/trends', label: 'Trend Pulse', hint: 'Styles people are reading about', Icon: TrendIcon },
     { to: '/quiz', label: 'Style DNA quiz', hint: 'Five questions about your taste', Icon: SparkIcon },
     { to: '/profile', label: 'Profile', hint: 'Your answers, sizes and preferences', Icon: UserIcon },
-    ...(isAdmin ? [{ to: '/admin', label: 'Admin', hint: 'Accounts on this device', Icon: ShieldIcon }] : []),
+    { to: '/corrections', label: 'Photo corrections', hint: 'Export your fixes to wardrobe photos', Icon: ShieldIcon },
   ];
   const row = 'w-full flex items-center gap-4 px-1 py-4 min-h-14 text-left can-hover:hover:bg-sunk transition-colors';
   return (

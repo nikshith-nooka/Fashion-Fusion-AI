@@ -57,7 +57,7 @@ In headless Chrome on an Apple Silicon Mac (WebAssembly, no GPU): about 2.0 s fo
 
 ## User feedback loop
 
-When someone corrects an item's name or category in Digital Wardrobe, the app stores the original prediction, its 768 features and the correction in IndexedDB. The admin account can export these as JSON (Admin Stats, Export Corrections). `ml/.venv/bin/python ml/train_garments.py --feedback corrections.json` adds them to the training split only, so test numbers stay comparable between retrains.
+When someone corrects an item's name or category in Digital Wardrobe, the app stores the original prediction, its 768 features and the correction in IndexedDB. Each person can export their own corrections as JSON (More, Photo corrections, Export corrections). `ml/.venv/bin/python ml/train_garments.py --feedback corrections.json` adds them to the training split only, so test numbers stay comparable between retrains.
 
 ## Compared with the cloud model it replaces
 

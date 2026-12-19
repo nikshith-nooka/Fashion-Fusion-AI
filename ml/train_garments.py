@@ -14,7 +14,7 @@ scored once, after that choice, and never used for anything else.
 The app files an item as 'Unknown' when the category confidence is below a threshold. The threshold is the
 lowest value at which at least 97% of the val photos it names are right.
 
---feedback FILE adds corrections exported from the app (Admin Stats -> Export corrections). They have features
+--feedback FILE adds corrections exported from the app (More -> Photo corrections -> Export corrections). They have features
 and the corrected category (and type, when the name was corrected); they go into train only, so test numbers stay
 comparable between retrains.
 

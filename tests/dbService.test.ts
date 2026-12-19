@@ -50,12 +50,10 @@ describe('local accounts', () => {
 });
 
 describe('profiles and corrections', () => {
-  it('saves and lists profiles', async () => {
+  it('saves a profile', async () => {
     const p = await dbs.createUser('Asha', 'secret1');
     await dbs.saveUserProfile({ ...p, gender: 'Female' });
     expect((await dbs.getUserProfile(p.uid))?.gender).toBe('Female');
-    await dbs.createUser('Ravi', 'secret2');
-    expect((await dbs.getAllUsers()).map(u => u.username).sort()).toEqual(['Asha', 'Ravi']);
   });
   it('records a correction only when something changed', async () => {
     const predicted = { name: 'Blue Shirt', category: 'Tops' as const, color: 'Blue', type: 'Shirt' };
@@ -63,7 +61,8 @@ describe('profiles and corrections', () => {
     expect(await dbs.recordCorrection('i1', { name: 'Blue Shirt', category: 'Tops', color: 'Blue' })).toBe(false);
     expect(await dbs.recordCorrection('i1', { name: 'Navy Blue Jacket', category: 'Outerwear', color: 'Navy Blue' })).toBe(true);
     expect(await dbs.recordCorrection('i1', { name: 'Navy Blue Blazer', category: 'Outerwear', color: 'Navy Blue' })).toBe(true);
-    const fixes = await dbs.getCorrections();
+    expect(await dbs.getCorrections('someone-else')).toEqual([]); // another account on this browser sees none of them
+    const fixes = await dbs.getCorrections('u');
     expect(fixes).toHaveLength(1); // the latest fix replaces the earlier one
     expect(fixes[0].corrected.name).toBe('Navy Blue Blazer');
     expect(fixes[0].features).toEqual([0.1, 0.2]);

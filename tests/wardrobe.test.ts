@@ -72,7 +72,7 @@ describe('schema version 5', () => {
     // Predictions and corrections are keyed by item id, which didn't change.
     expect((await dbs.db.predictions.get('1733000000001'))?.predicted).toEqual(predicted);
     expect(await dbs.recordCorrection('1733000000001', { name: 'Navy Blue Blazer', category: 'Outerwear', color: 'Navy Blue', type: 'Blazer' })).toBe(true);
-    expect((await dbs.getCorrections()).map(c => [c.itemId, c.corrected.name])).toEqual([['1733000000001', 'Navy Blue Blazer']]);
+    expect((await dbs.getCorrections('asha')).map(c => [c.itemId, c.corrected.name])).toEqual([['1733000000001', 'Navy Blue Blazer']]);
   });
 
   it('a saved look with your own photo still opens after the upgrade', async () => {
