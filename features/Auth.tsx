@@ -191,7 +191,7 @@ const Landing: React.FC = () => {
                 ['Get complete looks', 'Ranked outfits for a mood or an occasion, from real catalogue pieces, with the reasons they work.'],
                 ['Make them yours', 'Replace a piece, change a colour, compare looks side by side, and style the clothes you already own.']].map(([t, d], i) => (
                 <li key={t} className="grid grid-cols-[2rem_minmax(0,1fr)] gap-3">
-                  <span className="display text-xl text-ink-3 num">{i + 1}</span>
+                  <span className="text-xl text-ink-3 num">{i + 1}</span>
                   <span><span className="block font-medium">{t}</span><span className="block text-sm text-ink-2 mt-1">{d}</span></span>
                 </li>
               ))}

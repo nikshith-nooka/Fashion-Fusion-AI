@@ -134,7 +134,7 @@ const WardrobeItemCard: React.FC<{ item: WardrobeItem; selecting: boolean; selec
             )}
             <div className={`relative bg-tile rounded-card overflow-hidden ${selected ? 'ring-2 ring-ink' : ''}`}>
                 <img src={item.imageUrl} alt={item.name} loading="lazy" decoding="async" className={`w-full aspect-[4/5] object-cover product ${away ? 'opacity-50' : ''}`} />
-                {away && <span className="absolute bottom-2 left-2 rounded-full bg-surface text-ink text-xs font-semibold px-2 py-0.5 shadow-lift">Not available</span>}
+                {away && <span className="absolute bottom-2 left-2 rounded-ctl bg-surface text-ink text-xs font-semibold px-2 py-0.5 shadow-lift">Not available</span>}
                 {item.favourite && <HeartIcon className="absolute top-2 right-2 w-5 h-5 fill-current text-selvedge drop-shadow" />}
             </div>
             <div className="pt-3 flex-1 flex flex-col">

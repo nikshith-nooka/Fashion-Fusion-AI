@@ -62,7 +62,7 @@ export const TopBar: React.FC<{ activeView: View | undefined; setActiveView: (vi
             className="hidden sm:inline-flex"><HeartIcon className={`w-5 h-5 ${activeView === 'wishlist' ? 'fill-current text-selvedge' : ''}`} /></IconButton>
           <ThemeToggle />
           <button onClick={() => setActiveView('more')} aria-label="More: profile, library, trends and settings" title="More"
-            className="hidden lg:inline-flex h-10 items-center gap-2 pl-1 pr-3 ml-1 rounded-full border border-ink/15 hover:border-ink transition-colors">
+            className="hidden lg:inline-flex h-10 items-center gap-2 pl-1 pr-3 ml-1 rounded-ctl border border-ink/15 hover:border-ink transition-colors">
             <span className="w-8 h-8 rounded-full bg-ink text-bg text-sm font-medium flex items-center justify-center" aria-hidden="true">{username.charAt(0).toUpperCase()}</span>
             <span className="text-sm">More</span>
           </button>

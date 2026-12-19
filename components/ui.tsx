@@ -34,7 +34,7 @@ export const IconButton: React.FC<React.ButtonHTMLAttributes<HTMLButtonElement> 
 /** A choice that stays selected (aria-pressed). Used for occasions, styles, colours, sizes, filters. */
 export const Chip: React.FC<{ selected: boolean; onClick: () => void; children: React.ReactNode; className?: string; disabled?: boolean }> = ({ selected, onClick, children, className = '', disabled }) => (
   <button type="button" aria-pressed={selected} onClick={onClick} disabled={disabled}
-    className={`inline-flex items-center gap-2 min-h-10 coarse:min-h-11 px-4 rounded-full border text-sm transition-colors duration-150 disabled:opacity-45 ${selected ? 'bg-ink text-bg border-ink' : 'bg-transparent text-ink-2 border-ink/20 hover:border-ink hover:text-ink'} ${className}`}>
+    className={`inline-flex items-center gap-2 min-h-10 coarse:min-h-11 px-4 rounded-ctl border text-sm transition-colors duration-150 disabled:opacity-45 ${selected ? 'bg-ink text-bg border-ink' : 'bg-transparent text-ink-2 border-ink/20 hover:border-ink hover:text-ink'} ${className}`}>
     {children}
   </button>
 );
@@ -52,7 +52,9 @@ export const Field: React.FC<{ label: string; hint?: string; error?: string | nu
         {optional && <span className="text-ink-3 text-xs">Optional</span>}
       </div>
       {children({ id, 'aria-describedby': note, 'aria-invalid': !!error || undefined })}
-      {(error || hint) && <p id={note} className={`mt-2 text-xs ${error ? 'text-danger' : 'text-ink-3'}`}>{error || hint}</p>}
+      {error
+        ? <p id={note} className="mt-2 flex items-start gap-1.5 text-xs text-danger"><AlertIcon className="mt-px h-3.5 w-3.5 shrink-0" />{error}</p>
+        : hint && <p id={note} className="mt-2 text-xs text-ink-3">{hint}</p>}
     </div>
   );
 };
@@ -188,7 +190,7 @@ export const ShopNote: React.FC<{ className?: string }> = ({ className = '' }) =
 /** Where a price would be: the sample catalogue has none, so say so instead of inventing one. */
 export const PriceNote: React.FC<{ className?: string; what?: string }> = ({ className = '', what = 'Prices' }) => (
   <p className={`flex items-baseline gap-3 text-sm text-ink-2 border-t border-line pt-3 ${className}`}>
-    <span className="display text-lg text-ink-3" aria-hidden="true">—</span>
+    <span className="text-lg text-ink-3" aria-hidden="true">—</span>
     <span>{what} aren't available for this sample catalogue.</span>
   </p>
 );

@@ -30,7 +30,7 @@ export const ThemeProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     }
     localStorage.setItem('theme', theme);
     // The browser bar follows the app's theme, not only the system one.
-    document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', theme === 'dark' ? '#0c1020' : '#f3f4f7'));
+    document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', theme === 'dark' ? '#111317' : '#f7f7f5'));
   }, [theme]);
 
   const toggleTheme = () => {

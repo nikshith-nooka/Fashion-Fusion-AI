@@ -71,7 +71,7 @@ export const StyleQuiz: React.FC<{ setView: (view: View) => void }> = ({ setView
                     {styleDNA.colorPalette.hexCodes.map(hex => <span key={hex} className="flex-1" style={{ backgroundColor: hex }} />)}
                 </div>
                 <p className="text-sm text-ink-3 mt-2">{styleDNA.colorPalette.name}</p>
-                <ul className="flex flex-wrap gap-2 mt-6">{styleDNA.traits.map(t => <li key={t} className="text-sm px-3 py-1.5 rounded-full bg-sunk">{t}</li>)}</ul>
+                <ul className="flex flex-wrap gap-2 mt-6">{styleDNA.traits.map(t => <li key={t} className="text-sm px-3 py-1.5 rounded-ctl bg-sunk">{t}</li>)}</ul>
                 <div className="flex flex-col sm:flex-row gap-3 mt-10">
                     <Button size="lg" onClick={() => setView('stylist')}>Get a look in this style</Button>
                     <Button size="lg" variant="secondary" onClick={() => setView('dashboard')}>Go to home</Button>

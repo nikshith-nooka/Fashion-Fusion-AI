@@ -16,7 +16,7 @@ import { springs } from './motion';
 /** Every piece is your own: a look from your wardrobe. */
 export const allOwned = (items: ClothingItem[]) => items.length > 0 && items.every(i => i.image?.startsWith('data:'));
 
-const OwnTag: React.FC = () => <span className="inline-flex items-center border border-ink/20 text-ink-2 text-[0.6875rem] px-2 py-0.5 rounded-full">Your wardrobe</span>;
+const OwnTag: React.FC = () => <span className="inline-flex items-center border border-ink/20 text-ink-2 text-[0.6875rem] px-2 py-0.5 rounded-ctl">Your wardrobe</span>;
 
 /**
  * A look as an asymmetric collage of its real piece photos: the main garment large on the left, the rest stacked on
@@ -185,7 +185,7 @@ export const LookCard: React.FC<{ look: RankedOutfit; onOpen: () => void; score?
       <Swatches palette={look.palette} />
       {compare && (
         <button onClick={compare.toggle} aria-pressed={compare.on} disabled={!compare.on && compare.full}
-          className={`inline-flex items-center gap-1.5 h-9 coarse:h-11 px-3 text-xs rounded-full border transition-colors disabled:opacity-40 ${compare.on ? 'bg-ink text-bg border-ink' : 'border-ink/20 text-ink-2 hover:border-ink hover:text-ink'}`}>
+          className={`inline-flex items-center gap-1.5 h-9 coarse:h-11 px-3 text-xs rounded-ctl border transition-colors disabled:opacity-40 ${compare.on ? 'bg-ink text-bg border-ink' : 'border-ink/20 text-ink-2 hover:border-ink hover:text-ink'}`}>
           {compare.on ? <CheckIcon className="w-3.5 h-3.5" /> : <ColumnsIcon className="w-3.5 h-3.5" />}{compare.on ? 'Comparing' : 'Compare'}
           <span className="sr-only"> {look.name}</span>
         </button>

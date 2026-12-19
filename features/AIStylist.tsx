@@ -211,7 +211,7 @@ export const AIStylist: React.FC = () => {
                                 <label key={k} className="relative">
                                     <span className="sr-only">{k}</span>
                                     <select name={`list-${k}`} value={filters[k]} onChange={e => setFilter(k, e.target.value)}
-                                        className={`h-10 coarse:h-11 pl-4 pr-9 rounded-full border text-sm bg-transparent appearance-none ${filters[k] ? 'border-ink text-ink' : 'border-ink/20 text-ink-2'}`}>
+                                        className={`h-10 coarse:h-11 pl-4 pr-9 rounded-ctl border text-sm bg-transparent appearance-none ${filters[k] ? 'border-ink text-ink' : 'border-ink/20 text-ink-2'}`}>
                                         <option value="">{k === 'style' ? 'Any style' : k === 'colour' ? 'Any colour' : 'Any season'}</option>
                                         {facets[k].map(v => <option key={v} value={v}>{v}</option>)}
                                     </select>

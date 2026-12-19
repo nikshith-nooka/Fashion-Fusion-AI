@@ -11,7 +11,7 @@ import { useToast } from '../components/Toast';
 import { LookStrip } from '../components/OutfitCard';
 import { Button } from '../components/ui';
 import { dur, ease } from '../components/motion';
-import { CameraIcon, SendIcon, TrashIcon } from '../components/Icons';
+import { AlertIcon, CameraIcon, SendIcon, TrashIcon } from '../components/Icons';
 import type { RankedOutfit } from '../services/styleEngine';
 import type { ChatMessage, WardrobeItem } from '../types';
 
@@ -184,7 +184,9 @@ export const FusionBot: React.FC = () => {
               ) : (
                 <div className="max-w-2xl">
                   {msg.content ? (
-                    <p className={`leading-relaxed whitespace-pre-wrap ${msg.error ? 'text-danger' : ''}`}>{msg.content}</p>
+                    msg.error
+                      ? <p className="flex items-start gap-2 leading-relaxed whitespace-pre-wrap text-danger"><AlertIcon className="mt-1 h-4 w-4 shrink-0" />{msg.content}</p>
+                      : <p className="leading-relaxed whitespace-pre-wrap">{msg.content}</p>
                   ) : (
                     <span className="inline-flex gap-1.5 py-2" role="status" aria-label="FusionBot is answering">
                       {[0, 1, 2].map(i => <span key={i} className="w-1.5 h-1.5 rounded-full bg-ink-3 animate-pulse" style={{ animationDelay: `${i * 150}ms` }} />)}

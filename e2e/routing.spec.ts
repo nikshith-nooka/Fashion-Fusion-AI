@@ -57,3 +57,11 @@ test('sitemap and robots', async ({ request }) => {
   expect(await sitemap.text()).toContain('<loc>https://fashion.nikshith.cv/about</loc>');
   expect(await (await request.get('/robots.txt')).text()).toContain('Sitemap: https://fashion.nikshith.cv/sitemap.xml');
 });
+
+test('form errors show the alert icon with the words, never colour alone', async ({ page }) => {
+  await page.goto('/login');
+  await page.getByRole('button', { name: 'Log in', exact: true }).click();
+  const error = page.getByText('Enter your password.');
+  await expect(error).toBeVisible();
+  await expect(error.locator('svg')).toHaveCount(1);
+});

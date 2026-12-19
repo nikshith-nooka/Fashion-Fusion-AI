@@ -251,7 +251,7 @@ const Reveal: React.FC<{ draft: Preferences; hasDNA: boolean; busy: boolean; onF
             <LookCollage items={look.items} />
           </motion.div>
         ) : null}
-        {look && <figcaption className="mt-3 text-sm text-ink-2">Your first look: <span className="display text-lg text-ink">{look.name}</span></figcaption>}
+        {look && <figcaption className="mt-3 text-sm text-ink-2">Your first look: <span className="font-medium text-ink">{look.name}</span></figcaption>}
       </figure>
     </div>
   );

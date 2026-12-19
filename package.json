@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "deploy": "vite build && node cloudflare/prepare.mjs && npx wrangler@4 deploy --config .cloudflare/wrangler.json",
+    "deploy": "vite build && node cloudflare/prepare.mjs && npx wrangler@4 deploy --config .cloudflare/wrangler.json --message \"commit $(git rev-parse --short HEAD)$(git diff --quiet HEAD || echo ' + uncommitted changes')\"",
     "preview": "vite preview",
     "lint": "tsc --noEmit",
     "test": "vitest run",
@@ -14,8 +14,9 @@
     "fetch-chat-model": "node scripts/fetch-chat-model.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/archivo": "^5.3.1",
     "@fontsource-variable/bodoni-moda": "^5.3.1",
+    "@fontsource-variable/ibm-plex-sans": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
     "@huggingface/transformers": "^4.3.2",
     "dexie": "^4.4.7",
     "framer-motion": "11.2.12",

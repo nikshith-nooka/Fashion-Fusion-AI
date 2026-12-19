@@ -98,10 +98,10 @@ export const LookDetail: React.FC<{
             </AnimatePresence>
           </div>
           <div className="flex items-center justify-between mt-3">
-            <div role="group" aria-label="Show the look" className="inline-flex border border-ink/20 rounded-full p-0.5">
+            <div role="group" aria-label="Show the look" className="inline-flex border border-ink/20 rounded-ctl p-0.5">
               {([['pieces', 'Piece by piece', GridIcon], ['together', 'Together', LayersIcon]] as const).map(([id, label, Icon]) => (
                 <button key={id} aria-pressed={view === id} onClick={() => setView(id)}
-                  className={`h-9 coarse:h-11 px-3.5 rounded-full text-xs inline-flex items-center gap-1.5 transition-colors ${view === id ? 'bg-ink text-bg' : 'text-ink-2 hover:text-ink'}`}>
+                  className={`h-9 coarse:h-11 px-3.5 rounded-ctl text-xs inline-flex items-center gap-1.5 transition-colors ${view === id ? 'bg-ink text-bg' : 'text-ink-2 hover:text-ink'}`}>
                   <Icon className="w-3.5 h-3.5" />{label}
                 </button>
               ))}

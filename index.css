@@ -1,48 +1,52 @@
-@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource-variable/ibm-plex-sans';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
 @import '@fontsource-variable/bodoni-moda/opsz.css';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Palette: atelier. Warm ivory paper, charcoal ink, an umber thread for links and selection, camel for rules,
-   oxblood for the things you love. Channels are RGB so Tailwind can add opacity. Dark is charcoal with ivory type. */
+/* Ledger theme (shared across the portfolio): cool neutrals, IBM Plex Sans and Plex Mono, one accent per app.
+   Fashion Fusion's accent is oxblood; Bodoni Moda stays for headings only. Channels are RGB so Tailwind can add
+   opacity. Every pair is checked by ledger_contrast.py in the Smart Snack repo (frontend/scripts). */
 :root {
-  --bg: 245 240 231;
-  --surface: 251 248 243;
-  --sunk: 236 229 216;
-  --tile: 239 233 222;
-  --line: 221 212 196;
-  --ink: 29 27 24;
-  --ink-2: 75 70 63;
-  --ink-3: 104 97 87;
-  --accent: 92 74 54;
-  --on-accent: 251 248 243;
-  --accent-soft: 232 222 205;
-  --camel: 176 148 112;
-  --selvedge: 122 46 42;
-  --ok: 52 96 60;
-  --danger: 160 38 38;
-  --danger-soft: 245 226 220;
-  --shadow: 41 33 24;
+  --bg: 247 247 245;        /* page    #F7F7F5 */
+  --surface: 255 255 255;   /* card    #FFFFFF */
+  --sunk: 239 239 236;      /* sunk    #EFEFEC */
+  --tile: 239 239 236;      /* product tiles (photos multiply onto it) */
+  --line: 227 228 225;      /* rule    #E3E4E1 */
+  --ink: 22 24 29;          /* #16181D, 16.6:1 */
+  --ink-2: 74 79 89;        /* #4A4F59, 7.7:1 */
+  --ink-3: 94 99 109;       /* #5E636D, 5.6:1 */
+  --accent: 142 44 62;      /* oxblood #8E2C3E, 7.6:1; white text on it 8.1:1 */
+  --on-accent: 255 255 255;
+  --accent-soft: 245 230 233;
+  --camel: 139 143 152;     /* thin rules and bullets, now a neutral */
+  --selvedge: 142 44 62;    /* the things you love: the accent */
+  --ok: 30 122 60;          /* #1E7A3C, 5.0:1 */
+  --danger: 180 35 24;      /* #B42318, 6.1:1; CIEDE2000 15 from the oxblood, and always with an icon */
+  --danger-soft: 252 233 230;
+  --shadow: 22 24 29;
   color-scheme: light;
 }
+
 .dark {
-  --bg: 22 20 18;
-  --surface: 30 27 24;
-  --sunk: 40 36 32;
-  --tile: 232 225 213;
-  --line: 58 52 45;
-  --ink: 241 235 224;
-  --ink-2: 205 196 182;
-  --ink-3: 168 159 145;
-  --accent: 214 184 144;
-  --on-accent: 22 20 18;
-  --accent-soft: 52 45 37;
-  --camel: 150 124 92;
-  --selvedge: 228 160 150;
-  --ok: 150 200 150;
-  --danger: 240 150 140;
-  --danger-soft: 62 30 28;
+  --bg: 17 19 23;           /* #111317 */
+  --surface: 24 27 32;      /* #181B20 */
+  --sunk: 32 36 42;
+  --tile: 230 231 227;      /* stays light so white-background product photos still multiply cleanly */
+  --line: 42 46 53;
+  --ink: 236 237 239;       /* 15.9:1 */
+  --ink-2: 169 174 184;     /* 8.4:1 */
+  --ink-3: 140 145 155;     /* #8C919B, 5.9:1 */
+  --accent: 206 97 117;     /* #CE6175, 5.0:1; page-colour text on it 5.0:1 */
+  --on-accent: 17 19 23;
+  --accent-soft: 52 30 35;
+  --camel: 110 115 125;
+  --selvedge: 206 97 117;
+  --ok: 111 207 138;        /* #6FCF8A, 9.7:1 */
+  --danger: 255 138 122;    /* #FF8A7A, 8.1:1 */
+  --danger-soft: 64 28 24;
   --shadow: 0 0 0;
   color-scheme: dark;
 }
@@ -51,7 +55,6 @@
   html, body, #root { min-height: 100%; }
   body {
     @apply bg-bg text-ink font-sans antialiased;
-    font-stretch: 100%;
   }
   ::selection { background: rgb(var(--accent) / 0.2); }
   input, textarea, select { caret-color: rgb(var(--accent)); }
@@ -65,7 +68,7 @@
   /* Display type: Bodoni Moda; its optical size follows the font size, so big headlines get the hairline contrast. */
   .display { font-family: 'Bodoni Moda Variable', Didot, Georgia, serif; font-weight: 470; letter-spacing: -0.012em; font-optical-sizing: auto; }
   .display-tight { letter-spacing: -0.025em; line-height: 0.98; }
-  /* The old selvedge thread is now a plain umber rule (no gradients in this system). */
+  /* The selvedge thread is a plain oxblood rule (no gradients in this system). */
   .selvedge { background: rgb(var(--accent)); }
   /* Product photos have white backgrounds; multiply lets the warm tile show through. */
   .product { mix-blend-mode: multiply; }
@@ -74,7 +77,7 @@
     background-size: 200% 100%;
     @apply animate-shimmer;
   }
-  .num { font-variant-numeric: tabular-nums lining-nums; }
+  .num { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums lining-nums; }
   /* A text link that draws its underline from the left on hover. */
   .link-quiet { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size 220ms cubic-bezier(0.23, 1, 0.32, 1); }
   .link-quiet:hover, .link-quiet:focus-visible { background-size: 100% 1px; }

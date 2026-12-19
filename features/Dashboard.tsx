@@ -195,7 +195,7 @@ export const Dashboard: React.FC<{ setView: (view: View) => void }> = ({ setView
           <p className="text-ink-2 mt-4 max-w-prose leading-relaxed line-clamp-4">{inspiration.description}</p>
           {inspiration.keyElements.length > 0 && (
             <ul className="mt-6 flex flex-wrap gap-2" aria-label="Key pieces">
-              {inspiration.keyElements.slice(0, 6).map(k => <li key={k} className="rounded-full border border-line px-3 py-1.5 text-sm">{k}</li>)}
+              {inspiration.keyElements.slice(0, 6).map(k => <li key={k} className="rounded-ctl border border-line px-3 py-1.5 text-sm">{k}</li>)}
             </ul>
           )}
           <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm">
@@ -240,7 +240,7 @@ export const Dashboard: React.FC<{ setView: (view: View) => void }> = ({ setView
           {trends.cards.slice(0, 4).map(c => (
             <li key={c.styleName} className="flex flex-col">
               {c.image ? <ProductImage src={c.image} alt="" className="aspect-[3/4] bg-tile" /> : <div className="aspect-[3/4] bg-tile" />}
-              <p className="mt-3 flex items-baseline gap-3"><span className="display text-3xl num">{c.rank}</span><span className="display text-xl leading-tight">{c.styleName}</span></p>
+              <p className="mt-3 flex items-baseline gap-3"><span className="text-3xl num">{c.rank}</span><span className="display text-xl leading-tight">{c.styleName}</span></p>
               <p className="text-xs text-ink-3 mt-1 num">{c.monthlyReaders.toLocaleString()} readers a month, {c.change >= 0 ? 'up' : 'down'} {Math.abs(Math.round(c.change))}%</p>
               <a href={c.source.uri} target="_blank" rel="noopener noreferrer" className="link-quiet text-sm mt-2 self-start">Read about it<span className="sr-only"> on Wikipedia</span><WebLinkNote /></a>
             </li>

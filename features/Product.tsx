@@ -116,7 +116,7 @@ export const Product: React.FC = () => {
             {!styled && !error && [0, 1, 2].map(i => <span key={i} className="skeleton w-16 sm:w-20 aspect-[3/4] rounded-ctl" aria-hidden="true" />)}
           </div>
           {shown > 0 && gallery[shown - 1] && (
-            <p className="mt-3 text-sm text-ink-2">Worn in <button className="link-quiet display text-base text-ink" onClick={() => { setOpen(gallery[shown - 1]); toLooks(); }}>{gallery[shown - 1].name}</button></p>
+            <p className="mt-3 text-sm text-ink-2">Worn in <button className="link-quiet font-medium text-ink" onClick={() => { setOpen(gallery[shown - 1]); toLooks(); }}>{gallery[shown - 1].name}</button></p>
           )}
         </div>
         <div>

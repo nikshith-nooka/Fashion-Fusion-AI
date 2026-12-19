@@ -70,7 +70,7 @@ export const FashionLibrary: React.FC = () => {
                                 <p className="text-ink-2 leading-relaxed whitespace-pre-wrap max-w-prose">{result.description}</p>
                                 <h3 className="text-sm font-semibold mt-8 mb-3">Key elements</h3>
                                 <ul className="flex flex-wrap gap-2">
-                                    {result.keyElements.map(t => <li key={t} className="text-sm px-3 py-1.5 rounded-full bg-sunk">{t}</li>)}
+                                    {result.keyElements.map(t => <li key={t} className="text-sm px-3 py-1.5 rounded-ctl bg-sunk">{t}</li>)}
                                 </ul>
                                 {result.sources.map(s => (
                                     <a key={s.uri} href={s.uri} target="_blank" rel="noopener noreferrer" className="mt-8 inline-flex items-center gap-1.5 text-sm text-ink-2 hover:text-ink underline">
@@ -102,7 +102,7 @@ export const FashionLibrary: React.FC = () => {
                     {ALL.map(s => (
                         <li key={s}>
                             <button onClick={() => search(s)} disabled={isLoading}
-                                className={`text-sm px-3.5 py-2 rounded-full border transition-colors ${result?.styleName === s ? 'bg-ink text-bg border-ink' : 'bg-surface border-line text-ink-2 hover:text-ink hover:border-ink-3'}`}>{s}</button>
+                                className={`text-sm px-3.5 py-2 rounded-ctl border transition-colors ${result?.styleName === s ? 'bg-ink text-bg border-ink' : 'bg-surface border-line text-ink-2 hover:text-ink hover:border-ink-3'}`}>{s}</button>
                         </li>
                     ))}
                 </ul>

@@ -168,7 +168,7 @@ export const WardrobeGaps: React.FC<{ onAdd: () => void }> = ({ onAdd }) => {
                   <div>
                     <p className="text-xs font-semibold text-ink-3">#{n + 1}</p>
                     <h3 className="display text-2xl mt-0.5">{g.colour} {g.type}</h3>
-                    <p className="mt-2"><span className="display text-2xl num">+{g.added}</span> <span className="text-sm text-ink-2">new {g.added === 1 ? 'outfit' : 'outfits'}</span></p>
+                    <p className="mt-2"><span className="text-2xl num">+{g.added}</span> <span className="text-sm text-ink-2">new {g.added === 1 ? 'outfit' : 'outfits'}</span></p>
                     <p className="text-xs text-ink-3 mt-1">{occasions.filter(o => g.byOccasion[o]).map(o => `${short(o)} +${g.byOccasion[o]}`).join(', ')}</p>
                     <MyntraLink item={{ colour: g.colour, type: g.type, gender: lines.length === 1 ? lines[0] : undefined }} className="text-sm mt-3" />
                   </div>

@@ -190,7 +190,7 @@ export const Profile: React.FC<{ setView: (view: View) => void }> = ({ setView }
         <div className="space-y-6">
           <Card className="p-5 sm:p-6">
             <div className="flex items-center gap-3">
-              <span className="w-12 h-12 rounded-full bg-ink text-bg display text-xl flex items-center justify-center shrink-0">{username.charAt(0).toUpperCase()}</span>
+              <span className="w-12 h-12 rounded-full bg-ink text-bg font-semibold text-xl flex items-center justify-center shrink-0">{username.charAt(0).toUpperCase()}</span>
               <div className="min-w-0">
                 <p className="font-semibold truncate">{username}</p>
                 <p className="text-sm text-ink-3 truncate">{email ?? (uid === 'guest' ? 'Guest' : 'Signs in with name')}</p>
@@ -214,7 +214,7 @@ export const Profile: React.FC<{ setView: (view: View) => void }> = ({ setView }
                   {styleDNA.colorPalette.hexCodes.map(hex => <span key={hex} className="h-8 flex-1 rounded-md border border-ink/10" style={{ backgroundColor: hex }} />)}
                 </div>
                 <p className="text-xs text-ink-3 mt-2">{styleDNA.colorPalette.name}</p>
-                <div className="flex flex-wrap gap-1.5 mt-4">{styleDNA.traits.map(t => <span key={t} className="text-xs font-medium px-2.5 py-1 rounded-full bg-sunk">{t}</span>)}</div>
+                <div className="flex flex-wrap gap-1.5 mt-4">{styleDNA.traits.map(t => <span key={t} className="text-xs font-medium px-2.5 py-1 rounded-ctl bg-sunk">{t}</span>)}</div>
                 <Button variant="secondary" className="w-full mt-5" onClick={() => setView('quiz')}>Retake the quiz</Button>
               </>
             ) : (

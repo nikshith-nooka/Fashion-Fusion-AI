@@ -22,7 +22,7 @@ export const AppStatus: React.FC = () => {
       )}
       {needRefresh && (
         <div role="alert" className="fixed z-[60] inset-x-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] lg:bottom-6 lg:left-auto lg:right-6 md:left-auto md:w-96 flex items-center gap-3 rounded-card bg-surface border border-line shadow-pop p-4">
-          <p className="flex-1 display text-lg">A new version is ready.</p>
+          <p className="flex-1 font-medium">A new version is ready.</p>
           <Button size="sm" variant="ghost" onClick={() => setNeedRefresh(false)}>Later</Button>
           <Button size="sm" onClick={() => updateServiceWorker(true)}>Refresh</Button>
         </div>

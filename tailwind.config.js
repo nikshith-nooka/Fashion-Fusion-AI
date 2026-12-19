@@ -15,7 +15,8 @@ export default {
         selvedge: v('selvedge'), ok: v('ok'), danger: v('danger'), 'danger-soft': v('danger-soft'),
       },
       fontFamily: {
-        sans: ['"Archivo Variable"', 'system-ui', 'sans-serif'],
+        sans: ['"IBM Plex Sans Variable"', 'system-ui', 'sans-serif'],
+        mono: ['"IBM Plex Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
         display: ['"Bodoni Moda Variable"', 'Didot', 'Georgia', 'serif'],
       },
       fontSize: {
@@ -32,9 +33,9 @@ export default {
         '6xl': ['5.25rem', { lineHeight: '5.2rem' }],
       },
       maxWidth: { page: '88rem' },
-      borderRadius: { card: '3px', ctl: '2px' },
+      borderRadius: { card: '0.5rem', ctl: '0.375rem' }, // Ledger: square-ish, same as every app
       boxShadow: {
-        lift: '0 1px 1px rgb(var(--shadow) / 0.04), 0 10px 30px -18px rgb(var(--shadow) / 0.22)',
+        lift: '0 1px 2px rgb(var(--shadow) / 0.06)', // Ledger: flat cards, a hairline of shadow
         pop: '0 2px 4px rgb(var(--shadow) / 0.06), 0 30px 60px -24px rgb(var(--shadow) / 0.35)',
       },
       transitionTimingFunction: { out: 'cubic-bezier(0.23, 1, 0.32, 1)', drawer: 'cubic-bezier(0.32, 0.72, 0, 1)' },
