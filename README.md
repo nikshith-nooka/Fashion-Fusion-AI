@@ -66,6 +66,10 @@ On a phone:
 | Profile | `/profile` | Every onboarding answer, editable in place, plus body shape, account, Style DNA and "Your data": download my data (JSON), clear my answers, delete my account (guests: clear guest data; server accounts confirm with the password and are deleted on the server too), "Account and sync" (account kind, last sync, changes waiting, Sync now, Sign out of all devices, or Move to a server account) and "Offline" (download photos and models, storage used, Install app) |
 | More | `/more` | On phones: shop, wishlist, saved looks, FusionBot and the other screens that are not in the bottom tab bar, theme and log out |
 | Photo corrections | `/corrections` | Your own wardrobe photo corrections, exported as JSON to retrain the classifier |
+| About | `/about` (signed in or out) | What answers each part of the app, the wardrobe classifier's test results next to two baselines, data and licences, limits |
+| Not found | any other address | "There's nothing on this page", signed in or out; the site answers these with HTTP 404 |
+
+Signed out, an app address (say `/wardrobe`) goes to `/login?next=%2Fwardrobe`, and logging in (after the setup questions, for a new account) lands on that page. `next` only ever points inside the site. Every page has its own title. `sitemap.xml` lists the public pages.
 
 On phones and tablets the main screens (Home, Discover, Studio, Wardrobe, Chat, More) sit in a bottom tab bar; on wide screens they are in a top bar. Light and dark themes follow the system setting and can be switched in the app. Product photos are the real catalogue photos; shop links say "Search on Myntra" and open a search, because the listings are from 2011 to 2017 and prices or stock are not known.
 
@@ -453,6 +457,16 @@ docker compose up -d --build  # Nginx, API, MongoDB, Redis on http://localhost:8
 |---|---|---|---|---|
 | Product photos (Myntra) | 1,941 | 0.980 | 0.945 | 0.893 |
 | Phone photos of real clothes | 672 | 0.960 | 0.913 | 0.925 |
+
+**Baselines on the same 2,613 test photos** (`ml/train_garments.py`, in [ml/reports/garments.json](ml/reports/garments.json)):
+
+| Model | Category accuracy | Category macro-F1 | Type accuracy | Type macro-F1 |
+|---|---|---|---|---|
+| Trained heads (the app) | 0.975 | 0.936 | 0.901 | 0.879 |
+| Nearest class average of the same DINOv2 features | 0.845 | 0.767 | 0.765 | 0.731 |
+| Always the most common class | 0.308 | 0.079 | 0.144 | 0.007 |
+
+The heads beat the features-only baseline by 13 points on category and 14 on type. Re-running the whole pipeline from the pinned data (19 December 2026) gave a `garment-heads.json` byte-identical to the committed one.
 
 Validation (used to choose settings): category macro-F1 0.936, type macro-F1 0.876. Below 0.55 confidence the item is filed as "Unknown"; 99.4 % of test photos get a category, and 97.7 % of those are right.
 

@@ -67,11 +67,11 @@ https://fashion.nikshith.cv is the Cloudflare Worker `nikshith-fashion` (deploye
 
 | # | Pri | Fix | Size | Status |
 |---|---|---|---|---|
-| 1 | P0 | Admin: no privilege from a username; the screen shows only the signed-in account's own corrections (export kept) | S | |
-| 2 | P0 | Log in returns to the page asked for | S | |
-| 3 | P0 | Real 404 page for unknown URLs, and status 404 from the Worker | S | |
-| 4 | P1 | Baselines for the wardrobe classifier on the same test split (majority class, nearest class centroid on the same features), in `ml/reports/garments.json`; re-run training from the pinned data to confirm the published numbers | M | |
-| 5 | P1 | `/about` page: the model, data, licences, metrics and baselines, checked against `garments.json` by a test | S | |
-| 6 | P1 | Source labels: FusionBot replies name where the answer came from; the wardrobe check dialog says the trained classifier read the photo and that colour is a rule | S | |
-| 7 | P1 | Per-screen `<title>` and description; `sitemap.xml`; robots `Sitemap:` line | S | |
+| 1 | P0 | Admin: no privilege from a username; the screen shows only the signed-in account's own corrections (export kept) | S | ✅ VERIFIED: unit test (another account sees none of your corrections); e2e `/admin` is a 404 |
+| 2 | P0 | Log in returns to the page asked for | S | ✅ VERIFIED: e2e `routing.spec.ts` (deep link → log in → setup → `/wardrobe`; `?next=//evil.example` stays on site) |
+| 3 | P0 | Real 404 page for unknown URLs, and status 404 from the Worker | S | ✅ VERIFIED locally (e2e, logged in and out); live status in section g |
+| 4 | P1 | Baselines for the wardrobe classifier on the same test split (majority class, nearest class centroid on the same features), in `ml/reports/garments.json`; re-run training from the pinned data to confirm the published numbers | M | ✅ VERIFIED: full re-run byte-identical; heads 0.975 / 0.901 vs nearest centroid 0.845 / 0.765 vs majority 0.308 / 0.144 |
+| 5 | P1 | `/about` page: the model, data, licences, metrics and baselines, checked against `garments.json` by a test | S | ✅ VERIFIED: e2e; `tests/about.test.ts` checks the numbers against the report |
+| 6 | P1 | Source labels: FusionBot replies name where the answer came from; the wardrobe check dialog says the trained classifier read the photo and that colour is a rule | S | ✅ VERIFIED: unit test per source; e2e "Source: Style library (Wikipedia)" |
+| 7 | P1 | Per-screen `<title>` and description; `sitemap.xml`; robots `Sitemap:` line | S | ✅ VERIFIED locally: unit + e2e |
 | 8 | P2 | Shared design system (after the theme is chosen) | L | waiting for the theme pick |

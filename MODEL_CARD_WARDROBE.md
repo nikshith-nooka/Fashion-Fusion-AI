@@ -42,7 +42,17 @@ Honesty note: the Fashion Product Images test split had also been scored once in
 | Phone photos (clothing dataset) | 672 | 0.960 | 0.913 | 99.0 % | 96.5 % | 0.925 (573 typed) | 0.761 |
 | Both | 2,613 | 0.975 | 0.936 | 99.4 % | 97.7 % | 0.901 | 0.879 |
 
-Type top-3 accuracy is 0.990. Full confusion matrices and per-class F1 are in [ml/reports/garments.md](ml/reports/garments.md).
+Type top-3 accuracy is 0.990.
+
+### Baselines (same test photos)
+
+| Model | Category accuracy | Category macro-F1 | Type accuracy | Type macro-F1 |
+|---|---|---|---|---|
+| Trained heads | 0.975 | 0.936 | 0.901 | 0.879 |
+| Nearest class centroid, same standardised features | 0.845 | 0.767 | 0.765 | 0.731 |
+| Majority class | 0.308 | 0.079 | 0.144 | 0.007 |
+
+Per test set (product photos, phone photos) in [ml/reports/garments.md](ml/reports/garments.md). The nearest-centroid baseline shows how much the DINOv2 features alone carry; the heads add 13 points of category accuracy and 14 of type accuracy over it. Reproduced from the pinned data on 2026-12-19: the retrained `garment-heads.json` is byte-identical to the committed file. Full confusion matrices and per-class F1 are in [ml/reports/garments.md](ml/reports/garments.md).
 
 Weakest spots:
 
