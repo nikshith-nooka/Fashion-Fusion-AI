@@ -65,7 +65,7 @@ export function useServerReachable(): boolean | null {
 }
 
 export const Masthead: React.FC = () => (
-  <header className="mx-auto max-w-page px-5 sm:px-8 h-16 lg:h-20 flex items-center gap-4">
+  <header className="mx-auto w-full max-w-page px-5 sm:px-8 h-16 lg:h-20 flex items-center gap-4">
     <Link to="/" aria-label="Fashion Fusion, home"><Wordmark className="text-[1.3rem] sm:text-[1.55rem]" /></Link>
     <nav aria-label="Account" className="ml-auto flex items-center gap-0 sm:gap-3">
       <Link to="/login" className="h-11 px-2 sm:px-3 inline-flex items-center text-sm whitespace-nowrap link-quiet">Log in</Link>
