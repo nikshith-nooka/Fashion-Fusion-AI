@@ -60,7 +60,7 @@ const ItemDialog: React.FC<{ state: DialogState; onSave: (d: Draft) => Promise<v
         } finally { setBusy(false); }
     };
     const title = state.mode === 'add' ? 'Add a piece' : state.mode === 'check' ? 'Check what we read' : 'Edit piece';
-    const intro = state.mode === 'add' ? 'No photo needed. We draw a tile in its colour.' : state.mode === 'check' ? 'Fix anything we got wrong. Your fixes help us read photos better.' : 'Change any detail.';
+    const intro = state.mode === 'add' ? 'No photo needed. We draw a tile in its colour.' : state.mode === 'check' ? 'Category and type were read by the classifier trained here; the colour by a written rule. Fix anything we got wrong: your fixes help us read photos better.' : 'Change any detail.';
 
     return (
         <dialog ref={ref} onClose={onClose} onClick={e => { if (e.target === ref.current && !busy) onClose(); }} aria-labelledby="item-title"

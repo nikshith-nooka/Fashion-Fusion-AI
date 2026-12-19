@@ -96,7 +96,20 @@ export function pieceForMatch(message: string, p: UserProfile): { piece: Piece; 
   return item ? { piece: pieceFromCatalog(item), owned: false } : null;
 }
 
-export interface Reply { text: string | AsyncIterable<string>; looks?: RankedOutfit[] }
+/** Where an answer came from, shown under it (FusionBot) and explained on /about. */
+export type AnswerSource = 'rules' | 'library' | 'notes' | 'notes-model' | 'notes-cloud' | 'rules-cloud' | 'classifier';
+export const SOURCE_LABEL: Record<AnswerSource, string> = {
+  rules: 'Written rules over the catalogue and your profile',
+  library: 'Style library (Wikipedia)',
+  notes: 'Written style notes, found by a sentence model',
+  'notes-model': 'Written style notes, phrased by an on-device language model',
+  'notes-cloud': 'Written style notes, phrased by cloud AI (Gemini)',
+  'rules-cloud': 'Written rules; the description is by cloud AI (Gemini)',
+  classifier: 'Photo read by the classifier trained here; looks from written rules',
+};
+
+/** `source` defaults to 'rules': the intent rules and the stylist engine answer everything that names no other source. */
+export interface Reply { text: string | AsyncIterable<string>; looks?: RankedOutfit[]; source?: AnswerSource }
 
 async function answer(session: ChatSession, message: string): Promise<Reply> {
   const p = session.profile;
@@ -143,14 +156,14 @@ async function answer(session: ChatSession, message: string): Promise<Reply> {
     case 'outfit': {
       const looks = await rankOutfits({ ...req, mood: message, occasion: occasionOf(message, p) }, { n: 3, seed: Date.now() % 1000 });
       if (!looks.length) return { text: "I couldn't put a look together for that. Try naming the occasion, like office, date night or a wedding." };
-      const description = await cloudDescribe({ name: looks[0].name, items: looks[0].items.map(i => ({ name: i.name, description: i.description.slice(0, 1000) })) }, message) ?? looks[0].description;
-      return { text: `${pick(OPENERS)} try the "${looks[0].name}".\n${bullets(looks[0])}\n${description}`, looks };
+      const cloud = await cloudDescribe({ name: looks[0].name, items: looks[0].items.map(i => ({ name: i.name, description: i.description.slice(0, 1000) })) }, message);
+      return { text: `${pick(OPENERS)} try the "${looks[0].name}".\n${bullets(looks[0])}\n${cloud ?? looks[0].description}`, looks, source: cloud ? 'rules-cloud' : 'rules' };
     }
     case 'style': {
       const { style, exact } = await findStyle(message.replace(/\b(what is|what's|whats|tell me about|explain|define|the|style|aesthetic|fashion|look)\b|\?/gi, ' '));
       if (exact) {
         const intro = style.description.split(/(?<=[.!?])\s+/).slice(0, 2).join(' ');
-        return { text: `${intro} Key pieces: ${style.keyElements.slice(0, 4).join(', ').toLowerCase()}. Search "${style.styleName}" in the Fashion Library for a full look.` };
+        return { text: `${intro} Key pieces: ${style.keyElements.slice(0, 4).join(', ').toLowerCase()}. Search "${style.styleName}" in the Fashion Library for a full look.`, source: 'library' };
       }
       break;
     }
@@ -163,19 +176,19 @@ async function answer(session: ChatSession, message: string): Promise<Reply> {
   const plain = `${pick(OPENERS)} ${hits[0].note.a}`;
   const notes = hits.filter(h => h.score >= NOTE_THRESHOLD).map(h => h.note.a);
   const cloud = await cloudChat(message, { answer: plain, notes }, { username: p.username, ...(p.styleDNA ? { styleDNA: p.styleDNA.title } : {}) });
-  if (cloud) return { text: cloud };
-  if (await chatModelAvailable()) return { text: withFallback(generate(session, message, notes), plain) };
-  return { text: plain };
+  if (cloud) return { text: cloud, source: 'notes-cloud' };
+  if (await chatModelAvailable()) return { text: withFallback(generate(session, message, notes), plain), source: 'notes-model' };
+  return { text: plain, source: 'notes' };
 }
 
 /** Looks built around a piece read from a photo (the wardrobe reader), before or after it is added to the wardrobe. */
-export async function looksForPhoto(session: ChatSession, item: WardrobeItem): Promise<{ text: string; looks: RankedOutfit[] }> {
+export async function looksForPhoto(session: ChatSession, item: WardrobeItem): Promise<{ text: string; looks: RankedOutfit[]; source: AnswerSource }> {
   const piece = { ...pieceFromWardrobe(item), owned: true };
   const looks = await rankOutfits({ ...baseRequest(session.profile), anchor: piece, useWardrobe: true }, { n: 3, seed: 1 });
   const what = `${item.color.toLowerCase()} ${(item.type ?? item.category).toLowerCase()}`;
   return looks.length
-    ? { text: `That looks like a ${what}. Here is how I'd wear it.`, looks }
-    : { text: `That looks like a ${what}, but I couldn't build a complete look around it. If I read it wrong, add it in Wardrobe and correct the type.`, looks };
+    ? { text: `That looks like a ${what}. Here is how I'd wear it.`, looks, source: 'classifier' }
+    : { text: `That looks like a ${what}, but I couldn't build a complete look around it. If I read it wrong, add it in Wardrobe and correct the type.`, looks, source: 'classifier' };
 }
 
 /** If the chat model fails before its first word (e.g. it cannot load on this device), answer with the note itself. */
@@ -189,12 +202,12 @@ async function* withFallback(gen: AsyncGenerator<string>, fallback: string): Asy
   }
 }
 
-/** Streams the reply as { text } chunks; the first chunk also carries the looks behind the answer, when there are any. */
-export async function* sendMessageStream(session: ChatSession, message: string): AsyncGenerator<{ text: string; looks?: RankedOutfit[] }> {
+/** Streams the reply as { text } chunks; the first chunk also carries the answer's source and its looks, when there are any. */
+export async function* sendMessageStream(session: ChatSession, message: string): AsyncGenerator<{ text: string; looks?: RankedOutfit[]; source?: AnswerSource }> {
   const reply = await answer(session, message);
   let full = '';
   let first = true;
-  const extra = () => (first && reply.looks ? { looks: reply.looks } : {});
+  const extra = () => (first ? { source: reply.source ?? 'rules', ...(reply.looks ? { looks: reply.looks } : {}) } : {});
   if (typeof reply.text === 'string') {
     full = reply.text;
     for (const word of reply.text.split(/(?<=\s)/)) { yield { text: word, ...extra() }; first = false; } // word by word, so it reads like a reply

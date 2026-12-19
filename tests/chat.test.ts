@@ -109,3 +109,17 @@ describe('FusionBot suggested prompts', () => {
     expect(r.looks).toHaveLength(3);
   });
 });
+
+describe('FusionBot says where each answer came from', () => {
+  async function sourceOf(message: string) {
+    for await (const c of sendMessageStream(startChat(profile), message)) if (c.source) return c.source;
+    return undefined;
+  }
+  it('labels rules, the style library and the written notes', async () => {
+    expect(await sourceOf('what should I wear to the office tomorrow?')).toBe('rules');
+    expect(await sourceOf('what is my style dna')).toBe('rules');
+    expect(await sourceOf('what is cottagecore')).toBe('library');
+    expect(await sourceOf('how should I store my silk sari')).toBe('notes'); // no local model or cloud AI in tests
+    expect(await sourceOf('what is the capital of peru')).toBe('rules'); // the "not my area" reply is written
+  });
+});

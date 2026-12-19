@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { startChat, sendMessageStream, looksForPhoto, type ChatSession } from '../services/chat';
+import { Link } from 'react-router-dom';
+import { startChat, sendMessageStream, looksForPhoto, SOURCE_LABEL, type AnswerSource, type ChatSession } from '../services/chat';
 import { analyzeClothingImage } from '../services/garments';
 import { generateImageForOutfit } from '../services/collage';
 import { useProfile } from '../contexts/ProfileContext';
@@ -14,7 +15,7 @@ import { CameraIcon, SendIcon, TrashIcon } from '../components/Icons';
 import type { RankedOutfit } from '../services/styleEngine';
 import type { ChatMessage, WardrobeItem } from '../types';
 
-type Msg = ChatMessage & { looks?: RankedOutfit[]; photo?: string; error?: boolean; addable?: boolean };
+type Msg = ChatMessage & { looks?: RankedOutfit[]; photo?: string; error?: boolean; addable?: boolean; source?: AnswerSource };
 
 /** Each prompt maps to an answer the bot really gives (see the "suggested prompts" tests). */
 const PROMPTS = ['What should I wear today?', 'What should I wear to a college event?', 'Match these black trousers', 'Give me five combinations from my wardrobe', 'How do I build a minimal wardrobe?'];
@@ -95,7 +96,7 @@ export const FusionBot: React.FC = () => {
       let reply = '';
       for await (const chunk of sendMessageStream(session, text)) {
         reply += chunk.text;
-        update(`${id}m`, chunk.looks ? { content: reply, looks: chunk.looks } : { content: reply });
+        update(`${id}m`, { content: reply, ...(chunk.looks ? { looks: chunk.looks } : {}), ...(chunk.source ? { source: chunk.source } : {}) });
       }
     } catch (error) {
       console.error(error);
@@ -117,7 +118,7 @@ export const FusionBot: React.FC = () => {
       const { features: _f, ...data } = await analyzeClothingImage(file);
       files.current.set(`${id}m`, { file, data });
       const r = await looksForPhoto(session, { ...data, id: `photo-${id}`, imageUrl: photo });
-      update(`${id}m`, { content: r.text, looks: r.looks, addable: true });
+      update(`${id}m`, { content: r.text, looks: r.looks, addable: true, source: r.source });
     } catch (e) {
       console.error(e);
       update(`${id}m`, { content: "I couldn't read that photo. Try a clear, well-lit picture of one piece on a plain background.", error: true });
@@ -188,6 +189,9 @@ export const FusionBot: React.FC = () => {
                     <span className="inline-flex gap-1.5 py-2" role="status" aria-label="FusionBot is answering">
                       {[0, 1, 2].map(i => <span key={i} className="w-1.5 h-1.5 rounded-full bg-ink-3 animate-pulse" style={{ animationDelay: `${i * 150}ms` }} />)}
                     </span>
+                  )}
+                  {msg.source && msg.content && !msg.error && (
+                    <p className="mt-2 text-xs text-ink-3"><Link to="/about" className="link-quiet">Source: {SOURCE_LABEL[msg.source]}</Link></p>
                   )}
                   {!!msg.looks?.length && (
                     <ul className="rail flex gap-4 overflow-x-auto mt-4 pb-1" aria-label="Looks">
