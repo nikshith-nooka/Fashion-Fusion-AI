@@ -1,4 +1,4 @@
-# Wardrobe classifier: test report (2026-12-14)
+# Wardrobe classifier: test report (2026-12-19)
 
 Features: dinov2-small int8 ONNX, [CLS, mean patch] (768).
 Split sizes: {'fpi/train': 7272, 'fpi/test': 1941, 'fpi/val': 1546, 'cd/train': 3211, 'cd/val': 669, 'cd/test': 672}. Feedback rows in train: 0.
@@ -17,6 +17,20 @@ Unsure threshold (category confidence): 0.55
 | fpi | 1941 | 0.9799 | 0.9447 | 0.9954 | 0.9808 | 0.8934 | 0.8864 |
 | cd | 672 | 0.9598 | 0.9127 | 0.9896 | 0.9654 | 0.925 | 0.761 |
 | all | 2613 | 0.9747 | 0.9356 | 0.9939 | 0.9769 | 0.9006 | 0.8785 |
+
+## Baselines (same test photos)
+
+| model | set | category acc | category macro-F1 | type acc | type macro-F1 |
+|---|---|---|---|---|---|
+| trained heads | fpi | 0.9799 | 0.9447 | 0.8934 | 0.8864 |
+| majority class | fpi | 0.1947 | 0.0543 | 0.034 | 0.0019 |
+| nearest centroid | fpi | 0.8676 | 0.7962 | 0.7831 | 0.7257 |
+| trained heads | cd | 0.9598 | 0.9127 | 0.925 | 0.761 |
+| majority class | cd | 0.6354 | 0.1295 | 0.5148 | 0.0755 |
+| nearest centroid | cd | 0.7812 | 0.695 | 0.7016 | 0.5027 |
+| trained heads | all | 0.9747 | 0.9356 | 0.9006 | 0.8785 |
+| majority class | all | 0.3081 | 0.0785 | 0.1436 | 0.0072 |
+| nearest centroid | all | 0.8454 | 0.7672 | 0.7645 | 0.7311 |
 
 ### fpi: per-class F1
 

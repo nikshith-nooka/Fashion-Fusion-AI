@@ -2,7 +2,7 @@
 
 Inputs:  ml/data/labels.csv, ml/data/features.f32 (from scripts/extract_features.ts)
 Outputs: public/models/garment-heads.json   the two heads the app loads
-         ml/reports/garments.json, .md      selection, test metrics, confusion matrices
+         ml/reports/garments.json, .md      selection, test metrics, confusion matrices, baselines
 
 Two heads share the same 768 features:
   category  6 classes, trained on every photo (both datasets)
@@ -10,6 +10,9 @@ Two heads share the same 768 features:
 Each is StandardScaler + multinomial logistic regression. The scaler is folded into the weights, so the app
 only computes W.x + b and a softmax (services/garments.ts). C is chosen on val by macro-F1; the test split is
 scored once, after that choice, and never used for anything else.
+
+Baselines, scored on the same test photos: the most common class, and the nearest class average of the same
+features (no learned weights). They show what the trained heads add over guessing and over the features alone.
 
 The app files an item as 'Unknown' when the category confidence is below a threshold. The threshold is the
 lowest value at which at least 97% of the val photos it names are right.
@@ -29,8 +32,11 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from sklearn.dummy import DummyClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, confusion_matrix, f1_score
+from sklearn.neighbors import NearestCentroid
+from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 from prepare import CATEGORY_OF
@@ -62,6 +68,28 @@ def softmax(z):
     z = z - z.max(axis=1, keepdims=True)
     e = np.exp(z)
     return e / e.sum(axis=1, keepdims=True)
+
+
+def baselines(Xtr, ytr_c, ytr_t, Xte, dte):
+    """Scores two simple models on the test photos the heads are scored on, with the same metrics."""
+    out = {}
+    has_type = ytr_t != ""
+    for name, make in [("majority_class", lambda: DummyClassifier(strategy="most_frequent")),
+                       ("nearest_centroid", lambda: make_pipeline(StandardScaler(), NearestCentroid()))]:
+        cat = make().fit(Xtr, ytr_c).predict(Xte)
+        typ = make().fit(Xtr[has_type], ytr_t[has_type]).predict(Xte)
+        out[name] = {}
+        for src in ["fpi", "cd", "all"]:
+            m = np.ones(len(dte), bool) if src == "all" else (dte.source == src).values
+            y = dte.category.values[m]
+            r = {"category_accuracy": round(accuracy_score(y, cat[m]), 4), "category_macro_f1": round(f1_score(y, cat[m], average="macro"), 4)}
+            tm = m & (dte.type.values != "")
+            yt = dte.type.values[tm]
+            r["type_accuracy"] = round(accuracy_score(yt, typ[tm]), 4)
+            r["type_macro_f1"] = round(f1_score(yt, typ[tm], labels=sorted(set(yt)), average="macro", zero_division=0), 4)
+            out[name][src] = r
+            print(f"baseline {name} {src}: {r}")
+    return out
 
 
 def predict(Wc, bc, Wt, bt, cat_labels, type_labels, X):
@@ -161,6 +189,7 @@ def main():
             r["type_f1"] = dict(zip(present, [round(v, 3) for v in f1_score(yt, typ_p[tm], labels=present, average=None, zero_division=0)]))
         report["test"][src] = r
         print(f"test {src}: " + json.dumps({k: v for k, v in r.items() if not isinstance(v, dict)}))
+    report["test_baselines"] = baselines(Xtr, ytr_c, ytr_t, X[te], dte)
 
     heads = {"dim": int(meta["dim"]),
              "type": {"labels": type_labels, "W": np.round(Wt, 6).tolist(), "b": np.round(bt, 6).tolist()},
@@ -186,6 +215,11 @@ def write_md(r):
     for src, t in r["test"].items():
         lines.append(f"| {src} | {t['photos']} | {t['category_accuracy']} | {t['category_macro_f1']} | {t['named_at_threshold']} | "
                      f"{t['right_when_named']} | {t.get('type_accuracy', '-')} | {t.get('type_macro_f1', '-')} |")
+    lines += ["", "## Baselines (same test photos)", "", "| model | set | category acc | category macro-F1 | type acc | type macro-F1 |", "|---|---|---|---|---|---|"]
+    for src, t in r["test"].items():
+        lines.append(f"| trained heads | {src} | {t['category_accuracy']} | {t['category_macro_f1']} | {t.get('type_accuracy', '-')} | {t.get('type_macro_f1', '-')} |")
+        for name, b in r.get("test_baselines", {}).items():
+            lines.append(f"| {name.replace('_', ' ')} | {src} | {b[src]['category_accuracy']} | {b[src]['category_macro_f1']} | {b[src]['type_accuracy']} | {b[src]['type_macro_f1']} |")
     for src, t in r["test"].items():
         lines += ["", f"### {src}: per-class F1", "", "Category: " + ", ".join(f"{k} {v}" for k, v in t["category_f1"].items())]
         if "type_f1" in t:
