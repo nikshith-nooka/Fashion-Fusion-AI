@@ -1,13 +1,10 @@
 // Profile > Offline: download the catalogue photos and both on-device models, see the storage used, remove the copies,
-// install the app, and how many changes are waiting to sync (server accounts) or stay on this device (guest and device accounts).
+// and install the app.
 import React, { useCallback, useEffect, useState } from 'react';
-import { useProfile } from '../contexts/ProfileContext';
 import { useInstall, useOnline } from '../contexts/usePwa';
-import { useLive } from '../contexts/useLive';
 import { useToast } from '../components/Toast';
 import { Button, Card } from '../components/ui';
 import { CheckIcon, DownloadIcon, TrashIcon } from '../components/Icons';
-import { accountKind, db } from '../services/dbService';
 import { CATALOG } from '../services/outfits';
 import { MODEL_CACHE, PHOTO_CACHE, countCached, fillCache, formatBytes, modelUrls, photoUrls, removeOfflineCopies, requestPersist,
   storageInfo, type StorageInfo } from '../services/offline';
@@ -18,13 +15,11 @@ const supported = typeof caches !== 'undefined' && 'serviceWorker' in navigator;
 interface Status { photos: number; models: number; modelTotal: number; storage: StorageInfo }
 
 export const OfflineCard: React.FC = () => {
-  const { uid } = useProfile();
   const online = useOnline();
   const toast = useToast();
   const { canInstall, install, installed, ios } = useInstall();
   const [status, setStatus] = useState<Status | null>(null);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
-  const pending = useLive(() => db.outbox.where('uid').equals(uid).count(), [uid]) ?? 0;
 
   const refresh = useCallback(async () => {
     if (!supported) return;
@@ -106,7 +101,7 @@ export const OfflineCard: React.FC = () => {
           {status && (status.photos > 0 || status.models > 0) && !progress && (
             <Button variant="secondary" className="w-full mt-3" onClick={remove}><TrashIcon className="w-4 h-4" />Remove offline data</Button>
           )}
-          <p className="text-xs text-ink-3 mt-4">{persistText} That goes for everything the app keeps here, your account and wardrobe included.</p>
+          <p className="text-xs text-ink-3 mt-4">{persistText} That goes for everything the app keeps here, your answers and wardrobe included.</p>
         </>
       )}
 
@@ -115,11 +110,7 @@ export const OfflineCard: React.FC = () => {
           : canInstall ? <Button variant="secondary" className="w-full" onClick={install}>Install app</Button>
           : ios ? <p className="text-ink-2">To install on iPhone or iPad, tap Share, then Add to Home Screen.</p>
           : null}
-        <p className="text-ink-2">
-          {accountKind(uid) === 'server'
-            ? (pending ? `${pending.toLocaleString()} ${pending === 1 ? 'change' : 'changes'} saved on this device, waiting to sync.` : 'Everything on this device is synced.')
-            : `${pending ? `${pending.toLocaleString()} ${pending === 1 ? 'change' : 'changes'} saved on this device.` : 'Saved on this device.'} This account isn't on the server, so nothing is sent anywhere.`}
-        </p>
+        <p className="text-ink-2">Your changes are saved in this browser as you make them. Nothing is sent anywhere.</p>
         <p className="text-xs text-ink-3">"Search on Myntra" links open the web, so they need a connection. Everything else works offline.</p>
       </div>
     </Card>

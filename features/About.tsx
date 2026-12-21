@@ -45,7 +45,7 @@ export const About: React.FC = () => {
         <dl className="space-y-3">
           {SOURCES.map(([k, v]) => <div key={k}><dt className="font-medium">{k}</dt><dd className="text-ink-2">{v}</dd></div>)}
         </dl>
-        <p className="text-sm text-ink-3">Two more sources exist only in your own copy of the code, not on this site: a small on-device language model that rephrases style notes (installed with <code>npm run fetch-chat-model</code>), and cloud AI (Gemini) through the optional server.</p>
+        <p className="text-sm text-ink-3">One more source exists only in your own copy of the code, not on this site: a small on-device language model that rephrases style notes (installed with <code>npm run fetch-chat-model</code>).</p>
       </Card>
 
       <Card className="p-5 space-y-3">
@@ -61,7 +61,7 @@ export const About: React.FC = () => {
       <Card className="p-5 space-y-2">
         <h2 className="font-semibold">Limits</h2>
         <ul className="list-disc pl-5 text-ink-2 space-y-1">
-          <li>Accounts live in this browser: nothing syncs between devices on this site, and there is no password reset.</li>
+          <li>There are no accounts: your data stays in this browser, so nothing syncs between devices. <Link to="/your-data" className="underline">Your data</Link> shows what is stored and lets you download or delete it.</li>
           <li>The reader knows 6 categories, 35 types and 32 colour names; anything else is filed under the nearest one, or as Unknown.</li>
           <li>Looks are ranked by written rules, not learned from what people liked.</li>
         </ul>

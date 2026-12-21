@@ -84,7 +84,7 @@ const TABS: { view: View; label: string; Icon: React.FC<{ className?: string }> 
   { view: 'bot', label: 'Chat', Icon: ChatIcon },
   { view: 'more', label: 'More', Icon: MoreIcon },
 ];
-const UNDER_MORE: View[] = ['more', 'library', 'trends', 'profile', 'quiz', 'corrections', 'about', 'shop', 'product', 'wishlist', 'saved'];
+const UNDER_MORE: View[] = ['more', 'library', 'trends', 'profile', 'quiz', 'corrections', 'about', 'data', 'shop', 'product', 'wishlist', 'saved'];
 
 export const BottomTabs: React.FC<{ activeView: View | undefined; setActiveView: (view: View) => void }> = ({ activeView, setActiveView }) => (
   <nav aria-label="Main" className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-surface border-t border-line pb-[env(safe-area-inset-bottom)]">

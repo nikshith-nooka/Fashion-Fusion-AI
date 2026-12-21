@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useProfile } from '../contexts/ProfileContext';
 import { analyzeClothingImage } from '../services/garments';
-import { accountKind, savePrediction, recordCorrection } from '../services/dbService';
+import { savePrediction, recordCorrection } from '../services/dbService';
 import { COLOURS, hexOf } from '../services/colour';
 import { CATALOG, pieceFromWardrobe } from '../services/outfits';
 import { BOTTOM_SIZES, SHOE_SIZES, TOP_SIZES } from '../services/personalise';
@@ -268,7 +268,7 @@ const Pieces: React.FC = () => {
                 <div className="[&>div]:border-t-0 [&>div]:pt-4">
                 <EmptyState title="Start with the piece you wear most" action={<div className="flex flex-col sm:flex-row gap-2">{addButtons}</div>}
                     aside={<EditorialImage shot={SHOTS.rail} imgClassName="object-[62%_20%]" alt="A clothes rail with jackets and shirts" sizes="(min-width: 768px) 40vw, 90vw" className="aspect-[4/3]" />}>
-                    Three pieces are enough for a first outfit. Photograph one at a time on a plain background and we name it, sort it and pick out its colour, or add one by type and colour. {accountKind(uid) === 'server' ? 'Your pieces and photos sync to your account.' : 'Everything stays on this device.'}
+                    Three pieces are enough for a first outfit. Photograph one at a time on a plain background and we name it, sort it and pick out its colour, or add one by type and colour. Everything stays on this device.
                 </EmptyState>
                 </div>
             ) : (

@@ -1,5 +1,5 @@
 // What your likes, dislikes, saves and "not interested" taps teach the outfit ranking. Pure functions; the events
-// themselves are stored per account in IndexedDB (dbService.ts). The model is deliberately simple so every
+// themselves are stored in the browser's IndexedDB (dbService.ts). The model is deliberately simple so every
 // effect can be explained in one sentence:
 //
 //   affinity(x) = tanh( sum over events touching x of  sign * share * 0.5^(age in days / 30) )
