@@ -52,11 +52,12 @@ describe('schema version 5', () => {
       [{ itemId: '1733000000001', uid: 'asha', features: [0.5, 0.25], predicted }],
       [{ itemId: '1733000000001', uid: 'asha', features: [0.5, 0.25], predicted, corrected: { name: 'Navy Blue Shirt', category: 'Tops', color: 'Navy Blue' }, at: '2026-12-01T00:00:00.000Z' }]);
 
-    expect(dbs.db.verno).toBe(6);
+    expect(dbs.db.verno).toBe(7); // and schema 7 moves all three into the guest space
     expect(await dbs.db.wardrobe.count()).toBe(4);
-    for (const uid of ['asha', 'ravi', 'sam']) expect((await dbs.db.profiles.get(uid)) as object).not.toHaveProperty('wardrobe');
+    expect(await dbs.db.profiles.count()).toBe(1);
+    expect((await dbs.db.profiles.get('guest')) as object).not.toHaveProperty('wardrobe');
 
-    const rows = await dbs.db.wardrobe.where('uid').equals('asha').toArray();
+    const rows = await dbs.db.wardrobe.where('uid').equals('guest').toArray();
     const shirt = rows.find(r => r.id === '1733000000001')!;
     expect(shirt.photo).toBeInstanceOf(Blob);
     expect(shirt.photo!.type).toBe('image/jpeg');
@@ -65,20 +66,18 @@ describe('schema version 5', () => {
     expect(rows.find(r => r.id === '1733000000003')!.legacyImage).toBe('data:x');
 
     // Read back: same items, same order, same fields, the same photo strings as before the upgrade.
-    expect((await dbs.getUserProfile('asha'))!.wardrobe).toEqual(asha);
-    expect((await dbs.getUserProfile('ravi'))!.wardrobe).toEqual(ravi);
-    expect((await dbs.getUserProfile('sam'))!.wardrobe).toEqual([]);
+    expect((await dbs.getUserProfile('guest'))!.wardrobe).toEqual([...asha, ...ravi]);
 
     // Predictions and corrections are keyed by item id, which didn't change.
     expect((await dbs.db.predictions.get('1733000000001'))?.predicted).toEqual(predicted);
     expect(await dbs.recordCorrection('1733000000001', { name: 'Navy Blue Blazer', category: 'Outerwear', color: 'Navy Blue', type: 'Blazer' })).toBe(true);
-    expect((await dbs.getCorrections('asha')).map(c => [c.itemId, c.corrected.name])).toEqual([['1733000000001', 'Navy Blue Blazer']]);
+    expect((await dbs.getCorrections('guest')).map(c => [c.itemId, c.corrected.name])).toEqual([['1733000000001', 'Navy Blue Blazer']]);
   });
 
   it('a saved look with your own photo still opens after the upgrade', async () => {
     const shirt = { id: '1', name: 'White Shirt', category: 'Tops', color: 'White', imageUrl: photo };
     await version4([profile('asha', [shirt])]);
-    const p = await dbs.getUserProfile('asha');
+    const p = await dbs.getUserProfile('guest');
     const items = [{ name: 'White Shirt', description: '', purchaseUrl: '', image: photo }];
     expect(piecesFromItems(items, p!.wardrobe)?.[0]).toMatchObject({ owned: true, type: 'Shirt' });
   });
@@ -128,18 +127,17 @@ describe('wardrobe pieces', () => {
     expect(only.map(l => l.pieces.map(p => p.image).sort().join())).toEqual(['data:1,data:3,data:4']); // the one look left, with no shop piece
   });
 
-  it('wardrobe pieces and the wishlist go with the account when it is deleted', async () => {
-    const p = await dbs.createUser('Asha', 'secret1', 'asha@example.com');
+  it('wardrobe pieces and the wishlist are in the download, and go when everything is deleted', async () => {
+    const p = await dbs.openGuest();
     await dbs.addWardrobeItem(p.uid, { name: 'Red Top', category: 'Tops', color: 'Red' });
     await dbs.addToWishlist(p.uid, 42);
-    await dbs.addToWishlist('other', 42);
-    const out = await dbs.exportUserData(p.uid);
+    const out = await dbs.exportUserData();
     expect(out.wardrobe).toEqual([expect.objectContaining({ name: 'Red Top' })]);
     expect(out.wishlist).toEqual([expect.objectContaining({ catalogueId: 42 })]);
     expect(JSON.stringify(out)).not.toMatch(/data:/);
-    await dbs.deleteAccount(p.uid);
+    await dbs.deleteEverything();
     expect(await dbs.db.wardrobe.count()).toBe(0);
-    expect(await dbs.listWishlist('other')).toHaveLength(1);
+    expect(await dbs.listWishlist('guest')).toHaveLength(0);
   });
 });
 
