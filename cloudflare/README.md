@@ -16,7 +16,7 @@ To look before publishing, run `npm run build`, `node cloudflare/prepare.mjs`, t
 | `prepare.mjs` | Copies `dist/`, splits files Cloudflare would refuse (over 25 MiB), writes the security and cache headers and the Wrangler settings |
 | `worker.js` | Joins the split files again when a browser asks for one; answers a missing file with a 404 and a screen's address with the app. Everything else is a plain file |
 
-This publishes the web app only. Without the optional account server, accounts stay in the browser, and the check for `/api/health` answers 404.
+This publishes the whole app: it is guest-only and has no API, so `/api/*` answers 404.
 
 **Domain:** the `fashion` DNS record must be set to **Proxied** in Cloudflare; the site is attached to `fashion.nikshith.cv/*`.
 

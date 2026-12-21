@@ -8,25 +8,17 @@ Only the latest code on `main` (and `dev`) is maintained.
 
 ## What is implemented
 
-Details and the reasons behind them are in the README's "Security" section and in [docs/deploy.md](docs/deploy.md).
+Fashion Fusion is guest-only since V3.0: no accounts, no passwords, no server and no API. Each browser has one guest space in IndexedDB.
 
-- **Device first.** Guests and device accounts never send anything to a server. Device account passwords are hashed with PBKDF2 in the browser.
-- **Passwords** on the server: argon2id (19 MiB, 2 passes), at least 8 characters; unknown emails and wrong passwords take as long and get the same answer.
-- **Sessions:** a random 256-bit token in an `httpOnly`, `SameSite=Lax` cookie (`Secure` in production); Redis stores only its SHA-256. Login rotates the token; logout, sign out of all devices, password reset and account deletion revoke sessions.
-- **Reset and verification tokens:** random, stored hashed, single use, expiring (60 minutes, 48 hours). Using one reset link cancels the others.
-- **CSRF:** double-submit token on every write, plus an `Origin` check against the app's origin. CORS allows only the app's origin.
-- **Limits:** request body limits and Redis-backed rate limits on login, sign-up, password reset, account deletion and cloud AI.
-- **Uploads:** format read from the bytes (JPEG, PNG, WebP only), size and pixel limits, re-encoded with EXIF, GPS and other metadata dropped, stored under random names and served only after an ownership check.
-- **Authorization:** every data route takes the account from the session and looks documents up by account.
-- **Headers:** helmet on the API (CSP `default-src 'none'`), and on the web image a CSP that allows only its own origin plus WebAssembly for the on-device models, `nosniff`, `frame-ancestors 'none'`, HSTS over HTTPS.
-- **Logs and audit:** JSON logs with request ids and cookies redacted; an audit log of security events.
-- **Supply chain:** `npm audit` for the app and the server in CI, Trivy scans of both images (fails on fixable HIGH or CRITICAL), non-root images, pinned scanner image, weekly Dependabot updates, least-privilege workflow permissions.
-- **Cloud AI** is off without `GEMINI_API_KEY`; the key stays on the server, and Gemini only receives what the on-device engine already found.
+- **Nothing leaves the browser.** Answers, wardrobe photos, looks, likes, corrections and the FusionBot chat stay in the browser's IndexedDB and localStorage. The live Worker serves static files only and answers `/api/*` with 404.
+- **No credentials stored.** The schema 7 upgrade moves the data of old local accounts into the guest space and deletes the `accounts` table (names, emails, PBKDF2 salts and hashes), so no password hash is left in the browser.
+- **Your data** (`/your-data`): download everything as JSON, or delete everything after a confirmation.
+- **Headers:** the Worker and the web image send a CSP that allows only the site's own origin plus WebAssembly for the on-device models, `nosniff`, `frame-ancestors 'none'`, and HSTS over HTTPS.
+- **Supply chain:** `npm audit --omit=dev` in CI, a Trivy scan of the web image (fails on fixable HIGH or CRITICAL), a non-root image, a pinned scanner image, weekly Dependabot updates, least-privilege workflow permissions.
 
 ## What is not claimed
 
-- **No end-to-end encryption.** The server can read what it stores. Encryption in transit is the deployment's job (HTTPS in front, `TRUST_PROXY=true`, `COOKIE_SECURE` on); encryption at rest relies on the disk, managed database and bucket the server runs on.
+- **No encryption at rest.** Data in the browser is readable by anyone who uses the same browser profile.
+- **No separation between people on one browser.** Everyone who uses the same browser profile shares the one guest space.
+- **No recovery.** Clearing the site's data in the browser deletes everything; download it first to keep a copy.
 - **No external audit or penetration test** has been done.
-- **No multi-factor authentication** and no account lockout beyond rate limits.
-- **Device accounts can't be recovered**: they live in the browser, and clearing site data deletes them.
-- **Gemini has not been called with a real key**; the cloud AI path is tested with a mock.

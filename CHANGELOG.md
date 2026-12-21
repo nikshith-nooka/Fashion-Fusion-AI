@@ -1,6 +1,14 @@
 # Changelog
 
-What changed in each release, from the git history and tags. V2.6 and V3.0 are on `main` and not tagged yet.
+What changed in each release, from the git history and tags. V2.6, V3.0 and V3.1 are on `main` and not tagged yet.
+
+## V3.1 (untagged): guest only
+
+- **One guest space per browser.** No login, sign-up, log-out or accounts. `/login`, `/signup` and `/admin` are 404s from the Worker and show the not-found page.
+- **Migration.** On the first visit after the update, IndexedDB schema 7 moves every local account's wardrobe, photos, predictions, corrections, recently viewed and saved looks, likes and wishlist into the guest space (nothing dropped; a look or piece both had is kept once), keeps the profile that finished setup with gaps filled from the others, joins old FusionBot chats, then deletes the accounts (with their password hashes) and the sync outbox. Unit tested with two accounts and a guest.
+- **Your data** at `/your-data`, linked from the landing masthead and footer, More, Profile and About: what is stored where, counts, a JSON download, and "Delete everything" behind a confirmation. In the sitemap.
+- **Landing.** Shown at `/` until setup is done or skipped; "Discover your style" opens setup.
+- **Removed.** The optional server (`server/`: Fastify, MongoDB, Redis, sync, password reset, cloud AI), the API client and its `/api/health` probe (a 404 in the console on every load of the live site), the server's CI job, image, compose services and Fly app. The e2e suite runs against the build alone and checks a fresh visit makes no `/api` request and logs no console error.
 
 ## Unreleased: fixes
 
