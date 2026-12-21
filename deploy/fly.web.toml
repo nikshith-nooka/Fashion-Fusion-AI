@@ -1,16 +1,9 @@
-# Fly.io app for the web front: Nginx serves the built app and proxies /api to the private API app. Setup: docs/deploy.md.
+# Fly.io app for the web image: Nginx serves the built app (an alternative to the Cloudflare Worker). Setup: docs/deploy.md.
 app = "fashion-fusion-web"
 primary_region = "iad"
 
 [build]
   image = "ghcr.io/nikshith-nooka/fashion-fusion-web:latest"
-
-[env]
-  # The API app's Flycast address (fly ips allocate-v6 --private -a fashion-fusion-api).
-  API_UPSTREAM = "http://fashion-fusion-api.flycast:4000"
-  # Only Fly's proxy can reach this machine, so its Fly-Client-IP header is trusted from any address.
-  TRUSTED_PROXY = "0.0.0.0/0"
-  TRUSTED_PROXY6 = "::/0"
 
 [http_service]
   internal_port = 8080

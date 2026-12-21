@@ -1,66 +1,10 @@
-# Production-like stack on one machine: Nginx (the app, plus /api proxied) -> API -> MongoDB and Redis.
-#   cp .env.example .env   # then set the two passwords
+# The web image on one machine: Nginx serving the built app (guest-only, no API or database).
 #   docker compose up -d --build        # http://localhost:8080 (HTTP_PORT)
-#   docker compose down                 # add -v to delete the data volumes
-# Only Nginx is published, on 127.0.0.1. MongoDB and Redis are reachable from the API only, and need passwords anyway.
-# Development uses docker-compose.dev.yml instead.
+#   docker compose down
 name: fashion-fusion
 services:
   web:
     build: .
     image: ghcr.io/nikshith-nooka/fashion-fusion-web:${IMAGE_TAG:-local}
     ports: ["127.0.0.1:${HTTP_PORT:-8080}:8080"]
-    environment:
-      API_UPSTREAM: http://api:4000
-    depends_on:
-      api: { condition: service_healthy }
     restart: unless-stopped
-
-  api:
-    build: ./server
-    image: ghcr.io/nikshith-nooka/fashion-fusion-api:${IMAGE_TAG:-local}
-    env_file: .env # SMTP, Gemini, S3 and the rest; the values below win
-    environment:
-      NODE_ENV: production
-      TRUST_PROXY: "true"
-      MONGO_URL: mongodb://${MONGO_ROOT_USER:-fashion}:${MONGO_ROOT_PASSWORD:?set MONGO_ROOT_PASSWORD in .env}@mongo:27017/fashion_fusion?authSource=admin
-      REDIS_URL: redis://:${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}@redis:6379
-      STORAGE_DRIVER: local
-      UPLOAD_DIR: /data/uploads
-    volumes: [uploads:/data/uploads]
-    depends_on:
-      mongo: { condition: service_healthy }
-      redis: { condition: service_healthy }
-    restart: unless-stopped # the image has a HEALTHCHECK on /api/health
-
-  mongo:
-    image: mongo:8.0
-    environment:
-      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:-fashion}
-      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?set MONGO_ROOT_PASSWORD in .env}
-    volumes: [mongo-data:/data/db]
-    healthcheck:
-      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
-      interval: 10s
-      retries: 10
-      start_period: 20s
-    restart: unless-stopped
-
-  redis:
-    image: redis:7.4-alpine
-    # Sessions, rate limits and the email queue survive a restart (append-only file on the volume).
-    command: ["sh", "-c", "exec redis-server --appendonly yes --requirepass \"$$REDIS_PASSWORD\""]
-    environment:
-      REDIS_PASSWORD: ${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}
-      REDISCLI_AUTH: ${REDIS_PASSWORD}
-    volumes: [redis-data:/data]
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 10s
-      retries: 10
-    restart: unless-stopped
-
-volumes:
-  mongo-data:
-  redis-data:
-  uploads:

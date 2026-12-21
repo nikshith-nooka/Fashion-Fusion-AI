@@ -1,5 +1,5 @@
-# Nginx for the web image. The official image fills in ${API_UPSTREAM}, ${TRUSTED_PROXY} and ${TRUSTED_PROXY6} from the
-# environment at start (envsubst); every other $name below is an Nginx variable and is left alone.
+# Nginx for the web image. Every $name below is an Nginx variable (the official image runs envsubst on templates, but this
+# one uses no environment values).
 
 # Added to the stock mime.types (same http level, so they merge): the ONNX runtime is an .mjs module, which browsers refuse
 # as application/octet-stream, and the PWA manifest.
@@ -23,46 +23,21 @@ map $uri $ff_fallback {
     default     /index.html;
 }
 
-# Fly's proxy terminates TLS and sends X-Forwarded-Proto; without a proxy in front it is this connection's scheme.
-map $http_x_forwarded_proto $ff_proto {
-    ""          $scheme;
-    default     $http_x_forwarded_proto;
-}
-
 server {
     listen 8080;
     server_name _;
     root /usr/share/nginx/html;
     server_tokens off;
 
-    # The API's largest body is a sync batch (8 MB, server/src/sync.ts); photos are capped lower (MAX_UPLOAD_MB).
-    client_max_body_size 8m;
-
-    # The client's IP for the API's rate limits and audit log. On Fly the proxy sets Fly-Client-IP and is the only way in, so
-    # TRUSTED_PROXY is 0.0.0.0/0 there. Elsewhere it is loopback, so a client can't claim another address with that header.
-    set_real_ip_from ${TRUSTED_PROXY};
-    set_real_ip_from ${TRUSTED_PROXY6};
-    real_ip_header Fly-Client-IP;
-
-    # Text is precompressed at build time (.gz next to each file, see Dockerfile); API JSON is compressed on the fly.
+    # Text is precompressed at build time (.gz next to each file, see Dockerfile).
     gzip_static on;
-    gzip on;
-    gzip_vary on;
-    gzip_proxied any;
-    gzip_min_length 1024;
-    gzip_types application/json application/javascript text/css image/svg+xml text/plain;
 
     # $csp_script_hashes: the hashes of index.html's inline scripts, written at build time.
     include /etc/nginx/csp-hashes.conf;
 
+    # There is no API: the app is guest-only and keeps everything in the browser.
     location /api/ {
-        proxy_pass ${API_UPSTREAM};
-        proxy_http_version 1.1;
-        proxy_set_header Host $host;
-        proxy_set_header X-Forwarded-For $remote_addr; # replaced, not appended: the API trusts it (TRUST_PROXY=true)
-        proxy_set_header X-Forwarded-Proto $ff_proto;
-        proxy_set_header X-Forwarded-Host $host;
-        # The API sets its own security headers (helmet) and Cache-Control.
+        return 404;
     }
 
     location / {
@@ -71,7 +46,7 @@ server {
         add_header Cache-Control $ff_cache_control always;
         # What the app loads: its own scripts plus the inline theme script (by hash); WebAssembly for the ONNX runtime
         # ('wasm-unsafe-eval', not 'unsafe-eval'); inline style attributes (framer-motion, React); data: and blob: images
-        # (wardrobe photos from IndexedDB, colour swatches); models, photos and the API from this origin only.
+        # (wardrobe photos from IndexedDB, colour swatches); models and photos from this origin only.
         add_header Content-Security-Policy "default-src 'self'; script-src 'self' $csp_script_hashes 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" always;
         add_header X-Content-Type-Options "nosniff" always;
         add_header Referrer-Policy "strict-origin-when-cross-origin" always;

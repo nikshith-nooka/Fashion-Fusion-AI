@@ -32,74 +32,18 @@ jobs:
       - name: Dependency audit
         run: npm audit --omit=dev --audit-level=high
 
-  server:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    defaults:
-      run:
-        working-directory: server
-    services:
-      mongo:
-        image: mongo:8.0
-        ports: ["27017:27017"]
-        options: >-
-          --health-cmd "mongosh --quiet --eval 'db.adminCommand(\"ping\").ok'"
-          --health-interval 5s --health-retries 20
-      redis:
-        image: redis:7.4-alpine
-        ports: ["6379:6379"]
-        options: --health-cmd "redis-cli ping" --health-interval 5s --health-retries 20
-    env:
-      TEST_MONGO_URL: mongodb://localhost:27017/
-      TEST_REDIS_URL: redis://localhost:6379/15
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: server/package-lock.json
-      - run: npm ci
-      - name: Type check
-        run: npm run lint
-      - name: Tests (MongoDB and Redis services)
-        run: npm test
-      - name: Build
-        run: npm run build
-      - name: Dependency audit
-        run: npm audit --omit=dev --audit-level=high
-
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    services:
-      mongo:
-        image: mongo:8.0
-        ports: ["27017:27017"]
-        options: >-
-          --health-cmd "mongosh --quiet --eval 'db.adminCommand(\"ping\").ok'"
-          --health-interval 5s --health-retries 20
-      redis:
-        image: redis:7.4-alpine
-        ports: ["6379:6379"]
-        options: --health-cmd "redis-cli ping" --health-interval 5s --health-retries 20
-      mailpit:
-        image: axllent/mailpit:v1.27
-        ports: ["1025:1025", "8025:8025"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            server/package-lock.json
       - run: npm ci
-      - run: npm ci
-        working-directory: server
-      - name: Build the app and the API
-        run: npm run build && npm --prefix server run build
+      - name: Build the app
+        run: npm run build
       - name: Playwright version
         id: pw
         run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"

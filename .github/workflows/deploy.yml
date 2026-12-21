@@ -1,6 +1,6 @@
 name: Deploy
 
-# Deploys the images the Images workflow just pushed for a main commit to Fly.io (API first, then web).
+# Deploys the web image the Images workflow just pushed for a main commit to Fly.io.
 # Does nothing until the FLY_API_TOKEN repository secret exists: the deploy job is skipped, not failed. Setup: docs/deploy.md.
 on:
   workflow_run:
@@ -46,7 +46,5 @@ jobs:
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
       - uses: superfly/flyctl-actions/setup-flyctl@v1
-      - name: Deploy the API
-        run: flyctl deploy --config deploy/fly.api.toml --image "$REGISTRY/fashion-fusion-api:$SHA" --strategy immediate --wait-timeout 300
       - name: Deploy the web front
         run: flyctl deploy --config deploy/fly.web.toml --image "$REGISTRY/fashion-fusion-web:$SHA" --wait-timeout 300

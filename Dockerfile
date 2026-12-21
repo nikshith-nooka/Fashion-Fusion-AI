@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
-# The web image: the Vite build (app, service worker, models, catalogue photos) served by unprivileged Nginx, which also proxies
-# /api to the API. Build from the repository root: docker build -t fashion-fusion-web .
+# The web image: the Vite build (app, service worker, models, catalogue photos) served by unprivileged Nginx. There is no API:
+# the app is guest-only. Build from the repository root: docker build -t fashion-fusion-web .
 FROM node:22-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
@@ -26,8 +26,6 @@ FROM nginxinc/nginx-unprivileged:1.31-alpine
 USER root
 RUN apk upgrade --no-cache
 USER 101
-# Templates in /etc/nginx/templates get ${API_UPSTREAM} and the other env values filled in at start (see deploy/nginx.conf.template).
-ENV API_UPSTREAM=http://api:4000 TRUSTED_PROXY=127.0.0.1 TRUSTED_PROXY6=::1
 COPY deploy/nginx.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=build /app/csp-hashes.conf /etc/nginx/csp-hashes.conf
 COPY --from=build /app/dist /usr/share/nginx/html
