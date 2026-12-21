@@ -42,6 +42,9 @@ jobs:
           labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
           cache-from: type=gha,scope=${{ matrix.name }}
           cache-to: type=gha,mode=max,scope=${{ matrix.name }}
+          # Never reuse the final stage from cache: its `apk upgrade` must fetch today's Alpine fixes, or Trivy fails on
+          # fixes published after the cached layer was built (busybox r35, Dec 2026).
+          no-cache-filters: web
       - name: Image size
         run: docker image ls fashion-fusion-${{ matrix.name }}:${{ github.sha }} --format '{{.Repository}}:{{.Tag}} {{.Size}}'
       # Trivy runs from its pinned image (no third-party action). Fails on HIGH or CRITICAL findings that have a fix.

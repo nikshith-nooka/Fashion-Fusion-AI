@@ -4,6 +4,8 @@ A personal stylist that runs entirely in your browser. It builds ranked lists of
 
 There are no accounts and no server: each browser has one guest space, and your answers, wardrobe photos and looks are stored in it (IndexedDB) and never leave it. Every answer comes from a model that runs on your device, a real dataset, or a written rule. It installs as an app and works offline (see "Offline and install"). [Your data](https://fashion.nikshith.cv/your-data) shows what is stored and lets you download it or delete all of it.
 
+An earlier Fastify + MongoDB server was removed in 49392f7; see git history.
+
 **Live site:** https://fashion.nikshith.cv, as static files on Cloudflare.
 
 ## Screenshots

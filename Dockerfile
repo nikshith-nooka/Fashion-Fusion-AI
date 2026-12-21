@@ -21,7 +21,7 @@ const hashes = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => `'sh
 writeFileSync('csp-hashes.conf', `set $csp_script_hashes "${hashes.join(' ')}";\n`);
 JS
 
-FROM nginxinc/nginx-unprivileged:1.31-alpine
+FROM nginxinc/nginx-unprivileged:1.31-alpine AS web
 # Alpine fixes published after the base image was built (Trivy fails the build on fixable HIGH and CRITICAL findings).
 USER root
 RUN apk upgrade --no-cache
