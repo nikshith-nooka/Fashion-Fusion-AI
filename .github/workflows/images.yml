@@ -30,7 +30,7 @@ jobs:
           - name: web
             context: .
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: docker/setup-buildx-action@v4
       - name: Build
         uses: docker/build-push-action@v7
