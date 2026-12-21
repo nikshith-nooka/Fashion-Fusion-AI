@@ -8,13 +8,10 @@
 //   7. Anything else -> the closest written style note (data/knowledge.ts), found with sentence embeddings.
 // When the optional local chat model is installed (npm run fetch-chat-model), step 7 is phrased by that model
 // from the closest notes; without it the note is used as written.
-// With a server account and cloud AI configured on the server, Gemini phrases step 7 and describes the look in step 1, from
-// exactly what the engine found (services/cloudAI.ts); if it is missing or fails, the answer comes from the device as above.
 import { NOTES } from '../data/knowledge';
 import { cosine, embed } from './textModel';
 import { CATALOG, findStyle, pieceFromCatalog, pieceFromWardrobe, rankOutfits, readMood, type OutfitRequest, type Piece, type RankedOutfit } from './styleEngine';
 import { OCCASION_CHOICES, tasteFromPreferences } from './personalise';
-import { cloudChat, cloudDescribe } from './cloudAI';
 import type { ChatMessage, UserProfile, WardrobeItem } from '../types';
 
 export interface ChatSession { history: ChatMessage[]; profile: UserProfile }
@@ -97,14 +94,12 @@ export function pieceForMatch(message: string, p: UserProfile): { piece: Piece; 
 }
 
 /** Where an answer came from, shown under it (FusionBot) and explained on /about. */
-export type AnswerSource = 'rules' | 'library' | 'notes' | 'notes-model' | 'notes-cloud' | 'rules-cloud' | 'classifier';
+export type AnswerSource = 'rules' | 'library' | 'notes' | 'notes-model' | 'classifier';
 export const SOURCE_LABEL: Record<AnswerSource, string> = {
   rules: 'Written rules over the catalogue and your profile',
   library: 'Style library (Wikipedia)',
   notes: 'Written style notes, found by a sentence model',
   'notes-model': 'Written style notes, phrased by an on-device language model',
-  'notes-cloud': 'Written style notes, phrased by cloud AI (Gemini)',
-  'rules-cloud': 'Written rules; the description is by cloud AI (Gemini)',
   classifier: 'Photo read by the classifier trained here; looks from written rules',
 };
 
@@ -156,8 +151,7 @@ async function answer(session: ChatSession, message: string): Promise<Reply> {
     case 'outfit': {
       const looks = await rankOutfits({ ...req, mood: message, occasion: occasionOf(message, p) }, { n: 3, seed: Date.now() % 1000 });
       if (!looks.length) return { text: "I couldn't put a look together for that. Try naming the occasion, like office, date night or a wedding." };
-      const cloud = await cloudDescribe({ name: looks[0].name, items: looks[0].items.map(i => ({ name: i.name, description: i.description.slice(0, 1000) })) }, message);
-      return { text: `${pick(OPENERS)} try the "${looks[0].name}".\n${bullets(looks[0])}\n${cloud ?? looks[0].description}`, looks, source: cloud ? 'rules-cloud' : 'rules' };
+      return { text: `${pick(OPENERS)} try the "${looks[0].name}".\n${bullets(looks[0])}\n${looks[0].description}`, looks, source: 'rules' };
     }
     case 'style': {
       const { style, exact } = await findStyle(message.replace(/\b(what is|what's|whats|tell me about|explain|define|the|style|aesthetic|fashion|look)\b|\?/gi, ' '));
@@ -175,8 +169,6 @@ async function answer(session: ChatSession, message: string): Promise<Reply> {
   const { chatModelAvailable, generate } = await import('./localChatModel');
   const plain = `${pick(OPENERS)} ${hits[0].note.a}`;
   const notes = hits.filter(h => h.score >= NOTE_THRESHOLD).map(h => h.note.a);
-  const cloud = await cloudChat(message, { answer: plain, notes }, { username: p.username, ...(p.styleDNA ? { styleDNA: p.styleDNA.title } : {}) });
-  if (cloud) return { text: cloud, source: 'notes-cloud' };
   if (await chatModelAvailable()) return { text: withFallback(generate(session, message, notes), plain), source: 'notes-model' };
   return { text: plain, source: 'notes' };
 }

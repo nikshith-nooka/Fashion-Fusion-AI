@@ -5,7 +5,6 @@ import { startChat, sendMessageStream, looksForPhoto, SOURCE_LABEL, type AnswerS
 import { analyzeClothingImage } from '../services/garments';
 import { generateImageForOutfit } from '../services/collage';
 import { useProfile } from '../contexts/ProfileContext';
-import { useCloudAI } from '../services/cloudAI';
 import { useOpenLook } from '../contexts/FeatureStateContext';
 import { useToast } from '../components/Toast';
 import { LookStrip } from '../components/OutfitCard';
@@ -65,7 +64,6 @@ export const FusionBot: React.FC = () => {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const cloud = useCloudAI(isLoading);
   const listRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
@@ -151,8 +149,7 @@ export const FusionBot: React.FC = () => {
         <div>
           <h1 className="display text-3xl sm:text-4xl md:text-5xl">FusionBot</h1>
           <p className="text-xs sm:text-sm text-ink-3 mt-2 flex items-baseline gap-2">
-            <span className={`w-2 h-2 rounded-full shrink-0 self-center ${cloud ? 'bg-ok' : 'bg-ink-3'}`} aria-hidden="true" />
-            {cloud === null ? 'Checking for cloud AI…' : cloud ? 'Cloud AI: connected' : 'Cloud AI: not connected — answering on this device'}
+            Answering on this device: nothing you ask is sent anywhere.
           </p>
         </div>
         {messages.length > 0 && <Button variant="ghost" size="sm" onClick={clear} disabled={isLoading}><TrashIcon className="w-4 h-4" /><span className="sr-only sm:not-sr-only">Clear chat</span></Button>}
