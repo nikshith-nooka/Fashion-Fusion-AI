@@ -1,12 +1,8 @@
-// End-to-end journeys (e2e/) against the production build (vite preview, so the service worker runs) and the built API.
-// Needs MongoDB, Redis and Mailpit: `docker compose -f docker-compose.dev.yml up -d`, then `npm run build`,
-// `npm --prefix server run build` and `npm run e2e`. Ports and URLs can be moved with the E2E_* variables below.
-import os from 'node:os';
-import path from 'node:path';
+// End-to-end journeys (e2e/) against the production build (vite preview, so the service worker runs).
+// `npm run build`, then `npm run e2e`. The port can be moved with E2E_PORT.
 import { defineConfig, devices } from '@playwright/test';
 
 const PORT = Number(process.env.E2E_PORT ?? 5195);
-const API_PORT = Number(process.env.E2E_API_PORT ?? 4195);
 const BASE_URL = `http://localhost:${PORT}`;
 const CI = !!process.env.CI;
 
@@ -25,32 +21,9 @@ export default defineConfig({
     // Journeys whose layout changes on a phone (tab bar, drawers) also run here; they are tagged @mobile.
     { name: 'mobile', use: { ...devices['Pixel 7'] }, grep: /@mobile/ },
   ],
-  webServer: [
-    {
-      command: 'node server/dist/index.js',
-      url: `http://localhost:${API_PORT}/api/health`,
-      reuseExistingServer: !CI,
-      env: {
-        NODE_ENV: 'production',
-        PORT: String(API_PORT),
-        HOST: '127.0.0.1',
-        LOG_LEVEL: 'warn',
-        APP_ORIGIN: BASE_URL,
-        COOKIE_SECURE: 'false', // plain http on localhost
-        TRUST_PROXY: 'true', // each test sends its own X-Forwarded-For, so per-IP rate limits count per test (e2e/fixtures.ts)
-        MONGO_URL: process.env.E2E_MONGO_URL ?? 'mongodb://localhost:27017/ff_e2e',
-        REDIS_URL: process.env.E2E_REDIS_URL ?? 'redis://localhost:6379',
-        SMTP_HOST: 'localhost',
-        SMTP_PORT: process.env.E2E_SMTP_PORT ?? '1025',
-        UPLOAD_DIR: path.join(os.tmpdir(), 'ff-e2e-uploads'),
-        GEMINI_API_KEY: '', // no cloud AI: FusionBot answers on the device
-      },
-    },
-    {
-      command: `npx vite preview --port ${PORT} --strictPort`,
-      url: BASE_URL,
-      reuseExistingServer: !CI,
-      env: { API_PROXY: `http://127.0.0.1:${API_PORT}` },
-    },
-  ],
+  webServer: {
+    command: `npx vite preview --port ${PORT} --strictPort`,
+    url: BASE_URL,
+    reuseExistingServer: !CI,
+  },
 });

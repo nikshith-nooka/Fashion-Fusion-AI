@@ -1,4 +1,4 @@
-import { test, expect, logIn, logInToHome, PHOTO } from './fixtures';
+import { test, expect, skipToHome, PHOTO } from './fixtures';
 import type { Page } from '@playwright/test';
 
 /** Adds a piece from the fixture photo (read by the on-device model) and returns the name it was given. */
@@ -17,8 +17,8 @@ async function addFromPhoto(page: Page): Promise<string> {
   return (await style.textContent())!.replace(/^Style this piece\s*:\s*/, '');
 }
 
-test('a piece added from a photo gets looks built around it', async ({ page, account }) => {
-  await logInToHome(page, account);
+test('a piece added from a photo gets looks built around it', async ({ page }) => {
+  await skipToHome(page);
   const name = await addFromPhoto(page);
 
   await page.getByRole('link', { name: new RegExp(`^Style this piece\\s*: ${name}$`) }).click();
@@ -31,8 +31,8 @@ test('a piece added from a photo gets looks built around it', async ({ page, acc
   for (let i = 0; i < n; i++) await expect(looks.nth(i).getByRole('img', { name })).toBeVisible();
 });
 
-test('a second device signed in to the same account sees the saved look, wishlist and wardrobe piece', async ({ page, account, browser, ip }) => {
-  await logInToHome(page, account);
+test('the saved look, wishlist piece and wardrobe piece are still there after the browser reloads', async ({ page }) => {
+  await skipToHome(page);
   const curated = page.getByRole('region', { name: 'Curated for you' }).getByRole('article').first();
   const lookPiece = (await curated.getByRole('img').first().getAttribute('alt'))!;
   await curated.getByRole('button', { name: 'Save look' }).click();
@@ -43,28 +43,14 @@ test('a second device signed in to the same account sees the saved look, wishlis
   await expect(page.getByText('Added to your wishlist')).toBeVisible();
 
   const piece = await addFromPhoto(page);
-  await expectSynced(page);
 
-  // Another browser with its own storage, as a second device.
-  const other = await browser.newContext({ extraHTTPHeaders: { 'x-forwarded-for': ip } });
-  const second = await other.newPage();
-  await logIn(second, account);
-  await expect(second.getByRole('heading', { level: 1, name: /^Good (morning|afternoon|evening)/ })).toBeVisible(); // setup was skipped on the first device
-  await second.goto('/saved');
-  await expect(second.getByRole('button', { name: /^Remove .* from saved$/ })).toHaveCount(1);
-  await expect(second.getByRole('img', { name: lookPiece, exact: true }).first()).toBeVisible();
-  await second.goto('/wishlist');
-  await expect(second.getByText('Locomotive Men Banks Blue Jeans').first()).toBeVisible();
-  await second.goto('/wardrobe');
-  await expect(second.getByRole('link', { name: new RegExp(`^Style this piece\\s*: ${piece}$`) })).toBeVisible();
-  await expect(second.getByRole('img', { name: piece }).first()).toBeVisible();
-  await other.close();
+  await page.reload();
+  await page.goto('/saved');
+  await expect(page.getByRole('button', { name: /^Remove .* from saved$/ })).toHaveCount(1);
+  await expect(page.getByRole('img', { name: lookPiece, exact: true }).first()).toBeVisible();
+  await page.goto('/wishlist');
+  await expect(page.getByText('Locomotive Men Banks Blue Jeans').first()).toBeVisible();
+  await page.goto('/wardrobe');
+  await expect(page.getByRole('link', { name: new RegExp(`^Style this piece\\s*: ${piece}$`) })).toBeVisible();
+  await expect(page.getByRole('img', { name: piece }).first()).toBeVisible();
 });
-
-/** Profile > Account and sync says nothing is waiting. */
-async function expectSynced(page: Page): Promise<void> {
-  await page.goto('/profile');
-  const card = page.getByRole('region', { name: 'Account and sync' });
-  await card.getByRole('button', { name: 'Sync now' }).click();
-  await expect(card.getByText('Nothing', { exact: true })).toBeVisible();
-}

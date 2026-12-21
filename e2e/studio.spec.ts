@@ -1,16 +1,11 @@
 import { test, expect } from './fixtures';
 
-test('sign up, answer the setup questions, then open, change, compare and save looks in the Studio @mobile', async ({ page, newAccount }) => {
-  const a = newAccount();
-  await page.goto('/signup');
-  await expect(page.getByText('Your account is kept on our server')).toBeVisible();
-  await page.getByLabel('Display name').fill(a.name);
-  await page.getByLabel('Email', { exact: true }).fill(a.email);
-  await page.getByLabel('Password', { exact: true }).fill(a.password);
-  await page.getByRole('button', { name: 'Create account' }).click();
+test('start from the landing, answer the setup questions, then open, change, compare and save looks in the Studio @mobile', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Discover your style' }).click();
 
   // Onboarding: one answer, the rest skipped with Continue.
-  await expect(page.getByRole('heading', { level: 1, name: `Welcome, ${a.name}.` })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Welcome.' })).toBeVisible();
   await page.getByRole('button', { name: "Let's begin" }).click();
   await page.getByRole('radio', { name: 'Menswear', exact: true }).click();
   for (let step = 2; step <= 7; step++) {
@@ -22,7 +17,7 @@ test('sign up, answer the setup questions, then open, change, compare and save l
   await page.getByRole('button', { name: 'Go to my home' }).click();
 
   // Home shows looks built from the answers.
-  await expect(page.getByRole('heading', { level: 1, name: new RegExp(`^Good (morning|afternoon|evening), ${a.name}\\.$`) })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: /^Good (morning|afternoon|evening)\.$/ })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Curated for you' }).getByRole('article')).toHaveCount(2);
 
   // The Studio: a ranked list for a mood.
